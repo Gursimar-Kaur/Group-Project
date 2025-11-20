@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ProjectWebApp\\ProjectWebApp.csproj": {}
+    "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ProjectWebApp\\ProjectWebApp.csproj": {}
   },
   "projects": {
-    "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ProjectWebApp\\ProjectWebApp.csproj": {
+    "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ProjectWebApp\\ProjectWebApp.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ProjectWebApp\\ProjectWebApp.csproj",
+        "projectUniqueName": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ProjectWebApp\\ProjectWebApp.csproj",
         "projectName": "ProjectWebApp",
-        "projectPath": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ProjectWebApp\\ProjectWebApp.csproj",
-        "packagesPath": "C:\\Users\\gabe\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ProjectWebApp\\obj\\",
+        "projectPath": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ProjectWebApp\\ProjectWebApp.csproj",
+        "packagesPath": "C:\\Users\\cheri\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ProjectWebApp\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\gabe\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\cheri\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -32,17 +32,17 @@
           "net9.0": {
             "targetAlias": "net9.0",
             "projectReferences": {
-              "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj": {
-                "projectPath": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj"
+              "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj": {
+                "projectPath": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj"
               },
-              "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj": {
-                "projectPath": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj"
+              "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj": {
+                "projectPath": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj"
               },
-              "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\SalesReturnsSystem\\SalesReturnsSystem.csproj": {
-                "projectPath": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\SalesReturnsSystem\\SalesReturnsSystem.csproj"
+              "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\SalesReturnsSystem\\SalesReturnsSystem.csproj": {
+                "projectPath": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\SalesReturnsSystem\\SalesReturnsSystem.csproj"
               },
-              "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ServicingSystem\\ServicingSystem.csproj": {
-                "projectPath": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ServicingSystem\\ServicingSystem.csproj"
+              "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ServicingSystem\\ServicingSystem.csproj": {
+                "projectPath": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ServicingSystem\\ServicingSystem.csproj"
               }
             }
           }
@@ -111,20 +111,20 @@
         }
       }
     },
-    "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj": {
+    "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj",
+        "projectUniqueName": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj",
         "projectName": "PurchasingSystem",
-        "projectPath": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj",
-        "packagesPath": "C:\\Users\\gabe\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\obj\\",
+        "projectPath": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj",
+        "packagesPath": "C:\\Users\\cheri\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\gabe\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\cheri\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -176,20 +176,20 @@
         }
       }
     },
-    "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj": {
+    "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj",
+        "projectUniqueName": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj",
         "projectName": "ReceivingSystem",
-        "projectPath": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj",
-        "packagesPath": "C:\\Users\\gabe\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\obj\\",
+        "projectPath": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj",
+        "packagesPath": "C:\\Users\\cheri\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\gabe\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\cheri\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -241,20 +241,20 @@
         }
       }
     },
-    "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\SalesReturnsSystem\\SalesReturnsSystem.csproj": {
+    "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\SalesReturnsSystem\\SalesReturnsSystem.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\SalesReturnsSystem\\SalesReturnsSystem.csproj",
+        "projectUniqueName": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\SalesReturnsSystem\\SalesReturnsSystem.csproj",
         "projectName": "SalesReturnsSystem",
-        "projectPath": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\SalesReturnsSystem\\SalesReturnsSystem.csproj",
-        "packagesPath": "C:\\Users\\gabe\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\SalesReturnsSystem\\obj\\",
+        "projectPath": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\SalesReturnsSystem\\SalesReturnsSystem.csproj",
+        "packagesPath": "C:\\Users\\cheri\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\SalesReturnsSystem\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\gabe\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\cheri\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -306,20 +306,20 @@
         }
       }
     },
-    "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ServicingSystem\\ServicingSystem.csproj": {
+    "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ServicingSystem\\ServicingSystem.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ServicingSystem\\ServicingSystem.csproj",
+        "projectUniqueName": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ServicingSystem\\ServicingSystem.csproj",
         "projectName": "ServicingSystem",
-        "projectPath": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ServicingSystem\\ServicingSystem.csproj",
-        "packagesPath": "C:\\Users\\gabe\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\gabe\\OneDrive - NAIT\\School\\TERM 3\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ServicingSystem\\obj\\",
+        "projectPath": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ServicingSystem\\ServicingSystem.csproj",
+        "packagesPath": "C:\\Users\\cheri\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ServicingSystem\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\gabe\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\cheri\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
