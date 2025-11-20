@@ -1,0 +1,529 @@
+<Query Kind="Program">
+  <Connection>
+    <ID>ec095e8a-3f1e-47a2-becb-3d57c1e5d012</ID>
+    <NamingServiceVersion>2</NamingServiceVersion>
+    <Persist>true</Persist>
+    <Driver Assembly="(internal)" PublicKeyToken="no-strong-name">LINQPad.Drivers.EFCore.DynamicDriver</Driver>
+    <AllowDateOnlyTimeOnly>true</AllowDateOnlyTimeOnly>
+    <Server>.</Server>
+    <Database>eBike_2025-Clean</Database>
+    <DisplayName>eBike_2025-Clean-Entity</DisplayName>
+    <DriverData>
+      <EncryptSqlTraffic>True</EncryptSqlTraffic>
+      <PreserveNumeric1>True</PreserveNumeric1>
+      <EFProvider>Microsoft.EntityFrameworkCore.SqlServer</EFProvider>
+    </DriverData>
+  </Connection>
+  <NuGetReference>BYSResults</NuGetReference>
+</Query>
+
+// 	Lightweight result types for explicit success/failure 
+//	 handling in .NET applications.
+using BYSResults;
+
+void Main()
+{
+	// —————— PART 1: Main → UI ——————
+	//	Driver is responsible for orchestrating the flow by calling 
+	//	various methods and classes that contain the actual business logic 
+	//	or data processing operations.
+	
+	
+	// ———— PART 2: Code Behind → Code Behind Method ————
+	// This region contains methods used to test the functionality
+	// of the application's business logic and ensure correctness.
+	// NOTE: This class functions as the code-behind for your Blazor pages
+
+	CodeBehind codeBehind = new CodeBehind(this); // “this” is LINQPad’s auto Context
+	
+	#region GetVendors
+	//	Fail
+	//	Rule: No vendors found
+	codeBehind.GetVendors();
+	codeBehind.ErrorDetails.Dump("No vendors were found.");
+	
+	//	Pass
+	codeBehind.GetVendors();
+	codeBehind.Vendors.Dump("Pass");
+	#endregion
+	
+	#region GetVendorDetails
+	//	Fail
+	//	Rule: Vendor Id must be valid
+	codeBehind.GetVendorDetails(0);
+	codeBehind.ErrorDetails.Dump("Invalid vendor id");
+	
+	//	Pass: existing active order
+	codeBehind.GetVendorDetails(2);
+	codeBehind.Detail.Dump("Pass - Existing order");
+
+	//	Pass: new order (leave PO# blank)
+	codeBehind.GetVendorDetails(1);
+	codeBehind.Detail.Dump("Pass - New order");
+	#endregion
+	
+	//Vendors.Take(100)
+	//PurchaseOrders.Take(100)
+	// vendor id: 2
+	// po ID: 10
+	// po num: 1000010
+	
+	#region GetPartsInOrder
+	//	Fail
+	//	Rule: VendoID must be valid
+	codeBehind.GetPartsInOrder(0);
+	codeBehind.ErrorDetails.Dump("Invalid  vendor id");
+
+	//	Pass: active order exists
+	codeBehind.GetPartsInOrder(2);
+	codeBehind.PartsInOrder.Dump("Pass - Existing order");
+
+	//	Pass: new order, suggested list created
+	codeBehind.GetPartsInOrder(1);
+	codeBehind.PartsInOrder.Dump("Pass - New Order, suggested list created");
+	#endregion
+
+	#region GetAvailableParts
+	//	Fail
+	//	Rule: VendoID must be valid
+	codeBehind.GetAvailableParts(0, new List<POLinesAndPartsView>());
+	codeBehind.ErrorDetails.Dump("Invalid  vendor id");
+
+	//	Pass: active order exists
+	codeBehind.GetPartsInOrder(2);
+	codeBehind.GetAvailableParts(2, codeBehind.PartsInOrder);
+	codeBehind.AvailableParts.Dump("Pass2 - Existing order");
+
+	//	Pass: new order, suggested list created
+	codeBehind.GetPartsInOrder(1);
+	codeBehind.GetAvailableParts(1, codeBehind.PartsInOrder);
+	codeBehind.AvailableParts.Dump("Pass2 - New Order, suggested list created");
+	#endregion
+
+}
+
+
+#region Code Behind Methods
+public class CodeBehind(TypedDataContext context)
+{
+	
+	#region Supporting Members (Do not modify)
+	// exposes the collected error details
+	public List<string> ErrorDetails => errorDetails;
+
+	// Mock injection of the service into our code-behind.
+	// You will need to refactor this for proper dependency injection.
+	// NOTE: The TypedDataContext must be passed in.
+	private readonly Library YourService = new Library(context);
+	#endregion
+
+	#region Fields from Blazor Page Code-Behind
+	// feedback message to display to the user.
+	private string feedbackMessage = string.Empty;
+	// collected error details.
+	private List<string> errorDetails = new();
+	// general error message.
+	private string errorMessage = string.Empty;
+	#endregion
+
+	public List<VendorDetailsView> Vendors = default!;
+	
+	public VendorDetailsView Detail = default!;
+
+	public List<POLinesAndPartsView> PartsInOrder = default!;
+	
+	public List<POLinesAndPartsView> AvailableParts = default!;
+
+
+	public void GetVendors()
+	{
+		errorDetails.Clear();
+		errorMessage = string.Empty;
+		feedbackMessage = string.Empty;
+
+		try
+		{
+			var result = YourService.GetVendors();
+			if (result.IsSuccess)
+			{
+				Vendors = result.Value;
+			}
+			else
+			{
+				errorDetails = GetErrorMessages(result.Errors.ToList());
+			}
+		}
+		catch (Exception ex)
+		{
+			errorMessage = ex.Message;
+		}
+	}
+
+	public void GetVendorDetails(int vendorID)
+	{
+		errorDetails.Clear();
+		errorMessage = string.Empty;
+		feedbackMessage = string.Empty;
+
+		try
+		{
+			var result = YourService.GetVendorDetails(vendorID);
+			if (result.IsSuccess)
+			{
+				Detail = result.Value;
+			}
+			else
+			{
+				errorDetails = GetErrorMessages(result.Errors.ToList());
+			}
+		}
+		catch (Exception ex)
+		{
+			errorMessage = ex.Message;
+		}
+	}
+
+	public void GetPartsInOrder(int vendorID)
+	{
+		errorDetails.Clear();
+		errorMessage = string.Empty;
+		feedbackMessage = string.Empty;
+
+		try
+		{
+			var result = YourService.GetPartsInOrder(vendorID);
+			if (result.IsSuccess)
+			{
+				PartsInOrder = result.Value;
+			}
+			else
+			{
+				errorDetails = GetErrorMessages(result.Errors.ToList());
+			}
+		}
+		catch (Exception ex)
+		{
+			errorMessage = ex.Message;
+		}
+	}
+
+	public void GetAvailableParts(int vendorID, List<POLinesAndPartsView> partsInOrder)
+	{
+		errorDetails.Clear();
+		errorMessage = string.Empty;
+		feedbackMessage = string.Empty;
+
+		try
+		{
+			var result = YourService.GetAvailableParts(vendorID, partsInOrder);
+			if (result.IsSuccess)
+			{
+				AvailableParts = result.Value;
+			}
+			else
+			{
+				errorDetails = GetErrorMessages(result.Errors.ToList());
+			}
+		}
+		catch (Exception ex)
+		{
+			errorMessage = ex.Message;
+		}
+	}
+
+}
+#endregion
+
+// ———— PART 3: Database Interaction Method → Service Library Method ————
+//	This region contains support methods for testing
+#region Methods
+public class Library
+{
+	#region Data Context Setup
+	// The LINQPad auto-generated TypedDataContext instance used to query and manipulate data.
+	private readonly TypedDataContext _context;
+	// The TypedDataContext provided by LINQPad for database access.
+	// Store the injected context for use in library methods
+	// NOTE:  This constructor is simular to the constuctor in your service
+	public Library(TypedDataContext context)
+	{
+		_context = context
+					?? throw new ArgumentNullException(nameof(context));
+	}
+	#endregion
+
+	// GetVendors
+	public Result<List<VendorDetailsView>> GetVendors()
+	{
+		var result = new Result<List<VendorDetailsView>>();
+
+		#region Business Rules
+		//	These are processing rules that need to be satisfied
+		//		for valid data
+		//		rule:	RemoveFromViewFlag must be false
+		
+		#endregion
+
+		var vendors = _context.Vendors
+						.Where(v => !v.RemoveFromViewFlag)
+						.Select(v => new VendorDetailsView
+						{
+							VendorID = v.VendorID,
+							VendorName = v.VendorName,
+							Phone = v.Phone,
+							Address = v.Address,
+							City = v.City,
+							ProvinceID = v.ProvinceID,
+							PostalCode = v.PostalCode,
+							RemoveFromViewFlag = v.RemoveFromViewFlag
+						}).ToList();
+
+		//  If no vendors were found
+		if (vendors == null || vendors.Count() == 0)
+		{
+			return result.AddError(new Error("No Vendors", "No vendors were found"));
+		}
+
+		//	return the result
+		return result.WithValue(vendors);
+	}
+
+	// GetVendorDetails
+	public Result<VendorDetailsView> GetVendorDetails(int vendorID)
+	{
+		var result = new Result<VendorDetailsView>();
+
+		#region Business Rules
+		//	These are processing rules that need to be satisfied
+		//		for valid data
+		//		rule:	vendorID must be valid
+		//		rule:	RemoveFromViewFlag must be false
+
+		if (vendorID == 0)
+		{
+			return result.AddError(new Error("Missing Information",
+				"Please provide a valid vendor id."));
+		}
+		#endregion
+
+		var detail = _context.PurchaseOrders
+						.OrderBy(po => po.OrderDate.HasValue)
+						.Where(po => po.VendorID == vendorID
+									&& !po.RemoveFromViewFlag)
+						.Select(po => new VendorDetailsView
+						{
+							VendorID = po.VendorID,
+							VendorName = po.Vendor.VendorName,
+							Phone = po.Vendor.Phone,
+							Address = po.Vendor.Address,
+							City = po.Vendor.City,
+							ProvinceID = po.Vendor.ProvinceID,
+							PostalCode = po.Vendor.PostalCode,
+							PurchaseOrderNumber = po.OrderDate == null // indicates existing active order
+													? po.PurchaseOrderNumber // if exists, then PO# created previously
+													: null, // if not exist then leave PO# blank until saved
+							RemoveFromViewFlag = po.RemoveFromViewFlag
+						}).FirstOrDefault();
+
+		//  If no vendors were found
+		if (detail == null)
+		{
+			return result.AddError(new Error("No Vendors Details", "No details could be found for the provided vendor"));
+		}
+
+		//	return the result
+		return result.WithValue(detail);
+	}
+
+	// GetPartsInOrder
+	public Result<List<POLinesAndPartsView>> GetPartsInOrder(int vendorID)
+	{
+		var result = new Result<List<POLinesAndPartsView>>();
+
+		#region Business Rules
+		//	These are processing rules that need to be satisfied
+		//		for valid data
+		//		rule:	VendorID must be valid
+		//		rule:	RemoveFromViewFlag must be false
+
+		if (vendorID == 0)
+		{
+			return result.AddError(new Error("Missing Information",
+				"Please provide a valid vendor ID"));
+		}
+		#endregion
+
+		var parts = new List<POLinesAndPartsView>();
+
+		var activeOrder = _context.PurchaseOrderDetails
+									.Where(pod => pod.PurchaseOrder.VendorID == vendorID
+												&& pod.PurchaseOrder.OrderDate == null
+												&& !pod.RemoveFromViewFlag)
+									.Select(pod => pod)
+									.FirstOrDefault();
+
+		// Creates parts list if activeOrder exists
+		if (activeOrder != null)
+		{
+			 parts = _context.PurchaseOrderDetails
+						.Where(pod => pod.PurchaseOrder.VendorID == vendorID
+									&& pod.PurchaseOrderID == activeOrder.PurchaseOrderID)
+						.Select(pod => new POLinesAndPartsView
+						{
+							PurchaseOrderDetailID = pod.PurchaseOrderDetailID,
+							PartID = pod.PartID,
+							Description = pod.Part.Description,
+							QuantityOnHand = pod.Part.QuantityOnHand,
+							ReorderLevel = pod.Part.ReorderLevel,
+							QuantityOnOrder = pod.Part.QuantityOnOrder,
+							QuantityToOrder = pod.Quantity,
+							PurchasePrice = pod.PurchasePrice,
+							RemoveFromViewFlag = pod.Part.RemoveFromViewFlag
+						}).ToList();
+		}
+		// else new parts list is created
+		else
+		{
+			parts = _context.Parts
+						.Where(p => p.VendorID == vendorID
+									&& ((p.ReorderLevel - (p.QuantityOnHand + p.QuantityOnOrder)) > 0)
+									&& !p.RemoveFromViewFlag)
+						.Select(p => new POLinesAndPartsView
+						{
+							PartID = p.PartID,
+							Description = p.Description,
+							QuantityOnHand = p.QuantityOnHand,
+							ReorderLevel = p.ReorderLevel,
+							QuantityOnOrder = p.QuantityOnOrder,
+							QuantityToOrder = (p.ReorderLevel - (p.QuantityOnHand + p.QuantityOnOrder)),
+							PurchasePrice = p.PurchasePrice,
+							RemoveFromViewFlag = p.RemoveFromViewFlag
+						}).ToList();
+		}
+		
+		// vendor doesn't exist or something else went wrong
+		if (parts == null)
+		{
+			return result.AddError(new Error("Issue with generating suggested list."));
+		}
+
+		//	return the result
+		return result.WithValue(parts);
+	}
+
+	// GetAvailableParts
+	public Result<List<POLinesAndPartsView>> GetAvailableParts(int vendorID, List<POLinesAndPartsView> partsInOrder)
+	{
+		var result = new Result<List<POLinesAndPartsView>>();
+
+		#region Business Rules
+		//	These are processing rules that need to be satisfied
+		//		for valid data
+		//		rule:	VendorID must be valid
+		//		rule:	Part may not exist in partsInOrder
+		//		rule:	RemoveFromViewFlag must be false
+
+		if (vendorID == 0)
+		{
+			return result.AddError(new Error("Missing Information",
+				"Please provide a valid vendor ID"));
+		}
+		#endregion
+
+		// Selects all parts that are from the same vendor and are not a part of the order already
+		var parts = _context.Parts
+						.Where(p => p.VendorID == vendorID
+								&& !partsInOrder.Any(x => x.PartID == p.PartID)
+								&& !p.RemoveFromViewFlag)
+						.Select(p => new POLinesAndPartsView
+						{
+							PartID = p.PartID,
+							Description = p.Description,
+							QuantityOnHand = p.QuantityOnHand,
+							ReorderLevel = p.ReorderLevel,
+							QuantityOnOrder = p.QuantityOnOrder,
+							PurchasePrice = p.PurchasePrice,
+							RemoveFromViewFlag = p.RemoveFromViewFlag
+						}).ToList();
+						
+		if (parts == null || parts.Count() == 0)
+		{
+			return result.AddError(new Error("No Parts Found", "No available parts could be found for the provided Vendor, or all parts are already in the order"));
+		}
+
+		// return the result
+		return result.WithValue(parts);
+	}
+	
+	// AddEditPurchaseOrder
+	
+
+}
+#endregion
+
+// ———— PART 4: View Models → Service Library View Model ————
+//	This region includes the view models used to 
+//	represent and structure data for the UI.
+#region View Models
+public class VendorDetailsView
+{
+	public int VendorID { get; set; }
+	public string VendorName { get; set; }
+	public string Phone { get; set; }
+	public string Address { get; set; }
+	public string City { get; set; }
+	public string ProvinceID { get; set; }
+	public string PostalCode { get; set; }
+	public int? PurchaseOrderNumber { get; set; }
+	public bool RemoveFromViewFlag { get; set; }
+}
+
+public class POLinesAndPartsView
+{
+	public int PurchaseOrderDetailID { get; set; }
+	public int PartID { get; set; }
+	public string Description { get; set; }
+	public int QuantityOnHand { get; set; }
+	public int ReorderLevel { get; set; }
+	public int QuantityOnOrder { get; set; }
+	public int QuantityToOrder { get; set; }
+	public decimal PurchasePrice { get; set; }
+	public bool RemoveFromViewFlag { get; set; }
+}
+
+public class PurchaseOrderView
+{
+	public int PurchaseOrderID { get; set; }
+	public int PurchaseOrderNumber { get; set; }
+	public DateTime? OrderDate { get; set; }
+	public decimal TaxAmount { get; set; }
+	public decimal SubTotal { get; set; }
+	public bool Closed { get; set; }
+	public string Notes { get; set; }
+	public string EmployeeID { get; set; }
+	public int VendorID { get; set; }
+	public string VendorName { get; set; }
+	public bool RemoveFromViewFlag { get; set; }
+}
+
+#endregion
+
+//	This region includes support methods
+#region Support Method
+// Converts a list of error objects into their string representations.
+public static List<string> GetErrorMessages(List<Error> errorMessage)
+{
+	// Initialize a new list to hold the extracted error messages
+	List<string> errorList = new();
+
+	// Iterate over each Error object in the incoming list
+	foreach (var error in errorMessage)
+	{
+		// Convert the current Error to its string form and add it to errorList
+		errorList.Add(error.ToString());
+	}
+
+	// Return the populated list of error message strings
+	return errorList;
+}
+#endregion
