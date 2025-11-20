@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PurchasingSystem")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f93d864c80e5f62848276e72e98bc19eb02f75a6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+adba32ce4aad707649fdf24a2c609acc65d8e880")]
 [assembly: System.Reflection.AssemblyProductAttribute("PurchasingSystem")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PurchasingSystem")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
