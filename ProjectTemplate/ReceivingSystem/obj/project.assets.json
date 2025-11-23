@@ -14,11 +14,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj",
+      "projectUniqueName": "A:\\Storage\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj",
       "projectName": "ReceivingSystem",
-      "projectPath": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj",
+      "projectPath": "A:\\Storage\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj",
       "packagesPath": "C:\\Users\\cheri\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\cheri\\Documents\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\obj\\",
+      "outputPath": "A:\\Storage\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -72,7 +72,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.308/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

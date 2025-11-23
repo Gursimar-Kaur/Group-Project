@@ -10,3 +10,15 @@ C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2
 C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ServicingSystem\obj\Debug\net9.0\refint\ServicingSystem.dll
 C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ServicingSystem\obj\Debug\net9.0\ServicingSystem.pdb
 C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ServicingSystem\obj\Debug\net9.0\ref\ServicingSystem.dll
+A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ServicingSystem\bin\Debug\net9.0\ServicingSystem.deps.json
+A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ServicingSystem\bin\Debug\net9.0\ServicingSystem.dll
+A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ServicingSystem\bin\Debug\net9.0\ServicingSystem.pdb
+A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ServicingSystem\obj\Debug\net9.0\ServicingSystem.GeneratedMSBuildEditorConfig.editorconfig
+A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ServicingSystem\obj\Debug\net9.0\ServicingSystem.AssemblyInfoInputs.cache
+A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ServicingSystem\obj\Debug\net9.0\ServicingSystem.AssemblyInfo.cs
+A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ServicingSystem\obj\Debug\net9.0\ServicingSystem.csproj.CoreCompileInputs.cache
+A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ServicingSystem\obj\Debug\net9.0\ServicingSystem.sourcelink.json
+A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ServicingSystem\obj\Debug\net9.0\ServicingSystem.dll
+A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ServicingSystem\obj\Debug\net9.0\refint\ServicingSystem.dll
+A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ServicingSystem\obj\Debug\net9.0\ServicingSystem.pdb
+A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ServicingSystem\obj\Debug\net9.0\ref\ServicingSystem.dll

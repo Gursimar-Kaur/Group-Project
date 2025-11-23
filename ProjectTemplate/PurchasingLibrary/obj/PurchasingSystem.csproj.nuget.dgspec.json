@@ -1,23 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\sweet\\OneDrive - NAIT\\2025_Fall\\DMIT2018\\Project\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj": {}
+    "A:\\Storage\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj": {}
   },
   "projects": {
-    "C:\\Users\\sweet\\OneDrive - NAIT\\2025_Fall\\DMIT2018\\Project\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj": {
+    "A:\\Storage\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\sweet\\OneDrive - NAIT\\2025_Fall\\DMIT2018\\Project\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj",
+        "projectUniqueName": "A:\\Storage\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj",
         "projectName": "PurchasingSystem",
-        "projectPath": "C:\\Users\\sweet\\OneDrive - NAIT\\2025_Fall\\DMIT2018\\Project\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj",
-        "packagesPath": "C:\\Users\\sweet\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\sweet\\OneDrive - NAIT\\2025_Fall\\DMIT2018\\Project\\ProjectTemplate\\PurchasingLibrary\\obj\\",
+        "projectPath": "A:\\Storage\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\PurchasingSystem.csproj",
+        "packagesPath": "C:\\Users\\cheri\\.nuget\\packages\\",
+        "outputPath": "A:\\Storage\\Github\\DMIT2018\\2018-1251-a03-project-team2-1\\ProjectTemplate\\PurchasingLibrary\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\sweet\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\cheri\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -49,16 +49,6 @@
       "frameworks": {
         "net9.0": {
           "targetAlias": "net9.0",
-          "dependencies": {
-            "BYSResults": {
-              "target": "Package",
-              "version": "[1.2.3, )"
-            },
-            "Microsoft.EntityFrameworkCore": {
-              "target": "Package",
-              "version": "[9.0.11, )"
-            }
-          },
           "imports": [
             "net461",
             "net462",
@@ -75,7 +65,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.308/PortableRuntimeIdentifierGraph.json"
         }
       }
     }
