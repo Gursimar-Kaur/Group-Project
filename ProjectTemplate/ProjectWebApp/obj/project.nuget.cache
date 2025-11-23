@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "5vMD3ERV5dM=",
+  "dgSpecHash": "BAzTZ5nOFkY=",
   "success": true,
-  "projectFilePath": "C:\\Users\\gursi\\OneDrive - NAIT\\Desktop\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ProjectWebApp\\ProjectWebApp.csproj",
+  "projectFilePath": "C:\\Users\\gursi\\source\\repos\\App-dev\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ProjectWebApp\\ProjectWebApp.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\gursi\\.nuget\\packages\\azure.core\\1.38.0\\azure.core.1.38.0.nupkg.sha512",
     "C:\\Users\\gursi\\.nuget\\packages\\azure.identity\\1.11.4\\azure.identity.1.11.4.nupkg.sha512",

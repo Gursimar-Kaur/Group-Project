@@ -23,3 +23,16 @@ A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\SalesRe
 A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\refint\SalesReturnsSystem.dll
 A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.pdb
 A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\ref\SalesReturnsSystem.dll
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\bin\Debug\net9.0\SalesReturnsSystem.deps.json
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\bin\Debug\net9.0\SalesReturnsSystem.dll
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\bin\Debug\net9.0\SalesReturnsSystem.pdb
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.csproj.AssemblyReference.cache
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.AssemblyInfoInputs.cache
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.AssemblyInfo.cs
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.csproj.CoreCompileInputs.cache
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.sourcelink.json
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.dll
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\refint\SalesReturnsSystem.dll
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.pdb
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\ref\SalesReturnsSystem.dll

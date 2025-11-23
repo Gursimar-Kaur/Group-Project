@@ -1,24 +1,13 @@
-C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\bin\Debug\net9.0\ReceivingSystem.deps.json
-C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\bin\Debug\net9.0\ReceivingSystem.dll
-C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\bin\Debug\net9.0\ReceivingSystem.pdb
-C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.GeneratedMSBuildEditorConfig.editorconfig
-C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.AssemblyInfoInputs.cache
-C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.AssemblyInfo.cs
-C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.csproj.CoreCompileInputs.cache
-C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.sourcelink.json
-C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.dll
-C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\refint\ReceivingSystem.dll
-C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.pdb
-C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ref\ReceivingSystem.dll
-A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\bin\Debug\net9.0\ReceivingSystem.deps.json
-A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\bin\Debug\net9.0\ReceivingSystem.dll
-A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\bin\Debug\net9.0\ReceivingSystem.pdb
-A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.GeneratedMSBuildEditorConfig.editorconfig
-A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.AssemblyInfoInputs.cache
-A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.AssemblyInfo.cs
-A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.csproj.CoreCompileInputs.cache
-A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.sourcelink.json
-A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.dll
-A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\refint\ReceivingSystem.dll
-A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.pdb
-A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ref\ReceivingSystem.dll
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\bin\Debug\net9.0\ReceivingSystem.deps.json
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\bin\Debug\net9.0\ReceivingSystem.dll
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\bin\Debug\net9.0\ReceivingSystem.pdb
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.csproj.AssemblyReference.cache
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.AssemblyInfoInputs.cache
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.AssemblyInfo.cs
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.csproj.CoreCompileInputs.cache
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.sourcelink.json
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.dll
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\refint\ReceivingSystem.dll
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ReceivingSystem.pdb
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\ReceivingSystem\obj\Debug\net9.0\ref\ReceivingSystem.dll

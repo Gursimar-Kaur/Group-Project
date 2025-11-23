@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\gursi\\OneDrive - NAIT\\Desktop\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj": {}
+    "C:\\Users\\gursi\\source\\repos\\App-dev\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj": {}
   },
   "projects": {
-    "C:\\Users\\gursi\\OneDrive - NAIT\\Desktop\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj": {
+    "C:\\Users\\gursi\\source\\repos\\App-dev\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\gursi\\OneDrive - NAIT\\Desktop\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj",
+        "projectUniqueName": "C:\\Users\\gursi\\source\\repos\\App-dev\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj",
         "projectName": "ReceivingSystem",
-        "projectPath": "C:\\Users\\gursi\\OneDrive - NAIT\\Desktop\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj",
+        "projectPath": "C:\\Users\\gursi\\source\\repos\\App-dev\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\ReceivingSystem.csproj",
         "packagesPath": "C:\\Users\\gursi\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\gursi\\OneDrive - NAIT\\Desktop\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\obj\\",
+        "outputPath": "C:\\Users\\gursi\\source\\repos\\App-dev\\2018-1251-a03-project-team2-1\\ProjectTemplate\\ReceivingSystem\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -49,6 +49,20 @@
       "frameworks": {
         "net9.0": {
           "targetAlias": "net9.0",
+          "dependencies": {
+            "BYSResults": {
+              "target": "Package",
+              "version": "[1.2.3, )"
+            },
+            "Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore": {
+              "target": "Package",
+              "version": "[9.0.11, )"
+            },
+            "Microsoft.EntityFrameworkCore": {
+              "target": "Package",
+              "version": "[9.0.11, )"
+            }
+          },
           "imports": [
             "net461",
             "net462",

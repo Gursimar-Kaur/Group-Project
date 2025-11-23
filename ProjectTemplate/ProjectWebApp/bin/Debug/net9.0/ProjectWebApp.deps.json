@@ -13,7 +13,7 @@
           "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "9.0.11",
           "Microsoft.EntityFrameworkCore.SqlServer": "9.0.11",
           "Microsoft.EntityFrameworkCore.Tools": "9.0.11",
-          "MudBlazor": "8.14.0",
+          "MudBlazor": "8.15.0",
           "PurchasingSystem": "1.0.0",
           "ReceivingSystem": "1.0.0",
           "SalesReturnsSystem": "1.0.0",
@@ -71,7 +71,7 @@
           "Microsoft.AspNetCore.Components": "9.0.7",
           "Microsoft.AspNetCore.Components.Web": "9.0.7",
           "Microsoft.AspNetCore.Http.Abstractions": "2.3.0",
-          "MudBlazor": "8.14.0"
+          "MudBlazor": "8.15.0"
         },
         "runtime": {
           "lib/net9.0/MudBlazor.StaticInput.dll": {
@@ -936,7 +936,7 @@
           }
         }
       },
-      "MudBlazor/8.14.0": {
+      "MudBlazor/8.15.0": {
         "dependencies": {
           "Microsoft.AspNetCore.Components": "9.0.7",
           "Microsoft.AspNetCore.Components.Web": "9.0.7",
@@ -944,8 +944,8 @@
         },
         "runtime": {
           "lib/net9.0/MudBlazor.dll": {
-            "assemblyVersion": "8.14.0.0",
-            "fileVersion": "8.14.0.0"
+            "assemblyVersion": "8.15.0.0",
+            "fileVersion": "8.15.0.0"
           }
         }
       },
@@ -1072,7 +1072,14 @@
           }
         }
       },
-      "System.Formats.Asn1/9.0.11": {},
+      "System.Formats.Asn1/9.0.11": {
+        "runtime": {
+          "lib/net9.0/System.Formats.Asn1.dll": {
+            "assemblyVersion": "9.0.0.0",
+            "fileVersion": "9.0.1125.51716"
+          }
+        }
+      },
       "System.IdentityModel.Tokens.Jwt/6.35.0": {
         "dependencies": {
           "Microsoft.IdentityModel.JsonWebTokens": "6.35.0",
@@ -1179,7 +1186,14 @@
         }
       },
       "System.Text.Encodings.Web/8.0.0": {},
-      "System.Text.Json/9.0.11": {},
+      "System.Text.Json/9.0.11": {
+        "runtime": {
+          "lib/net9.0/System.Text.Json.dll": {
+            "assemblyVersion": "9.0.0.0",
+            "fileVersion": "9.0.1125.51716"
+          }
+        }
+      },
       "System.Threading.Channels/7.0.0": {},
       "System.Threading.Tasks.Extensions/4.5.4": {},
       "System.Windows.Extensions/6.0.0": {
@@ -1210,6 +1224,11 @@
         }
       },
       "ReceivingSystem/1.0.0": {
+        "dependencies": {
+          "BYSResults": "1.2.3",
+          "Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore": "9.0.11",
+          "Microsoft.EntityFrameworkCore": "9.0.11"
+        },
         "runtime": {
           "ReceivingSystem.dll": {
             "assemblyVersion": "1.0.0.0",
@@ -1693,12 +1712,12 @@
       "path": "mono.texttemplating/3.0.0",
       "hashPath": "mono.texttemplating.3.0.0.nupkg.sha512"
     },
-    "MudBlazor/8.14.0": {
+    "MudBlazor/8.15.0": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-cYqG3YvVZxYl0MtLaivYI2ilgd88Rv2noiVR/l6rkH71cBMtOOOD/zYxvF8haf5KAEjc/RGYJ0EpnV9rQn7MXw==",
-      "path": "mudblazor/8.14.0",
-      "hashPath": "mudblazor.8.14.0.nupkg.sha512"
+      "sha512": "sha512-iOJEnQ6tYGQPfPJaUazyC8H6pcczgaMX7vhUzrJPpB0WqEXNozwMfSzoOe2/JZmVWJcUfYZgKBeBU2Z27XY7Sw==",
+      "path": "mudblazor/8.15.0",
+      "hashPath": "mudblazor.8.15.0.nupkg.sha512"
     },
     "System.ClientModel/1.0.0": {
       "type": "package",

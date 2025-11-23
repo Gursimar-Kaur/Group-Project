@@ -22,3 +22,15 @@ A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\Purchas
 A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\refint\PurchasingSystem.dll
 A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.pdb
 A:\Storage\Github\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\ref\PurchasingSystem.dll
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\bin\Debug\net9.0\PurchasingSystem.deps.json
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\bin\Debug\net9.0\PurchasingSystem.dll
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\bin\Debug\net9.0\PurchasingSystem.pdb
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.AssemblyInfoInputs.cache
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.AssemblyInfo.cs
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.csproj.CoreCompileInputs.cache
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.sourcelink.json
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.dll
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\refint\PurchasingSystem.dll
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.pdb
+C:\Users\gursi\source\repos\App-dev\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\ref\PurchasingSystem.dll
