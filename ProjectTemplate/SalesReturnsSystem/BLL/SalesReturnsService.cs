@@ -340,7 +340,6 @@ namespace SalesReturnsSystem.BLL
                                                     SaleDetailID = sd.SaleDetailID,
                                                     SaleID = sd.SaleID,
                                                     PartID = sd.PartID,
-                                                    Description = sd.Part.Description,
                                                     Quantity = sd.Quantity,
                                                     SellingPrice = sd.SellingPrice,
                                                     RemoveFromViewFlag = sd.RemoveFromViewFlag
