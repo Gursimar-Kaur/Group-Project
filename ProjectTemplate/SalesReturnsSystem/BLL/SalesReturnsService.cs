@@ -199,25 +199,30 @@ namespace SalesReturnsSystem.BLL
             // rule: foreach saleDetailLine, part ID must be valid
             // rule: foreach saleDetailLine, quantity must be more than 0
             // rule: foreach saleDetailLine, price must be more than 0
+            // rule: foreach saleDetailLine, purchase quantity cannot exceed quantity on hand
             foreach (var saleDetailLine in newSale.SaleDetails)
             {
+                var partName = _eBike2025Context.Parts.Where(p => !p.RemoveFromViewFlag && p.PartID == saleDetailLine.PartID)
+                             .Select(p => p.Description).FirstOrDefault();
+                int partQuantity = _eBike2025Context.Parts.Where(p => !p.RemoveFromViewFlag && p.PartID == saleDetailLine.PartID)
+                  .Select(p => p.QuantityOnHand).FirstOrDefault();
+
                 if (saleDetailLine.PartID == 0)
                 {
                     return result.AddError(new Error("Missing Information", "Please provide a valid partID"));
                 }
                 if (saleDetailLine.SellingPrice < 0)
                 {
-                    var partName = _eBike2025Context.Parts.Where(p => !p.RemoveFromViewFlag && p.PartID == saleDetailLine.PartID)
-                                        .Select(p => p.Description).FirstOrDefault();
 
                     result.AddError(new Error("Invalid Price", $"Part {partName} has a selling price less than zero"));
                 }
                 if (saleDetailLine.Quantity < 1)
                 {
-                    var partName = _eBike2025Context.Parts.Where(p => !p.RemoveFromViewFlag && p.PartID == saleDetailLine.PartID)
-                                        .Select(p => p.Description).FirstOrDefault();
-
-                    result.AddError(new Error("Invalid Quantity", $"Part {partName} has a quantity less than one"));
+                    result.AddError(new Error("Invalid Quantity", $"Part {partName} has a purchase quantity less than one"));
+                }
+                if (saleDetailLine.Quantity > partQuantity)
+                {
+                    result.AddError(new Error("Invalid Quantity", $"Purchase quantity of {saleDetailLine.Quantity} exceeds QOH: Part {partName} quantity on hand is {partQuantity}"));
                 }
 
                 // rule: no parts can be duplicated on more than one line
@@ -232,10 +237,10 @@ namespace SalesReturnsSystem.BLL
 
                 if (duplicatedParts.Count > 0)
                 {
-                    foreach (var partName in duplicatedParts)
+                    foreach (var name in duplicatedParts)
                     {
                         result.AddError(new Error("Duplicate Sale Detail Items",
-                                $"Part {partName} can only be added to the sale detail lines once."));
+                                $"Part {name} can only be added to the sale detail lines once."));
                     }
                 }
             }
@@ -290,17 +295,17 @@ namespace SalesReturnsSystem.BLL
             }
 
             _eBike2025Context.Sales.Add(sale);
-
-            try
-            {
-                _eBike2025Context.SaveChanges();
-            }
-            catch (Exception ex)
-            {
-                //	clear change to maintain data integrity
-                _eBike2025Context.ChangeTracker.Clear();
-                return result.AddError(new Error("Error Saving Changes", ex.InnerException.Message));
-            }
+            // Disable Save Changes until Deliverable 2
+            //try
+            //{
+            //    _eBike2025Context.SaveChanges();
+            //}
+            //catch (Exception ex)
+            //{
+            //    //	clear change to maintain data integrity
+            //    _eBike2025Context.ChangeTracker.Clear();
+            //    return result.AddError(new Error("Error Saving Changes", ex.InnerException.Message));
+            //}
             return GetSale(sale.SaleID);
         }
 
@@ -335,6 +340,7 @@ namespace SalesReturnsSystem.BLL
                                                     SaleDetailID = sd.SaleDetailID,
                                                     SaleID = sd.SaleID,
                                                     PartID = sd.PartID,
+                                                    Description = sd.Part.Description,
                                                     Quantity = sd.Quantity,
                                                     SellingPrice = sd.SellingPrice,
                                                     RemoveFromViewFlag = sd.RemoveFromViewFlag
@@ -480,16 +486,17 @@ namespace SalesReturnsSystem.BLL
 
             _eBike2025Context.Add(saleRefund);
 
-            try
-            {
-                _eBike2025Context.SaveChanges();
-            }
-            catch (Exception ex)
-            {
-                // clear change to maintain data integrity
-                _eBike2025Context.ChangeTracker.Clear();
-                return result.AddError(new Error("Error Saving Changes", ex.InnerException.Message));
-            }
+            // Disable Save Changes until Deliverable 2
+            //try
+            //{
+            //    _eBike2025Context.SaveChanges();
+            //}
+            //catch (Exception ex)
+            //{
+            //    // clear change to maintain data integrity
+            //    _eBike2025Context.ChangeTracker.Clear();
+            //    return result.AddError(new Error("Error Saving Changes", ex.InnerException.Message));
+            //}
 
             return result;
 

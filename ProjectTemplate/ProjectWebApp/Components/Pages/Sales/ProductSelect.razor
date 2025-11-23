@@ -64,27 +64,67 @@ else
 
 @if (selectedParts.Count > 0)
 {
-    <MudForm>
-        <MudDataGrid Items="selectedParts"
-                     Striped="true"
-                     FixedFooter="true"
-                     FixedHeader="true"
-                     Height="60vh">
-            <Columns>
-                <PropertyColumn Property="x => x.Description + x.QuantityOnHand" Title="Part with QOH" />
-                <TemplateColumn>
-                    <CellTemplate>
-                        <MudButton Size="Size.Small"
-                                   Variant="Variant.Filled"
-                                   Color="Color.Secondary">
-                            Add
-                        </MudButton>
-                    </CellTemplate>
-                </TemplateColumn>
-            </Columns>
-        </MudDataGrid>
-    </MudForm>
-}
+<MudContainer MaxWidth="MaxWidth.ExtraLarge">
+        <MudGrid>
+            <!-- =============================================== -->
+            <!-- Second column: Part display -->
+            <!-- =============================================== -->
+            <MudItem xs="12" md="6">
+                <MudPaper Elevation="4" Class="pa-4">
+                    <h3>Available Parts</h3>
+                    <MudTable Items="selectedParts" Dense="true">
+                        <HeaderContent>
+                            <MudTh>Part with QOH</MudTh>
+                            <MudTh>Action</MudTh>
+                        </HeaderContent>
+                        <RowTemplate Context="item">
+                            <MudTd>@item.Description (@item.QuantityOnHand)</MudTd>
+                            <MudTd>
+                                <MudButton Color="Color.Primary" OnClick="() => AddPartToCart(item.PartID)">
+                                    <MudIcon Icon="@Icons.Material.Filled.AddShoppingCart"></MudIcon>
+                                </MudButton>
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                </MudPaper>
+            </MudItem>
+
+            <!-- =============================================== -->
+            <!-- Second column: Shopping Cart display -->
+            <!-- =============================================== -->
+
+            <MudItem xs="12" md="6">
+                <MudPaper Elevation="4" Class="pa-4">
+                    <h3>Shopping Cart</h3>
+                    <MudTable Items="cart" Dense="true">
+                        <HeaderContent>
+                            <MudTh>Part with QOH</MudTh>
+                            <MudTh>Action</MudTh>
+                        </HeaderContent>
+                        <RowTemplate Context="item">
+                            <!-- Display each shopping cart item -->
+                            <MudTd>@item.Description</MudTd>
+                            <MudTd>@item.SellingPrice</MudTd>
+                            <MudTd>
+                                <MudNumericField T="int"
+                                                 @bind-Value="item.Quantity"
+                                                 Min="1"
+                                                 Max="999"
+                                                 HideSpinButtons="false"
+                                                 Class="w-20" />
+                            </MudTd>
+                            <MudTd>
+                                <MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)">
+                                    <MudIcon Icon="@Icons.Material.Filled.RemoveShoppingCart"></MudIcon>
+                                </MudButton>
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    </MudContainer>
+    }
 
 
 @code {
@@ -106,12 +146,13 @@ else
 
     private bool noRecords = false;
 
-    string phoneNumber = string.Empty,
+    private string phoneNumber = string.Empty,
            name = string.Empty;
 
-    CustomerSelectView selectedCustomer = new();
-    List<PartSelectView> selectedParts = new();
-    int categoryID = 0;
+    private CustomerSelectView selectedCustomer = new();
+    private List<PartSelectView> selectedParts { get; set; } = new();
+    private List<PartSelectView> cart { get; set; } = new();
+    private int categoryID = 0;
     #endregion
 
     #region Properties
@@ -166,6 +207,16 @@ else
         }
 
         StateHasChanged(); // Ensure UI updates immediately
+    }
+
+    private async Task AddPartToCart(int partID)
+    {
+        
+    }
+
+    private async Task RemovePartFromCart(int partID)
+    {
+
     }
 
 
