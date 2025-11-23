@@ -7,6 +7,7 @@ using ProjectWebApp.Components;
 using ProjectWebApp.Components.Account;
 using ProjectWebApp.Data;
 using ReceivingSystem;
+using SalesReturnsSystem;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -45,7 +46,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddReceivingDependencies(options => options.UseSqlServer(connectionStringEBike));
 
 // Sales dependencies
-//builder.Services.SalesDependencies(options => options.UseSqlServer(connectionStringEBike));
+builder.Services.SalesDependencies(options => options.UseSqlServer(connectionStringEBike));
 
 //// Services  dependencies
 //builder.Services.ServicesDependencies(options => options.UseSqlServer(connectionStringEBike));

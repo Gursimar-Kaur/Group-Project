@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace SalesReturnsSystem.Entities;
 
 [Table("UnorderedPurchaseItemCart")]
-public partial class UnorderedPurchaseItemCart
+internal partial class UnorderedPurchaseItemCart
 {
     [Key]
     public int UnorderedItemID { get; set; }

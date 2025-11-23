@@ -1,5 +1,175 @@
-﻿<h3>ProductSelect</h3>
+﻿@page "/Sales/ProductSelect/{CustomerID:int}"
+@using MudBlazor
+@using Microsoft.AspNetCore.Components;
+@using SalesReturnsSystem.BLL;
+@using SalesReturnsSystem.ViewModels;
+
+<PageTitle>Product Select</PageTitle>
+
+<MudText Typo="Typo.h5">ProductSelect for Customer ID: @CustomerID</MudText>
+
+@if (hasError)
+{
+    <MudAlert Elevation="2"
+              Severity="Severity.Error"
+              Dense="true">
+        <MudText Typo="Typo.h3">@errorMessage</MudText>
+        @foreach (var error in errorDetails)
+        {
+            <MudText Typo="Typo.body2">@error</MudText>
+        }
+    </MudAlert>
+}
+
+@if (hasFeedback)
+{
+    <MudAlert Elevation="2"
+              Severity="Severity.Info"
+              Dense="true">
+        <MudText Typo="Typo.h3">@feedbackMessage</MudText>
+    </MudAlert>
+}
+
+@if (Categories?.Count() > 0)
+{
+    <MudSelect @bind-Value="categoryID"
+               Variant="Variant.Outlined"
+               Label="Category"
+               Required=true
+               RequiredError="You must select a category"
+               Class="my-4">
+        @* Allows for null picker *@
+        <MudSelectItem T="int" Value="0">
+            Please select a category...
+        </MudSelectItem>
+        @foreach (var item in Categories)
+        {
+            <MudSelectItem T="int"
+                           Value="@item.CategoryID">@item.Description (@item.PartCount)</MudSelectItem>
+        }
+    </MudSelect>
+    <MudButton Variant="Variant.Filled"
+               Color="Color.Primary"
+               Class="mx-3"
+               OnClick="GetParts">
+        Search Parts in Category
+    </MudButton>
+}
+else
+{
+    <MudText Typo="Typo.h6">
+        Error Retrieving Categories
+    </MudText>
+}
+
+@if (selectedParts.Count > 0)
+{
+    <MudForm>
+        <MudDataGrid Items="selectedParts"
+                     Striped="true"
+                     FixedFooter="true"
+                     FixedHeader="true"
+                     Height="60vh">
+            <Columns>
+                <PropertyColumn Property="x => x.Description + x.QuantityOnHand" Title="Part with QOH" />
+                <TemplateColumn>
+                    <CellTemplate>
+                        <MudButton Size="Size.Small"
+                                   Variant="Variant.Filled"
+                                   Color="Color.Secondary">
+                            Add
+                        </MudButton>
+                    </CellTemplate>
+                </TemplateColumn>
+            </Columns>
+        </MudDataGrid>
+    </MudForm>
+}
+
 
 @code {
+    #region Fields
+    // feedback message
+    private string feedbackMessage = string.Empty;
+
+    //  error message
+    private string errorMessage = string.Empty;
+
+    // has feedback
+    private bool hasFeedback => !string.IsNullOrWhiteSpace(feedbackMessage);
+
+    //  has error
+    private bool hasError => !string.IsNullOrWhiteSpace(errorMessage) || errorDetails.Count() > 0;
+
+    //error list
+    private List<string> errorDetails = new List<string>();
+
+    private bool noRecords = false;
+
+    string phoneNumber = string.Empty,
+           name = string.Empty;
+
+    CustomerSelectView selectedCustomer = new();
+    List<PartSelectView> selectedParts = new();
+    int categoryID = 0;
+    #endregion
+
+    #region Properties
+    [Inject]
+    protected SalesReturnsService SalesReturnsService { get; set; } = default!;
+    [Inject]
+    protected NavigationManager NavigationManager { get; set; } = default!;
+
+    protected List<CategorySelectView> Categories { get; set; } = default!;
+
+    [Parameter]
+    public int CustomerID { get; set; } = 0;
+    #endregion
+
+    #region
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        var result = SalesReturnsService.GetCategories();
+        if (result.IsSuccess)
+        {
+            Categories = result.Value;
+        }
+        else
+        {
+            errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+        }
+    }
+
+    private void GetParts()
+    {
+        // clear previous error details and messages
+        errorDetails.Clear();
+        errorMessage = string.Empty;
+        feedbackMessage = string.Empty;
+
+        try
+        {
+            var result = SalesReturnsService.GetParts(categoryID);
+            if (result.IsSuccess)
+            {
+                selectedParts = result.Value;
+            }
+            else
+            {
+                errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+
+        StateHasChanged(); // Ensure UI updates immediately
+    }
+
+
+    #endregion
+
 
 }

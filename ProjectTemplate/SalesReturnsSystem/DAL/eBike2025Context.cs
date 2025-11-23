@@ -7,7 +7,7 @@ using SalesReturnsSystem.Entities;
 
 namespace SalesReturnsSystem.DAL;
 
-public partial class eBike2025Context : DbContext
+internal partial class eBike2025Context : DbContext
 {
     public eBike2025Context(DbContextOptions<eBike2025Context> options)
         : base(options)

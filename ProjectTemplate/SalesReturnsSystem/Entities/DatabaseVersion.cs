@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace SalesReturnsSystem.Entities;
 
 [Table("DatabaseVersion")]
-public partial class DatabaseVersion
+internal partial class DatabaseVersion
 {
     public int Major { get; set; }
 

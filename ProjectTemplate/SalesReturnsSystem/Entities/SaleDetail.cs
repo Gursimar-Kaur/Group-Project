@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace SalesReturnsSystem.Entities;
 
 [Table("SaleDetail")]
-public partial class SaleDetail
+internal partial class SaleDetail
 {
     [Key]
     public int SaleDetailID { get; set; }

@@ -9,7 +9,7 @@ namespace SalesReturnsSystem
     {
         // This is an extension method that extends the IServiceCollection interface.
         // It is typically used in ASP.NET Core applications to configure and register services.
-        public static void AddBackendDependencies(this IServiceCollection services,
+        public static void SalesDependencies(this IServiceCollection services,
             Action<DbContextOptionsBuilder> options)
         {
             services.AddDbContext<eBike2025Context>(options);
