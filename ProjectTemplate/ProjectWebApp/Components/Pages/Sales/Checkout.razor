@@ -8,7 +8,6 @@
 <MudText Typo="Typo.h3">Checkout for Customer ID: @CustomerID</MudText>
 
 @* TODO: Add nav with Product Selector, View Cart, Checkout + Cancel to all pages *@
-@* TODO: Implement GetCoupon(int couponID) *@
 
 <MudForm @ref="cartEditForm">
 	<MudGrid>
@@ -114,6 +113,7 @@
 	//error list
 	private List<string> errorDetails = new List<string>();
 
+	// bool indicating if records found or not
 	private bool noRecords = false;
 
 	/// <summary>
@@ -216,6 +216,9 @@
 		}
 	}
 
+	/// <summary>
+	/// Calculates subtotal, discount, tax, and total according to the items in the shopping cart.
+	/// </summary>
 	private async void calculateTotals()
 	{
 		subtotal = shoppingCart.Sum(x => x.ExtPrice);
@@ -225,6 +228,10 @@
 		total = subtotal + tax;
 	}
 
+	/// <summary>
+	/// Saves cart state and returns to cart page.
+	/// </summary>
+	/// <param name="customerID"></param>
 	private void GotoCart(int customerID)
 	{
 		CartState.Cart = shoppingCart;
