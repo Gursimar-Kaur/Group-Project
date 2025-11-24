@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyModel;
-using ServicingSystem.ViewModels;
+using SalesReturnsSystem.BLL;
+using SalesReturnsSystem.ViewModels;
 using ServicingSystem.BLL;
 using ServicingSystem.DAL;
+using ServicingSystem.ViewModels;
 
 
 namespace ProjectWebApp.Components.Pages.Servicing
@@ -24,19 +26,18 @@ namespace ProjectWebApp.Components.Pages.Servicing
 
         [Inject]
         protected ServicingService ServicingService { get; set; } = default!;
-        //  inject the NavigationManager dependency
         [Inject]
         protected NavigationManager NavigationManager { get; set; } = default!;
-        //Injects the ReceivingService dependency
         #endregion
 
         #region Fields to hold resulting data
 
         public List<CustomerView> Customers = [];
-        public CustomerVehicleView CustomerVehicle = new();
-        public List<CustomerVehicleView> CustomerVehicles = new();
-        public List<StandardJobView> StandardJobs = new();
+        public CustomerVehicleView CustomerVehicle = default!;
+        public List<CustomerVehicleView> CustomerVehicles = default!;
+        public List<StandardJobView> StandardJobs = default!;
         public JobView Job = new();
+        public string lastName = string.Empty;
 
         #endregion
 
@@ -169,5 +170,44 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 return null;
             }
         }
+
+        private void EditVehicle(string vehicleIdentification)
+        {
+            NavigationManager.NavigateTo($"servicing/job/{vehicleIdentification}");
+        }
+        private void Search()
+        {
+            //	clear the previous error details and messages
+            errorDetails.Clear();
+            errorMessage = string.Empty;
+            feedbackMessage = string.Empty;
+
+            //  clear customer list
+            Customers.Clear();
+
+            //	wrap the service call in a try/catch to handle unexpected exceptions
+            try
+            {
+                GetCustomers(lastName);
+            }
+            catch (Exception ex)
+            {
+                // for display of errors
+                errorMessage = ex.Message;
+            }
+        }
+
+        private void Clear()
+        {
+            // clear previous error details and messages
+            errorDetails.Clear();
+            errorMessage = string.Empty;
+            feedbackMessage = string.Empty;
+            lastName = string.Empty;
+            //  clear customer list
+            Customers.Clear();
+            StateHasChanged(); // ensure UI updates immediately
+        }
     }
 }
+

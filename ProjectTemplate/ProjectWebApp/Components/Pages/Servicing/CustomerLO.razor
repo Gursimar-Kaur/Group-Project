@@ -3,26 +3,112 @@
 @using ServicingSystem.ViewModels
 
 <PageTitle>Servicing</PageTitle>
-<MudText Typo="Typo.h3">Customer Lookup</MudText>
+<MudText Typo="Typo.h3" Align="Align.Center">Customer Lookup</MudText>
 
 @if (hasError)
 {
-    <MudAlert Elevation="2"
-              Severity="Severity.Error"
-              Dense="true">
-        <MudText Typo="Typo.h6">@errorMessage</MudText>
-        @foreach (var error in errorDetails)
-        {
-            <MudText Typo="Typo.body2">@error</MudText>
-        }
-    </MudAlert>
+	<MudAlert Elevation="2"
+			  Severity="Severity.Error"
+			  Dense="true">
+		<MudText Typo="Typo.h6">@errorMessage</MudText>
+		@foreach (var error in errorDetails)
+		{
+			<MudText Typo="Typo.body2">@error</MudText>
+		}
+	</MudAlert>
 }
 
 @if (hasFeedback)
 {
-    <MudAlert Elevation="2"
-              Severity="Severity.Info"
-              Dense="true">
-        <MudText Typo="Typo.body2">@feedbackMessage</MudText>
-    </MudAlert>
+	<MudAlert Elevation="2"
+			  Severity="Severity.Info"
+			  Dense="true">
+		<MudText Typo="Typo.body2">@feedbackMessage</MudText>
+	</MudAlert>
+}
+
+<MudItem xs="12" md="8" Style="margin: 1rem auto;">
+	<MudTextField @bind-Value="lastName"
+				  Label="Name"
+				  Variant="Variant.Outlined" />
+
+	<MudStack Row="true" Spacing="4" Justify="Justify.Center">
+
+		<MudButton Variant="Variant.Filled"
+				   Color="Color.Primary"
+				   OnClick="Search">
+			Search
+		</MudButton>
+
+		<MudButton Variant="Variant.Filled"
+				   Color="Color.Secondary"
+				   OnClick="Clear">
+			Clear
+		</MudButton>
+	</MudStack>
+</MudItem>
+
+@if (Customers != null && Customers.Count > 0)
+{
+	<MudDataGrid Items="@Customers"
+				 Striped="true"
+				 FixedFooter="true"
+				 FixedHeader="true">
+
+		<Columns>
+
+			<PropertyColumn Property="x => x.FirstName + ' ' + x.LastName" Title="Name" />
+			<PropertyColumn Property="x => x.ContactPhone" Title="Phone" />
+			<PropertyColumn Property="x => x.Address" Title="Address" />
+			<TemplateColumn CellClass="d-flex justify-end">
+				<CellTemplate>
+					<MudStack Row>
+						<MudButton OnClick="() => GetCustomerVehicles(context.Item.CustomerID)"
+								   Variant="Variant.Filled"
+								   Color="Color.Primary">
+							Select
+						</MudButton>
+					</MudStack>
+				</CellTemplate>
+			</TemplateColumn>
+
+		</Columns>
+	</MudDataGrid>
+}
+
+@if (CustomerVehicles != null && CustomerVehicles.Count > 0)
+{
+	<MudForm Class="mt-12">
+		<MudGrid>
+			<MudItem xs="12" md="6">
+				<MudSelect Required="true" Variant="Variant.Outlined" @bind-Value="CustomerVehicle">
+					<MudSelectItem T="CustomerVehicleView?" Value="null">
+						Please select a vehicle...
+					</MudSelectItem>
+					@foreach (var item in CustomerVehicles)
+					{
+						<MudSelectItem T="CustomerVehicleView?" Value="@item">@($"{item.Make.Trim()}, {item.Model}")</MudSelectItem>
+					}
+				</MudSelect>
+				@if (CustomerVehicle != null)
+				{
+					<br />
+					<MudText><b>VIN: </b>@CustomerVehicle.VehicleIdentification</MudText>
+					<MudButton OnClick="() => EditVehicle(CustomerVehicle.VehicleIdentification)"
+							   Variant="Variant.Filled"
+							   Color="Color.Primary">
+						Select
+					</MudButton>
+				}
+			</MudItem>
+		</MudGrid>
+	</MudForm>
+}
+else
+{
+	<NoRecordsContent>
+		<MudText Typo="Typo.h6">
+			No Customers were found.
+		</MudText>
+	</NoRecordsContent>
 }
