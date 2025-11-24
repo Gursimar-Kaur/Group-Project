@@ -25,8 +25,63 @@
         <MudText Typo="Typo.body2">@feedbackMessage</MudText>
     </MudAlert>
 }
+<MudForm @ref="receivingForm" >
+<MudDataGrid Items="poDetail"
+             Striped="true"
+             FixedFooter="true"
+             FixedHeader="true"
+             Height="65vh">
+    <Columns>
+        <PropertyColumn Property="x => x.PartID" Title="Part ID" />
+        <PropertyColumn Property="x => x.PartDescription" Title="Description" />
+        <PropertyColumn Property="x => x.OrderQty" Title="Order Qty" />
+        <PropertyColumn Property="x => x.Outstanding" Title="Outstanding" />
+        <PropertyColumn Property="x => x.Received" Title="Received">
+            <CellTemplate>
+                <MudNumericField T="int"
+                                 @bind-Value="context.Item.Received"
+                                 Margin="Margin.Dense"
+                                 Immediate="true"
+                                 HideSpinButtons="true"
+                                 Validation="@((int value) =>
+                                                                                                   value < 0
+                                                                                                       ? "Received quantity cannot be negative"
+                                                                                                   : value > context.Item.Outstanding
+                                                                                                       ? "Received Quantity cannot be more than outstanding"
+                                                                                                   : null)" />
+            </CellTemplate>
+        </PropertyColumn>
+        <PropertyColumn Property="x => x.Returned" Title="Returned">
+            <CellTemplate>
+                <MudNumericField T="int"
+                                 @bind-Value="context.Item.Returned"
+                                 Margin="Margin.Dense"
+                                 Immediate="true"
+                                 HideSpinButtons="true"
+                                 Validation="@((int value) =>
+                                                                                                                                    value < 0
+                                                                                                                                        ? "Returned quantity cannot be negative"
+                                                                                                                                    : null)" />
+            </CellTemplate>
+        </PropertyColumn>
+        <PropertyColumn Property="x => x.Reason" Title="Reason">
+            <CellTemplate>
+                <MudTextField Value="context.Item.Reason"
+                              Validation="@((string value) =>
+                                                                                                                                    context.Item.Returned > 0 && string.IsNullOrEmpty(value)
+                                                                                                                                     ? "Give a reason for return."
+                                                                                                                                 : null)" 
+                              Margin="Margin.Dense"
+                              Immediate="true" />
+            </CellTemplate>
+        </PropertyColumn>
+    </Columns>
+    <PagerContent>
+        <MudDataGridPager />
+    </PagerContent>
+</MudDataGrid>
 
-<MudForm @ref="receivingForm">
+@* <MudForm @ref="receivingForm">
 
     <MudTable Items="poDetail" Elevation="1" Dense="true" Hover="true">
         <HeaderContent>
@@ -86,7 +141,7 @@
         </RowTemplate>
     </MudTable>
 
-</MudForm>
+</MudForm> *@
 
 <MudStack Spacing="2" Margin="y2">
 
@@ -109,6 +164,7 @@
     <MudStack Direction="Row" Spacing="2" AlignItems="AlignItems.Center">
 
         <MudButton Variant="Variant.Filled"
+                    Disabled="@(string.IsNullOrEmpty(ForceCloseReason))"
                    Color="Color.Error"
                    OnClick="() => ForceClose()">
             Force Close
@@ -122,3 +178,4 @@
     </MudStack>
 
 </MudStack>
+</MudForm>
