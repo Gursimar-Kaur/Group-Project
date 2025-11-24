@@ -17,10 +17,11 @@ namespace ProjectWebApp.Components.Pages.Servicing
         #region Fields from Blazor Page Code-Behind
         // feedback message to display to the user.
         private string feedbackMessage = string.Empty;
-        // collected error details.
-        private List<string> errorDetails = new();
-        // general error message.
         private string errorMessage = string.Empty;
+        private List<string> errorDetails = new List<string>();
+        private bool hasFeedback => !string.IsNullOrWhiteSpace(feedbackMessage);
+        private bool hasError => !string.IsNullOrWhiteSpace(errorMessage) || errorDetails.Count() > 0;
+        #endregion
 
         [Inject]
         protected ServicingService ServicingService { get; set; } = default!;
