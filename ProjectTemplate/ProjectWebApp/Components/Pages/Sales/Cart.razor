@@ -1,5 +1,146 @@
-﻿<h3>Cart</h3>
+﻿@page "/Sales/Cart/{CustomerID:int}"
+@using MudBlazor
+@using SalesReturnsSystem.BLL
+@using SalesReturnsSystem.ViewModels
+
+<PageTitle>Cart | Bikes R Us</PageTitle>
+
+<MudText Typo="Typo.h5">Shopping Cart for Customer ID: @CustomerID</MudText>
+
+@* TODO: Add nav with Product Selector, View Cart, Checkout + Cancel to all pages *@
+
+<MudForm @ref="cartEditForm">
+	<MudGrid>
+		<MudItem md="10">
+
+			<MudPaper Elevation="4" Class="pa-4">
+				<h3>Edit Shopping Cart</h3>
+
+				<MudTable Items="shoppingCart" Dense="true">
+
+					<HeaderContent>
+						<MudTh>Part</MudTh>
+						<MudTh>Price</MudTh>
+						<MudTh>QOH</MudTh>
+						<MudTh>Quantity</MudTh>
+						<MudTh>Ext Price</MudTh>
+					</HeaderContent>
+
+					<RowTemplate Context="item">
+						<MudTd>@item.Description</MudTd>
+						<MudTd>@item.SellingPrice.ToString("C")</MudTd>
+						<MudTd>
+							<MudNumericField T="int"
+											 @bind-Value="item.Quantity"
+											 For="@(() => item.Quantity)"
+											 Immediate="true"
+											 HideSpinButtons="true"
+											 Class="w-20" />
+						</MudTd>
+						<MudTd>@item.ExtPrice</MudTd>
+						<MudTd>
+							<MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)">
+								<MudIcon Icon="@Icons.Material.Filled.RemoveShoppingCart"></MudIcon>
+							</MudButton>
+						</MudTd>
+					</RowTemplate>
+				</MudTable>
+			</MudPaper>
+		</MudItem>
+	</MudGrid>
+</MudForm>
+
+<!-- Navigation Buttons -->
+<MudButton Variant="Variant.Filled"
+		   Color="Color.Secondary">
+		   @* OnClick="GotoCartLanding"> *@
+	Back
+</MudButton>
+<MudButton Variant="Variant.Filled"
+		   Color="Color.Success">
+	@* OnClick="GotoCartLanding"> *@
+	Continue to Checkout
+</MudButton>
 
 @code {
+	#region Fields
 
+	/// <summary>
+	/// Reference to the MudForm that wraps the cart grid.
+	/// This is set via @ref in the .razor file (do NOT new it up here).
+	/// </summary>
+	private MudForm? cartEditForm;
+
+	/// <summary>
+	/// True if all cart lines have a quantity greater than zero.
+	/// Used to enable/disable the "Goto Cart Check Out" button.
+	/// </summary>
+	private bool isCartValid => shoppingCart.All(c => c.Quantity > 0);
+
+	/// <summary>
+	/// The list of items currently being edited in the cart.
+	/// This is loaded from CartState on initialization.
+	/// </summary>
+	private List<PartSelectView> shoppingCart { get; set; } = new List<PartSelectView>();
+
+	#endregion
+
+	#region Properties
+	[Inject]
+	protected CartState CartState { get; set; } = default!;
+	[Inject]
+	protected NavigationManager NavigationManager { get; set; } = default!;
+
+	[Parameter]
+	public int CustomerID { get; set; } = 0;
+
+	#endregion
+
+	#region Methods
+	/// <summary>
+	/// Loads the current cart from CartState into the local shoppingCart list.
+	/// </summary>
+	protected override async Task OnInitializedAsync()
+	{
+		await base.OnInitializedAsync();
+
+		if (CartState.Cart != null)
+		{
+			shoppingCart = CartState.Cart.ToList();
+		}
+
+		await InvokeAsync(StateHasChanged);
+	}
+
+	/// <summary>
+	/// After the component has rendered for the first time, force validation
+	/// to run so that any invalid quantities (e.g., 0) are immediately marked
+	/// as invalid and display their error messages.
+	/// </summary>
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		await base.OnAfterRenderAsync(firstRender);
+
+		if (firstRender && cartEditForm is not null)
+		{
+			// Force all validators (including ValidateQuantity) to run on initial load
+			await cartEditForm.Validate();
+		}
+	}
+
+	/// <summary>
+	/// Removes the selected part from the cart.
+	/// </summary>
+	/// <param name="partID">The ID of the part to remove.</param>
+	private async Task RemovePartFromCart(int partID)
+	{
+		var part = shoppingCart.FirstOrDefault(x => x.PartID == partID);
+		if (part != null)
+		{
+			part.Quantity = 0;
+			shoppingCart.Remove(part);
+		}
+		await InvokeAsync(StateHasChanged);
+	}
+	#endregion
 }

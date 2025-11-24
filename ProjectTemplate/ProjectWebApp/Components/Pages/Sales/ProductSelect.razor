@@ -4,11 +4,12 @@
 @using SalesReturnsSystem.BLL;
 @using SalesReturnsSystem.ViewModels;
 
+@* TODO: Add nav with Product Selector, View Cart, Checkout + Cancel to all pages *@
 @* TODO: Search Parts in Category without Button *@
 @* TODO: Format buttons to make sense in mobile layout *@
 @* TODO: Maybe make QOH change dynamically with changes to quantity *@
 
-<PageTitle>Product Select</PageTitle>
+<PageTitle>Product Select | Bikes R Us</PageTitle>
 
 <MudText Typo="Typo.h5">ProductSelect for Customer ID: @CustomerID</MudText>
 
@@ -59,13 +60,13 @@
                OnClick="GetParts">
         Search Parts in Category
     </MudButton>
-    @if (selectedParts.Count > 0)
+    @if (partsList.Count > 0)
     {
     <MudItem xs="12" md="6">
         <MudButton Variant="Variant.Filled"
                    Color="Color.Tertiary"
                    Class="mx-3"
-                   OnClick="GetParts">
+                   OnClick="() => GoToCart(CustomerID)">
             Go To Cart
         </MudButton>
         <MudButton Variant="Variant.Filled"
@@ -85,7 +86,7 @@ else
     </MudText>
 }
 
-@if (selectedParts.Count > 0 || cart.Count > 0)
+@if (partsList.Count > 0 || shoppingCart.Count > 0)
 {
 <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
         <MudGrid>
@@ -95,7 +96,7 @@ else
             <MudItem xs="12" md="6">
                 <MudPaper Elevation="4" Class="pa-4">
                     <h3>Available Parts</h3>
-                    <MudTable Items="selectedParts" Dense="true">
+                    <MudTable Items="partsList" Dense="true">
                         <HeaderContent>
                             <MudTh>Part with QOH</MudTh>
                             <MudTh>Action</MudTh>
@@ -119,7 +120,7 @@ else
             <MudItem xs="12" md="6">
                 <MudPaper Elevation="4" Class="pa-4">
                     <h3>Add Parts to Shopping Cart</h3>
-                    <MudTable Items="cart" Dense="true">
+                    <MudTable Items="shoppingCart" Dense="true">
                         <HeaderContent>
                             <MudTh>Part with QOH</MudTh>
                             <MudTh>Price</MudTh>
@@ -128,7 +129,7 @@ else
                         <RowTemplate Context="item">
                             <!-- Display each shopping cart item -->
                             <MudTd>@item.Description (@item.QuantityOnHand)</MudTd>
-                            <MudTd>$@Math.Round(@item.SellingPrice * item.Quantity, 2)</MudTd>
+                            <MudTd>@Math.Round(@item.SellingPrice * item.Quantity, 2).ToString("C")</MudTd>
                             <MudTd>
                                 <MudNumericField T="int"
                                                  @bind-Value="item.Quantity"
@@ -181,9 +182,8 @@ else
     private string phoneNumber = string.Empty,
            name = string.Empty;
 
-    private CustomerSelectView selectedCustomer = new();
-    private List<PartSelectView> selectedParts { get; set; } = new();
-    private List<PartSelectView> cart { get; set; } = new();
+    private List<PartSelectView> partsList { get; set; } = new();
+    private List<PartSelectView> shoppingCart { get; set; } = new();
     private int categoryID = 0;
     #endregion
 
@@ -194,6 +194,8 @@ else
     protected NavigationManager NavigationManager { get; set; } = default!;
     [Inject] 
     protected IDialogService DialogService { get; set; } = default!;
+    [Inject]
+    protected CartState CartState { get; set; }
 
     protected List<CategorySelectView> Categories { get; set; } = default!;
 
@@ -228,7 +230,7 @@ else
             var result = SalesReturnsService.GetParts(categoryID);
             if (result.IsSuccess)
             {
-                selectedParts = result.Value;
+                partsList = result.Value;
             }
             else
             {
@@ -245,32 +247,32 @@ else
 
     private async Task AddPartToCart(int partID)
     {
-        var part = selectedParts.FirstOrDefault(x => x.PartID == partID);
+        var part = partsList.FirstOrDefault(x => x.PartID == partID);
         if (part != null)
         {
             part.Quantity = 1;
-            cart.Add(part);
-            selectedParts.Remove(part);
+            shoppingCart.Add(part);
+            partsList.Remove(part);
         }
         await InvokeAsync(StateHasChanged);
     }
 
     private async Task RemovePartFromCart(int partID)
     {
-        var part = cart.FirstOrDefault(x => x.PartID == partID);
+        var part = shoppingCart.FirstOrDefault(x => x.PartID == partID);
         if (part != null)
         {
             part.Quantity = 0;
-            selectedParts.Add(part);
-            selectedParts = selectedParts.OrderBy(x => x.Description).ToList();
-            cart.Remove(part);
+            partsList.Add(part);
+            partsList = partsList.OrderBy(x => x.Description).ToList();
+            shoppingCart.Remove(part);
         }
         await InvokeAsync(StateHasChanged);
     }
 
     private async Task Clear()
     {
-        if (categoryID > 0 || cart.Count > 0 || selectedParts.Count > 0)
+        if (categoryID > 0 || shoppingCart.Count > 0 || partsList.Count > 0)
         {
             bool? answer = await DialogService.ShowMessageBox("Confirm Clear",
                 "Do you wish to clear all data?  All unsaved changes will be lost.",
@@ -284,8 +286,8 @@ else
         errorDetails.Clear();
         errorMessage = string.Empty;
         feedbackMessage = string.Empty;
-        cart.Clear();
-        selectedParts.Clear();
+        shoppingCart.Clear();
+        partsList.Clear();
         categoryID = 0;
 
         await InvokeAsync(StateHasChanged);
@@ -294,7 +296,7 @@ else
     private async Task ClearCart()
     {
         // if cart isn't empty, prompts user to confirm the action
-        if (cart.Count > 0)
+        if (shoppingCart.Count > 0)
         {
             bool? answer = await DialogService.ShowMessageBox("Confirm Clear Cart",
                 "Do you wish to clear the cart?  All unsaved changes will be lost.",
@@ -311,20 +313,24 @@ else
 
         // resets the quantity for each item in the cart
         // and re-adds it back to the selectedParts list
-        foreach(var cartItem in cart)
+        foreach(var cartItem in shoppingCart)
         {
             cartItem.Quantity = 0;
-            selectedParts.Add(cartItem);
+            partsList.Add(cartItem);
         }
 
-        cart.Clear();
+        shoppingCart.Clear();
 
         await InvokeAsync(StateHasChanged);
     }
 
-    private async Task GoToCart()
+    private void GoToCart(int customerID)
     {
-        //TODO
+        // Persist the current cart to the shared state object
+        CartState.Cart = shoppingCart;
+
+        // Navigate to the CartEdit page
+        NavigationManager.NavigateTo($"/Sales/Cart/{customerID}");
     }
 
     #endregion
