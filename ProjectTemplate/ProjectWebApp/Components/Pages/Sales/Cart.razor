@@ -24,6 +24,7 @@
 						<MudTh>QOH</MudTh>
 						<MudTh>Quantity</MudTh>
 						<MudTh>Ext Price</MudTh>
+						<MudTh>Action</MudTh>
 					</HeaderContent>
 
 					<RowTemplate Context="item">
@@ -40,8 +41,8 @@
 						</MudTd>
 						<MudTd>@item.ExtPrice.ToString("C")</MudTd>
 						<MudTd>
-							<MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)">
-								<MudIcon Icon="@Icons.Material.Filled.RemoveShoppingCart"></MudIcon>
+							<MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)" EndIcon="@Icons.Material.Filled.RemoveShoppingCart">
+								Remove From Cart
 							</MudButton>
 						</MudTd>
 					</RowTemplate>

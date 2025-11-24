@@ -105,8 +105,8 @@ else
 						<RowTemplate Context="item">
 							<MudTd>@item.Description (@item.QuantityOnHand)</MudTd>
 							<MudTd>
-								<MudButton Color="Color.Primary" OnClick="() => AddPartToCart(item.PartID)">
-									<MudIcon Icon="@Icons.Material.Filled.AddShoppingCart"></MudIcon>
+								<MudButton Color="Color.Primary" OnClick="() => AddPartToCart(item.PartID)" EndIcon="@Icons.Material.Filled.AddShoppingCart">
+									Add to Cart
 								</MudButton>
 							</MudTd>
 						</RowTemplate>
@@ -126,6 +126,7 @@ else
 							<MudTh>Part with QOH</MudTh>
 							<MudTh>Price</MudTh>
 							<MudTh>Quantity</MudTh>
+							<MudTh>Action</MudTh>
 						</HeaderContent>
 						<RowTemplate Context="item">
 							<!-- Display each shopping cart item -->
@@ -140,8 +141,8 @@ else
 												 Class="w-20" />
 							</MudTd>
 							<MudTd>
-								<MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)">
-									<MudIcon Icon="@Icons.Material.Filled.RemoveShoppingCart"></MudIcon>
+								<MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)" EndIcon="@Icons.Material.Filled.RemoveShoppingCart">
+									Remove From Cart
 								</MudButton>
 							</MudTd>
 						</RowTemplate>
@@ -264,7 +265,7 @@ else
 		}
 		catch (Exception ex)
 		{
-			// Capture any unexpected exception messages for display
+			// capture any unexpected exception messages for display
 			errorMessage = ex.Message;
 		}
 
@@ -280,6 +281,7 @@ else
 
 		try
 		{
+			existingCartItems = shoppingCart.Select(x => x.PartID).ToList();
 			var result = SalesReturnsService.GetParts(categoryID, existingCartItems);
 			if (result.IsSuccess)
 			{
