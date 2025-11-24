@@ -1,12 +1,12 @@
 ﻿{
    "CodeGenerationMode": 4,
-   "ContextClassName": "eBike_2025-CleanContext",
+   "ContextClassName": "eBike2025CleanContext",
    "ContextNamespace": null,
    "FilterSchemas": false,
    "IncludeConnectionString": false,
    "ModelNamespace": null,
-   "OutputContextPath": null,
-   "OutputPath": "Models",
+   "OutputContextPath": "DAL",
+   "OutputPath": "Entities",
    "PreserveCasingWithRegex": true,
    "ProjectRootNamespace": "ServicingSystem",
    "Schemas": null,
@@ -19,11 +19,19 @@
          "ObjectType": 0
       },
       {
+         "Name": "[dbo].[Coupon]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[dbo].[Customer]",
          "ObjectType": 0
       },
       {
          "Name": "[dbo].[CustomerVehicle]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[DatabaseVersion]",
          "ObjectType": 0
       },
       {
@@ -43,7 +51,51 @@
          "ObjectType": 0
       },
       {
+         "Name": "[dbo].[PurchaseOrder]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[PurchaseOrderDetail]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[ReceiveOrder]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[ReceiveOrderDetail]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[ReturnedOrderDetail]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Sale]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[SaleDetail]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[SaleRefund]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[SaleRefundDetail]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[dbo].[StandardJob]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[UnorderedPurchaseItemCart]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[Vendor]",
          "ObjectType": 0
       }
    ],
@@ -51,12 +103,12 @@
    "UncountableWords": null,
    "UseAsyncStoredProcedureCalls": true,
    "UseBoolPropertiesWithoutDefaultSql": false,
-   "UseDatabaseNames": false,
+   "UseDatabaseNames": true,
    "UseDatabaseNamesForRoutines": true,
-   "UseDateOnlyTimeOnly": true,
+   "UseDateOnlyTimeOnly": false,
    "UseDbContextSplitting": false,
    "UseDecimalDataAnnotationForSprocResult": true,
-   "UseFluentApiOnly": true,
+   "UseFluentApiOnly": false,
    "UseHandleBars": false,
    "UseHierarchyId": false,
    "UseInflector": true,
