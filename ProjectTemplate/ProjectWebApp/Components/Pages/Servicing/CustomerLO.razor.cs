@@ -7,7 +7,7 @@ using ServicingSystem.DAL;
 
 namespace ProjectWebApp.Components.Pages.Servicing
 {
-    public partial class CustomerService
+    public partial class CustomerLO
     {
         #region Supporting Members (Do not modify)
         // exposes the collected error details
