@@ -34,7 +34,7 @@ namespace ReceivingSystem.BLL
 
             //  artist that meet our criteria
             var orders = _hogWildContext.PurchaseOrders
-                        .Where(x => !x.RemoveFromViewFlag)
+                        .Where(x => x.OrderDate != null && x.Closed == false)
                         .Select(po => new PurchaseOrderView
                         {
                             PurchaseOrderID = po.PurchaseOrderID,
@@ -166,7 +166,7 @@ namespace ReceivingSystem.BLL
             {
                 foreach (PurchaseOrderDetailView purchaseOrderDetailView in orderView.PurchaseOrderDetails)
                 {
-                    PurchaseOrderDetail orderDetail = _hogWildContext.PurchaseOrderDetails
+                    PurchaseOrderDetail? orderDetail = _hogWildContext.PurchaseOrderDetails
                                         .Where(i => i.PurchaseOrderID == orderView.PurchaseOrderID && i.PartID == purchaseOrderDetailView.PartID
                                                         && !i.RemoveFromViewFlag
                                         ).Select(i => i).FirstOrDefault();
