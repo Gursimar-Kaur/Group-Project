@@ -1,2 +1,0 @@
-C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\ProjectWebApp\wwwroot\favicon.ico
-wwwroot\favicon.ico

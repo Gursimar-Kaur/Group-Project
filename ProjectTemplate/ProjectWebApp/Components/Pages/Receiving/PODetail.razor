@@ -1,0 +1,124 @@
+﻿@page "/Receiving/Receiving/{orderID:int}"
+@using MudBlazor
+@using ReceivingSystem.ViewModels
+
+<PageTitle>Purchase Order</PageTitle>
+
+@if (hasError)
+{
+    <MudAlert Elevation="2"
+              Severity="Severity.Error"
+              Dense="true">
+        <MudText Typo="Typo.h6">@errorMessage</MudText>
+        @foreach (var error in errorDetails)
+        {
+            <MudText Typo="Typo.body2">@error</MudText>
+        }
+    </MudAlert>
+}
+
+@if (hasFeedback)
+{
+    <MudAlert Elevation="2"
+              Severity="Severity.Info"
+              Dense="true">
+        <MudText Typo="Typo.body2">@feedbackMessage</MudText>
+    </MudAlert>
+}
+
+<MudForm @ref="receivingForm">
+
+    <MudTable Items="poDetail" Elevation="1" Dense="true" Hover="true">
+        <HeaderContent>
+            <MudTh>Part ID</MudTh>
+            <MudTh>Description</MudTh>
+            <MudTh>Order Qty</MudTh>
+            <MudTh>Received</MudTh>
+            <MudTh>Returned</MudTh>
+            <MudTh>Reason</MudTh>
+        </HeaderContent>
+
+        <RowTemplate>
+            <MudTd>
+                <MudTextField Value="@context.PartID"
+                              ReadOnly="true"
+                              Variant="Variant.Outlined"
+                              Dense="true" />
+            </MudTd>
+
+            <MudTd>
+                <MudTextField Value="@context.PartDescription"
+                              ReadOnly="true"
+                              Variant="Variant.Outlined"
+                              Dense="true" />
+            </MudTd>
+
+            <MudTd>
+                <MudTextField Value="@context.OrderQty"
+                              ReadOnly="true"
+                              Variant="Variant.Outlined"
+                              Dense="true" />
+            </MudTd>
+
+            <!-- Editable: Received -->
+            <MudTd>
+                <MudTextField @bind-Value="@context.Received"
+                              Variant="Variant.Outlined"
+                              Immediate="true"
+                              Dense="true" />
+            </MudTd>
+
+            <!-- Editable: Returned -->
+            <MudTd>
+                <MudTextField @bind-Value="@context.Returned"
+                              Variant="Variant.Outlined"
+                              Immediate="true"
+                              Dense="true" />
+            </MudTd>
+
+            <!-- Editable: Reason -->
+            <MudTd>
+                <MudTextField @bind-Value="@context.Reason"
+                              Variant="Variant.Outlined"
+                              Immediate="true"
+                              Dense="true" />
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+
+</MudForm>
+
+<MudStack Spacing="2" Margin="y2">
+
+    <!-- Row: Receive button -->
+    <MudStack Direction="Row" Spacing="2">
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   OnClick="() => AddEditPO()">
+            Receive
+        </MudButton>
+
+        <MudButton Variant="Variant.Text"
+                   Color="Color.Secondary"
+                   OnClick="() => ResetForm()">
+            Reset
+        </MudButton>
+    </MudStack>
+
+    <!-- Row: Force close + Reason -->
+    <MudStack Direction="Row" Spacing="2" AlignItems="AlignItems.Center">
+
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Error"
+                   OnClick="() => ForceClose()">
+            Force Close
+        </MudButton>
+
+        <MudTextField @bind-Value="ForceCloseReason"
+                      Label="Reason for Force Close"
+                      Variant="Variant.Outlined"
+                      Dense="true"
+                      Style="width: 350px;" />
+    </MudStack>
+
+</MudStack>
