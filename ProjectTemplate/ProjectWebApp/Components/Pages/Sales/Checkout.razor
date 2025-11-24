@@ -5,13 +5,14 @@
 
 <PageTitle>Checkout | Bikes R Us</PageTitle>
 
-<MudText Typo="Typo.h5">Checkout for Customer ID: @CustomerID</MudText>
+<MudText Typo="Typo.h3">Checkout for Customer ID: @CustomerID</MudText>
 
 @* TODO: Add nav with Product Selector, View Cart, Checkout + Cancel to all pages *@
+@* TODO: Implement GetCoupon(int couponID) *@
 
 <MudForm @ref="cartEditForm">
 	<MudGrid>
-		<MudItem xs="12" md="6">
+		<MudItem xs="12" md="5">
 
 			<MudPaper Elevation="4" Class="pa-4">
 				<h3>Checkout</h3>
@@ -34,8 +35,8 @@
 				</MudTable>
 			</MudPaper>
 		</MudItem>
-		<MudItem xs="12" md="4">
-			<MudItem Style="flex">
+		<MudItem xs="12" md="5">
+			<MudItem>
 				<MudField Label="Payment Type" Variant="Variant.Outlined" InnerPadding="false">
 					<MudRadioGroup T="string" @bind-Value="selectedPayment">
 						<MudRadio T="string" Value="paymentTypes[0]" Color="Color.Secondary">Cash</MudRadio>
@@ -43,9 +44,10 @@
 						<MudRadio T="string" Value="paymentTypes[2]" Color="Color.Secondary">Credit</MudRadio>
 					</MudRadioGroup>
 				</MudField>
+			</MudItem>
 				<MudTextField @bind-Value="couponCode" InputType="InputType.Text" Label="Coupon Code" HelperText="Insert a coupon code. Must be verified before it can be used." Variant="Variant.Outlined" Immediate=true/>
 				<MudButton Variant="Variant.Filled"
-						   Color="Color.Success"
+						   Color="Color.Primary"
 						   Class="mx-3"
 						   OnClick="() => GotoCart(CustomerID)">
 					Verify Coupon
@@ -56,13 +58,37 @@
 						   OnClick="() => GotoCart(CustomerID)">
 					Clear Coupon
 				</MudButton>
-			</MudItem>
 		</MudItem>
 	</MudGrid>
 </MudForm>
 
+<MudGrid>
+<MudItem xs="12" md="2">
+	<MudPaper Elevation="1" Class="pa-4 my-3">
+			<MudText><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
+			<MudText><strong>Discount:</strong> @discount.ToString("C")</MudText>
+			<MudText><strong>Tax (5%):</strong> @tax.ToString("C")</MudText>
+			<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
+	</MudPaper>
+</MudItem>
+</MudGrid>
+
+<MudButton Variant="Variant.Filled"
+		   Color="Color.Success"
+		   Class="mx-3"
+		   OnClick="() => GotoCart(CustomerID)">
+	Place Order
+</MudButton>
+
+<MudButton Variant="Variant.Filled"
+		   Color="Color.Error"
+		   Class="mx-3"
+		   OnClick="() => GotoCart(CustomerID)">
+	Cancel
+</MudButton>
+
 <!-- Navigation Buttons -->
-<MudItem>
+<MudItem Class="mt-3">
 	<MudButton Variant="Variant.Filled"
 			   Color="Color.Secondary"
 			   Class="mx-3"
@@ -90,6 +116,7 @@
 	/// This is loaded from CartState on initialization.
 	/// </summary>
 	private List<PartSelectView> shoppingCart { get; set; } = new List<PartSelectView>();
+	private CouponView coupon { get; set; } = new();
 	private SaleView newSale { get; set; } = new();
 	private SaleDetailView saleDetails { get; set; } = new();
 
@@ -97,6 +124,11 @@
 	private string selectedPayment = string.Empty;
 
 	private string couponCode = string.Empty;
+
+	private decimal subtotal,
+			discount,
+			tax,
+			total;
 
 	#endregion
 
@@ -122,6 +154,7 @@
 		if (CartState.Cart != null)
 		{
 			shoppingCart = CartState.Cart.ToList();
+			calculateTotals();
 		}
 
 		await InvokeAsync(StateHasChanged);
@@ -143,19 +176,13 @@
 		}
 	}
 
-	/// <summary>
-	/// Removes the selected part from the cart.
-	/// </summary>
-	/// <param name="partID">The ID of the part to remove.</param>
-	private async Task RemovePartFromCart(int partID)
+	private async void calculateTotals()
 	{
-		var part = shoppingCart.FirstOrDefault(x => x.PartID == partID);
-		if (part != null)
-		{
-			part.Quantity = 0;
-			shoppingCart.Remove(part);
-		}
-		await InvokeAsync(StateHasChanged);
+		subtotal = shoppingCart.Sum(x => x.ExtPrice);
+		// TODO: (get from coupon later)
+		discount = 0;
+		tax = shoppingCart.Sum(x => x.ExtPrice * (decimal)0.05);
+		total = subtotal + tax;
 	}
 
 	private void GotoCart(int customerID)
