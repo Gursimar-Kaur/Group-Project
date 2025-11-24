@@ -9,6 +9,7 @@ using ProjectWebApp.Components.Pages.Sales;
 using ProjectWebApp.Data;
 using ReceivingSystem;
 using SalesReturnsSystem;
+using ServicingSystem;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -49,8 +50,8 @@ builder.Services.AddReceivingDependencies(options => options.UseSqlServer(connec
 // Sales dependencies
 builder.Services.SalesDependencies(options => options.UseSqlServer(connectionStringEBike));
 
-//// Services  dependencies
-//builder.Services.ServicesDependencies(options => options.UseSqlServer(connectionStringEBike));
+// Services  dependencies
+builder.Services.ServicingDependencies(options => options.UseSqlServer(connectionStringEBike));
 
 builder.Services.AddScoped<CartState>();
 

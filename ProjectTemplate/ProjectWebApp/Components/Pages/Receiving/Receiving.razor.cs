@@ -60,7 +60,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
 
         private void ViewOrder(int orderID)
         {
-            NavigationManager.NavigateTo($"/receiving/{orderID}");
+            NavigationManager.NavigateTo($"/Receiving/Receiving/{orderID}");
         }
 
         #endregion
