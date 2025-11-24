@@ -127,21 +127,21 @@ namespace SalesReturnsSystem.BLL
             return result.WithValue(parts);
         }
 
-        public Result<CouponView> GetCoupon(int couponID)
+        public Result<CouponView> GetCoupon(string couponCode)
         {
             var result = new Result<CouponView>();
 
             #region Business Rules
 
             // couponID cannot be empty
-            if (couponID == 0)
+            if (string.IsNullOrWhiteSpace(couponCode))
             {
                 return result.AddError(new Error("Missing information", "Coupon ID must be provided"));
             }
 
             #endregion
 
-            var coupon = _eBike2025Context.Coupons.Where(c => !c.RemoveFromViewFlag && c.CouponID == couponID)
+            var coupon = _eBike2025Context.Coupons.Where(c => !c.RemoveFromViewFlag && c.CouponIDValue == couponCode)
                                         .Select(c => new CouponView
                                         {
                                             CouponID = c.CouponID,
