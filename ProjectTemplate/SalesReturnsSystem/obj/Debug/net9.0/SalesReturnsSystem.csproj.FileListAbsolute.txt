@@ -10,3 +10,15 @@ C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2
 C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\refint\SalesReturnsSystem.dll
 C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.pdb
 C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\ref\SalesReturnsSystem.dll
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\SalesReturnsSystem\bin\Debug\net9.0\SalesReturnsSystem.deps.json
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\SalesReturnsSystem\bin\Debug\net9.0\SalesReturnsSystem.dll
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\SalesReturnsSystem\bin\Debug\net9.0\SalesReturnsSystem.pdb
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.AssemblyInfoInputs.cache
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.AssemblyInfo.cs
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.csproj.CoreCompileInputs.cache
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.sourcelink.json
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.dll
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\refint\SalesReturnsSystem.dll
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\SalesReturnsSystem.pdb
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\SalesReturnsSystem\obj\Debug\net9.0\ref\SalesReturnsSystem.dll

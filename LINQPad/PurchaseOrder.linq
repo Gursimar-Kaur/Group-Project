@@ -367,7 +367,8 @@ public class Library
 		{
 			 parts = _context.PurchaseOrderDetails
 						.Where(pod => pod.PurchaseOrder.VendorID == vendorID
-									&& pod.PurchaseOrderID == activeOrder.PurchaseOrderID)
+									&& pod.PurchaseOrderID == activeOrder.PurchaseOrderID
+									&& !pod.RemoveFromViewFlag)
 						.Select(pod => new POLinesAndPartsView
 						{
 							PurchaseOrderDetailID = pod.PurchaseOrderDetailID,

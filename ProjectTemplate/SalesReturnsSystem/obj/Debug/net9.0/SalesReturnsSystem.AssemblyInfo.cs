@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SalesReturnsSystem")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c8e1e72fb00210e275aa6e0044795e11e1c12e5b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+02260cc261492532e6abf6e22b3a80533ef29ed6")]
 [assembly: System.Reflection.AssemblyProductAttribute("SalesReturnsSystem")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SalesReturnsSystem")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

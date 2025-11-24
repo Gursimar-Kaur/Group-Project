@@ -1,2 +1,2 @@
-C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\ProjectWebApp\wwwroot\favicon.ico
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\ProjectWebApp\wwwroot\favicon.ico
 wwwroot\favicon.ico
