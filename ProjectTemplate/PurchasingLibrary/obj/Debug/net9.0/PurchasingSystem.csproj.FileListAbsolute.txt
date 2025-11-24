@@ -10,3 +10,16 @@ C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2
 C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\refint\PurchasingSystem.dll
 C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.pdb
 C:\Users\gabe\OneDrive - NAIT\School\TERM 3\DMIT2018\2018-1251-a03-project-team2-1\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\ref\PurchasingSystem.dll
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.csproj.AssemblyReference.cache
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.AssemblyInfoInputs.cache
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.AssemblyInfo.cs
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.csproj.CoreCompileInputs.cache
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.sourcelink.json
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.dll
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\refint\PurchasingSystem.dll
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\PurchasingSystem.pdb
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\PurchasingLibrary\bin\Debug\net9.0\PurchasingSystem.deps.json
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\PurchasingLibrary\bin\Debug\net9.0\PurchasingSystem.dll
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\PurchasingLibrary\bin\Debug\net9.0\PurchasingSystem.pdb
+C:\Users\sweet\OneDrive - NAIT\2025_Fall\DMIT2018\Project\ProjectTemplate\PurchasingLibrary\obj\Debug\net9.0\ref\PurchasingSystem.dll
