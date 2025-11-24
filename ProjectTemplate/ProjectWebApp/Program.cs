@@ -6,6 +6,8 @@ using MudBlazor.Services;
 using ProjectWebApp.Components;
 using ProjectWebApp.Components.Account;
 using ProjectWebApp.Data;
+using ReceivingSystem;
+using SalesReturnsSystem;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,6 +38,20 @@ var connectionStringAuth = builder.Configuration.GetConnectionString("AuthDB");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionStringAuth));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+
+// Purchase Order dependencies
+//builder.Services.PurchaseDependencies(options => options.UseSqlServer(connectionStringEBike));
+
+// Receiving dependencies
+builder.Services.AddReceivingDependencies(options => options.UseSqlServer(connectionStringEBike));
+
+// Sales dependencies
+builder.Services.SalesDependencies(options => options.UseSqlServer(connectionStringEBike));
+
+//// Services  dependencies
+//builder.Services.ServicesDependencies(options => options.UseSqlServer(connectionStringEBike));
+
+
 
 builder.Services.AddIdentityCore<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
     //Adding the role manager must come before the AddEntityFrameworkStores or this will fail

@@ -1,0 +1,64 @@
+﻿@page "/Receiving/Receiving"
+@using MudBlazor
+
+<PageTitle>Purchase Orders List List</PageTitle>
+<MudText Typo="Typo.h3">Purchase Orders</MudText>
+@if (hasError)
+{
+    <MudAlert Elevation="2"
+              Severity="Severity.Error"
+              Dense="true">
+        <MudText Typo="Typo.h6">@errorMessage</MudText>
+        @foreach (var error in errorDetails)
+        {
+            <MudText Typo="Typo.body2">@error</MudText>
+        }
+    </MudAlert>
+}
+
+@if (hasFeedback)
+{
+    <MudAlert Elevation="2"
+              Severity="Severity.Info"
+              Dense="true">
+        <MudText Typo="Typo.body2">@feedbackMessage</MudText>
+    </MudAlert>
+}
+<MudButton Variant="Variant.Filled" Color="Color.Secondary" OnClick="() => GetOrders()">View Purchase Orders</MudButton>
+@if (Orders?.Count() > 0)
+{
+    <MudDataGrid Items="Orders"
+                 Striped="true"
+                 FixedFooter="true"
+                 FixedHeader="true"
+                 Height="65vh">
+        <Columns>
+            <PropertyColumn Property="x => x.PurchaseOrderID" Title="PO #"/>
+            <PropertyColumn Property="x => x.OrderDate" Title="Date" />
+            <PropertyColumn Property="x => x.VendorName" Title="Vendor" />
+            <PropertyColumn Property="x => x.Phone" Title="Contact Number" />
+
+            <TemplateColumn>
+                <CellTemplate>
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               OnClick="() => ViewOrder(context.Item.PurchaseOrderID)">
+                        View Order
+                    </MudButton>
+                </CellTemplate>
+            </TemplateColumn>
+        </Columns>
+        <PagerContent>
+            <MudDataGridPager />
+        </PagerContent>
+    </MudDataGrid>
+}
+else
+{
+    <NoRecordsContent>
+        <MudText Typo="Typo.h6">
+            @((noRecords ? "No purchase order found."
+                : "Nothing to display."))
+        </MudText>
+    </NoRecordsContent>
+}
