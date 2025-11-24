@@ -9,6 +9,7 @@ namespace SalesReturnsSystem.ViewModels
     public class PartSelectView
     {
         public int PartID { get; set; }
+        public int CategoryID { get; set; }
         public string Description { get; set; }
         public decimal SellingPrice { get; set; }
         public int QuantityOnHand { get; set; }

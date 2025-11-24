@@ -15,325 +15,374 @@
 
 @if (hasError)
 {
-    <MudAlert Elevation="2"
-              Severity="Severity.Error"
-              Dense="true">
-        <MudText Typo="Typo.h3">@errorMessage</MudText>
-        @foreach (var error in errorDetails)
-        {
-            <MudText Typo="Typo.body2">@error</MudText>
-        }
-    </MudAlert>
+	<MudAlert Elevation="2"
+			  Severity="Severity.Error"
+			  Dense="true">
+		<MudText Typo="Typo.h3">@errorMessage</MudText>
+		@foreach (var error in errorDetails)
+		{
+			<MudText Typo="Typo.body2">@error</MudText>
+		}
+	</MudAlert>
 }
 
 @if (hasFeedback)
 {
-    <MudAlert Elevation="2"
-              Severity="Severity.Info"
-              Dense="true">
-        <MudText Typo="Typo.h3">@feedbackMessage</MudText>
-    </MudAlert>
+	<MudAlert Elevation="2"
+			  Severity="Severity.Info"
+			  Dense="true">
+		<MudText Typo="Typo.h3">@feedbackMessage</MudText>
+	</MudAlert>
 }
 
 @if (Categories?.Count() > 0)
 {
-    <MudSelect @bind-Value="categoryID"
-               Variant="Variant.Outlined"
-               Label="Category"
-               Required=true
-               RequiredError="You must select a category"
-               Class="my-4">
-        @* Allows for null picker *@
-        <MudSelectItem T="int" Value="0">
-            Please select a category...
-        </MudSelectItem>
-        @foreach (var item in Categories)
-        {
-            <MudSelectItem T="int"
-                           Value="@item.CategoryID">@item.Description (@item.PartCount)</MudSelectItem>
-        }
-    </MudSelect>
-    <MudItem class="d-flex justify-space-between">
-    <MudButton Variant="Variant.Filled"
-               Color="Color.Primary"
-               Class="mx-3"
-               OnClick="GetParts">
-        Search Parts in Category
-    </MudButton>
-    @if (partsList.Count > 0)
-    {
-    <MudItem xs="12" md="6">
-        <MudButton Variant="Variant.Filled"
-                   Color="Color.Tertiary"
-                   Class="mx-3"
-                   OnClick="() => GoToCart(CustomerID)">
-            Go To Cart
-        </MudButton>
-        <MudButton Variant="Variant.Filled"
-                   Color="Color.Error"
-                   Class="mx-3"
-                   OnClick="ClearCart">
-            Clear Cart
-        </MudButton>
-    </MudItem>
-    }
-    </MudItem>
+	<MudSelect @bind-Value="categoryID"
+			   Variant="Variant.Outlined"
+			   Label="Category"
+			   Required=true
+			   RequiredError="You must select a category"
+			   Class="my-4">
+		@* Allows for null picker *@
+		<MudSelectItem T="int" Value="0">
+			Please select a category...
+		</MudSelectItem>
+		@foreach (var item in Categories)
+		{
+			<MudSelectItem T="int"
+						   Value="@item.CategoryID">@item.Description (@item.PartCount)</MudSelectItem>
+		}
+	</MudSelect>
+	<MudItem class="d-flex justify-space-between">
+		<MudButton Variant="Variant.Filled"
+				   Color="Color.Primary"
+				   Class="mx-3"
+				   OnClick="GetParts">
+			Search Parts in Category
+		</MudButton>
+		@if (partsList.Count > 0)
+		{
+			<MudItem xs="12" md="6">
+				<MudButton Variant="Variant.Filled"
+						   Color="Color.Tertiary"
+						   Class="mx-3"
+						   Disabled="(shoppingCart.Count == 0)"
+						   OnClick="() => GoToCart(CustomerID)">
+					Go To Cart
+				</MudButton>
+				<MudButton Variant="Variant.Filled"
+						   Color="Color.Error"
+						   Class="mx-3"
+						   OnClick="ClearCart">
+					Clear Cart
+				</MudButton>
+			</MudItem>
+		}
+	</MudItem>
 }
 else
 {
-    <MudText Typo="Typo.h6">
-        Error Retrieving Categories
-    </MudText>
+	<MudText Typo="Typo.h6">
+		Error Retrieving Categories
+	</MudText>
 }
 
 @if (partsList.Count > 0 || shoppingCart.Count > 0)
 {
-<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
-        <MudGrid>
-            <!-- =============================================== -->
-            <!-- Second column: Part display -->
-            <!-- =============================================== -->
-            <MudItem xs="12" md="6">
-                <MudPaper Elevation="4" Class="pa-4">
-                    <h3>Available Parts</h3>
-                    <MudTable Items="partsList" Dense="true">
-                        <HeaderContent>
-                            <MudTh>Part with QOH</MudTh>
-                            <MudTh>Action</MudTh>
-                        </HeaderContent>
-                        <RowTemplate Context="item">
-                            <MudTd>@item.Description (@item.QuantityOnHand)</MudTd>
-                            <MudTd>
-                                <MudButton Color="Color.Primary" OnClick="() => AddPartToCart(item.PartID)">
-                                    <MudIcon Icon="@Icons.Material.Filled.AddShoppingCart"></MudIcon>
-                                </MudButton>
-                            </MudTd>
-                        </RowTemplate>
-                    </MudTable>
-                </MudPaper>
-            </MudItem>
+	<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
+		<MudGrid>
+			<!-- =============================================== -->
+			<!-- Second column: Part display -->
+			<!-- =============================================== -->
+			<MudItem xs="12" md="6">
+				<MudPaper Elevation="4" Class="pa-4">
+					<h3>Available Parts</h3>
+					<MudTable Items="partsList" Dense="true">
+						<HeaderContent>
+							<MudTh>Part with QOH</MudTh>
+							<MudTh>Action</MudTh>
+						</HeaderContent>
+						<RowTemplate Context="item">
+							<MudTd>@item.Description (@item.QuantityOnHand)</MudTd>
+							<MudTd>
+								<MudButton Color="Color.Primary" OnClick="() => AddPartToCart(item.PartID)">
+									<MudIcon Icon="@Icons.Material.Filled.AddShoppingCart"></MudIcon>
+								</MudButton>
+							</MudTd>
+						</RowTemplate>
+					</MudTable>
+				</MudPaper>
+			</MudItem>
 
-            <!-- =============================================== -->
-            <!-- Second column: Shopping Cart display -->
-            <!-- =============================================== -->
+			<!-- =============================================== -->
+			<!-- Second column: Shopping Cart display -->
+			<!-- =============================================== -->
 
-            <MudItem xs="12" md="6">
-                <MudPaper Elevation="4" Class="pa-4">
-                    <h3>Add Parts to Shopping Cart</h3>
-                    <MudTable Items="shoppingCart" Dense="true">
-                        <HeaderContent>
-                            <MudTh>Part with QOH</MudTh>
-                            <MudTh>Price</MudTh>
-                            <MudTh>Quantity</MudTh>
-                        </HeaderContent>
-                        <RowTemplate Context="item">
-                            <!-- Display each shopping cart item -->
-                            <MudTd>@item.Description (@item.QuantityOnHand)</MudTd>
-                            <MudTd>@Math.Round(@item.SellingPrice * item.Quantity, 2).ToString("C")</MudTd>
-                            <MudTd>
-                                <MudNumericField T="int"
-                                                 @bind-Value="item.Quantity"
-                                                 Min="1"
-                                                 Max="@item.QuantityOnHand"
-                                                 HideSpinButtons="false"
-                                                 Class="w-20" />
-                            </MudTd>
-                            <MudTd>
-                                <MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)">
-                                    <MudIcon Icon="@Icons.Material.Filled.RemoveShoppingCart"></MudIcon>
-                                </MudButton>
-                            </MudTd>
-                        </RowTemplate>
-                    </MudTable>
-                </MudPaper>
-            </MudItem>
-        </MudGrid>
-    </MudContainer>
-    }
+			<MudItem xs="12" md="6">
+				<MudPaper Elevation="4" Class="pa-4">
+					<h3>Add Parts to Shopping Cart</h3>
+					<MudTable Items="shoppingCart" Dense="true">
+						<HeaderContent>
+							<MudTh>Part with QOH</MudTh>
+							<MudTh>Price</MudTh>
+							<MudTh>Quantity</MudTh>
+						</HeaderContent>
+						<RowTemplate Context="item">
+							<!-- Display each shopping cart item -->
+							<MudTd>@item.Description (@item.QuantityOnHand)</MudTd>
+							<MudTd>@item.ExtPrice.ToString("C")</MudTd>
+							<MudTd>
+								<MudNumericField T="int"
+												 @bind-Value="item.Quantity"
+												 Min="1"
+												 Max="@item.QuantityOnHand"
+												 HideSpinButtons="false"
+												 Class="w-20" />
+							</MudTd>
+							<MudTd>
+								<MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)">
+									<MudIcon Icon="@Icons.Material.Filled.RemoveShoppingCart"></MudIcon>
+								</MudButton>
+							</MudTd>
+						</RowTemplate>
+					</MudTable>
+				</MudPaper>
+			</MudItem>
+		</MudGrid>
+	</MudContainer>
+}
 
 <MudItem Class="mt-3">
-    <MudButton Variant="Variant.Outlined"
-               Color="Color.Error"
-               Class="mx-3"
-               OnClick="Clear">
-        Clear
-    </MudButton>
+	<MudButton Variant="Variant.Outlined"
+			   Color="Color.Error"
+			   Class="mx-3"
+			   OnClick="Clear">
+		Clear
+	</MudButton>
 </MudItem>
 
 @code {
-    #region Fields
-    // feedback message
-    private string feedbackMessage = string.Empty;
+	#region Fields
+	// feedback message
+	private string feedbackMessage = string.Empty;
 
-    //  error message
-    private string errorMessage = string.Empty;
+	//  error message
+	private string errorMessage = string.Empty;
 
-    // has feedback
-    private bool hasFeedback => !string.IsNullOrWhiteSpace(feedbackMessage);
+	// has feedback
+	private bool hasFeedback => !string.IsNullOrWhiteSpace(feedbackMessage);
 
-    //  has error
-    private bool hasError => !string.IsNullOrWhiteSpace(errorMessage) || errorDetails.Count() > 0;
+	//  has error
+	private bool hasError => !string.IsNullOrWhiteSpace(errorMessage) || errorDetails.Count() > 0;
 
-    //error list
-    private List<string> errorDetails = new List<string>();
+	//error list
+	private List<string> errorDetails = new List<string>();
 
-    private bool noRecords = false;
+	private bool noRecords = false;
 
-    private string phoneNumber = string.Empty,
-           name = string.Empty;
+	private string phoneNumber = string.Empty,
+		   name = string.Empty;
 
-    private List<PartSelectView> partsList { get; set; } = new();
-    private List<PartSelectView> shoppingCart { get; set; } = new();
-    private int categoryID = 0;
-    #endregion
+	private List<PartSelectView> partsList { get; set; } = new();
+	private List<PartSelectView> shoppingCart { get; set; } = new();
+	private int categoryID = 0;
+	#endregion
 
-    #region Properties
-    [Inject]
-    protected SalesReturnsService SalesReturnsService { get; set; } = default!;
-    [Inject]
-    protected NavigationManager NavigationManager { get; set; } = default!;
-    [Inject] 
-    protected IDialogService DialogService { get; set; } = default!;
-    [Inject]
-    protected CartState CartState { get; set; }
+	#region Properties
+	[Inject]
+	protected SalesReturnsService SalesReturnsService { get; set; } = default!;
+	[Inject]
+	protected NavigationManager NavigationManager { get; set; } = default!;
+	[Inject]
+	protected IDialogService DialogService { get; set; } = default!;
+	[Inject]
+	protected CartState CartState { get; set; }
 
-    protected List<CategorySelectView> Categories { get; set; } = default!;
+	protected List<CategorySelectView> Categories { get; set; } = default!;
+	protected List<int> existingCartItems = new List<int>();
 
-    [Parameter]
-    public int CustomerID { get; set; } = 0;
-    #endregion
+	[Parameter]
+	public int CustomerID { get; set; } = 0;
+	#endregion
 
-    #region
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-        var result = SalesReturnsService.GetCategories();
-        if (result.IsSuccess)
-        {
-            Categories = result.Value;
-        }
-        else
-        {
-            errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
-        }
-    }
+	#region
+	protected override async Task OnInitializedAsync()
+	{
+		await base.OnInitializedAsync();
+		// Clear previous error and feedback messages
+		errorDetails.Clear();
+		errorMessage = string.Empty;
+		feedbackMessage = string.Empty;
 
-    private void GetParts()
-    {
-        // clear previous error details and messages
-        errorDetails.Clear();
-        errorMessage = string.Empty;
-        feedbackMessage = string.Empty;
+		var result = SalesReturnsService.GetCategories();
+		if (result.IsSuccess)
+		{
+			Categories = result.Value;
+		}
+		else
+		{
+			errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+		}
 
-        try
-        {
-            var result = SalesReturnsService.GetParts(categoryID);
-            if (result.IsSuccess)
-            {
-                partsList = result.Value;
-            }
-            else
-            {
-                errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
-            }
-        }
-        catch (Exception ex)
-        {
-            errorMessage = ex.Message;
-        }
+		try
+		{
+			// If we have a cart in the state, copy it into our local list
+			if (CartState.Cart != null)
+			{
+				shoppingCart = CartState.Cart.ToList();
+				categoryID = shoppingCart.Select(x => x.CategoryID).FirstOrDefault();
 
-        StateHasChanged(); // Ensure UI updates immediately
-    }
+				// if any line is invalid, changes quantity to 1
+				foreach (var line in shoppingCart)
+				{
+					if (line.Quantity < 1)
+					{
+						line.Quantity = 1;
+					}
+				}
 
-    private async Task AddPartToCart(int partID)
-    {
-        var part = partsList.FirstOrDefault(x => x.PartID == partID);
-        if (part != null)
-        {
-            part.Quantity = 1;
-            shoppingCart.Add(part);
-            partsList.Remove(part);
-        }
-        await InvokeAsync(StateHasChanged);
-    }
+				// Build list of PartIDs already in the cart so not shown in inventory
+				existingCartItems = shoppingCart.Select(x => x.PartID).ToList();
+				var partResults = SalesReturnsService.GetParts(categoryID, existingCartItems);
 
-    private async Task RemovePartFromCart(int partID)
-    {
-        var part = shoppingCart.FirstOrDefault(x => x.PartID == partID);
-        if (part != null)
-        {
-            part.Quantity = 0;
-            partsList.Add(part);
-            partsList = partsList.OrderBy(x => x.Description).ToList();
-            shoppingCart.Remove(part);
-        }
-        await InvokeAsync(StateHasChanged);
-    }
+				if (partResults.IsSuccess)
+				{
+					// Populate the inventory with parts not currently in the cart
+					partsList = partResults.Value;
+				}
+				else
+				{
+					// Capture business-rule level errors to be shown to the user
+					errorDetails = BlazorHelperClass.GetErrorMessages(partResults.Errors.ToList());
+				}
+			}
 
-    private async Task Clear()
-    {
-        if (categoryID > 0 || shoppingCart.Count > 0 || partsList.Count > 0)
-        {
-            bool? answer = await DialogService.ShowMessageBox("Confirm Clear",
-                "Do you wish to clear all data?  All unsaved changes will be lost.",
-                yesText: "Yes", cancelText: "No");
+		}
+		catch (Exception ex)
+		{
+			// Capture any unexpected exception messages for display
+			errorMessage = ex.Message;
+		}
 
-            if (answer == null)
-            {
-                return;
-            }
-        }
-        errorDetails.Clear();
-        errorMessage = string.Empty;
-        feedbackMessage = string.Empty;
-        shoppingCart.Clear();
-        partsList.Clear();
-        categoryID = 0;
+		await InvokeAsync(StateHasChanged);
+	}
 
-        await InvokeAsync(StateHasChanged);
-    }
+	private void GetParts()
+	{
+		// clear previous error details and messages
+		errorDetails.Clear();
+		errorMessage = string.Empty;
+		feedbackMessage = string.Empty;
 
-    private async Task ClearCart()
-    {
-        // if cart isn't empty, prompts user to confirm the action
-        if (shoppingCart.Count > 0)
-        {
-            bool? answer = await DialogService.ShowMessageBox("Confirm Clear Cart",
-                "Do you wish to clear the cart?  All unsaved changes will be lost.",
-                yesText: "Yes", cancelText: "No");
+		try
+		{
+			var result = SalesReturnsService.GetParts(categoryID, existingCartItems);
+			if (result.IsSuccess)
+			{
+				partsList = result.Value;
+			}
+			else
+			{
+				errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+			}
+		}
+		catch (Exception ex)
+		{
+			errorMessage = ex.Message;
+		}
 
-            if (answer == null)
-            {
-                return;
-            }
-        }
-        errorDetails.Clear();
-        errorMessage = string.Empty;
-        feedbackMessage = string.Empty;
+		StateHasChanged(); // Ensure UI updates immediately
+	}
 
-        // resets the quantity for each item in the cart
-        // and re-adds it back to the selectedParts list
-        foreach(var cartItem in shoppingCart)
-        {
-            cartItem.Quantity = 0;
-            partsList.Add(cartItem);
-        }
+	private async Task AddPartToCart(int partID)
+	{
+		var part = partsList.FirstOrDefault(x => x.PartID == partID);
+		if (part != null)
+		{
+			part.Quantity = 1;
+			shoppingCart.Add(part);
+			partsList.Remove(part);
+		}
+		await InvokeAsync(StateHasChanged);
+	}
 
-        shoppingCart.Clear();
+	private async Task RemovePartFromCart(int partID)
+	{
+		var part = shoppingCart.FirstOrDefault(x => x.PartID == partID);
+		if (part != null)
+		{
+			part.Quantity = 0;
+			partsList.Add(part);
+			partsList = partsList.OrderBy(x => x.Description).ToList();
+			shoppingCart.Remove(part);
+		}
+		await InvokeAsync(StateHasChanged);
+	}
 
-        await InvokeAsync(StateHasChanged);
-    }
+	private async Task Clear()
+	{
+		if (categoryID > 0 || shoppingCart.Count > 0 || partsList.Count > 0)
+		{
+			bool? answer = await DialogService.ShowMessageBox("Confirm Clear",
+				"Do you wish to clear all data?  All unsaved changes will be lost.",
+				yesText: "Yes", cancelText: "No");
 
-    private void GoToCart(int customerID)
-    {
-        // Persist the current cart to the shared state object
-        CartState.Cart = shoppingCart;
+			if (answer == null)
+			{
+				return;
+			}
+		}
+		errorDetails.Clear();
+		errorMessage = string.Empty;
+		feedbackMessage = string.Empty;
+		shoppingCart.Clear();
+		partsList.Clear();
+		categoryID = 0;
 
-        // Navigate to the CartEdit page
-        NavigationManager.NavigateTo($"/Sales/Cart/{customerID}");
-    }
+		await InvokeAsync(StateHasChanged);
+	}
 
-    #endregion
+	private async Task ClearCart()
+	{
+		// if cart isn't empty, prompts user to confirm the action
+		if (shoppingCart.Count > 0)
+		{
+			bool? answer = await DialogService.ShowMessageBox("Confirm Clear Cart",
+				"Do you wish to clear the cart?  All unsaved changes will be lost.",
+				yesText: "Yes", cancelText: "No");
+
+			if (answer == null)
+			{
+				return;
+			}
+		}
+		errorDetails.Clear();
+		errorMessage = string.Empty;
+		feedbackMessage = string.Empty;
+
+		// resets the quantity for each item in the cart
+		// and re-adds it back to the selectedParts list
+		foreach (var cartItem in shoppingCart)
+		{
+			cartItem.Quantity = 0;
+			partsList.Add(cartItem);
+		}
+
+		shoppingCart.Clear();
+
+		await InvokeAsync(StateHasChanged);
+	}
+
+	private void GoToCart(int customerID)
+	{
+		// Persist the current cart to the shared state object
+		CartState.Cart = shoppingCart;
+
+		// Navigate to the CartEdit page
+		NavigationManager.NavigateTo($"/Sales/Cart/{customerID}");
+	}
+
+	#endregion
 
 
 }

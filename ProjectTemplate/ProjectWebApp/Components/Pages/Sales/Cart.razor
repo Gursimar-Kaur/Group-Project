@@ -29,6 +29,7 @@
 					<RowTemplate Context="item">
 						<MudTd>@item.Description</MudTd>
 						<MudTd>@item.SellingPrice.ToString("C")</MudTd>
+						<MudTd>@item.QuantityOnHand</MudTd>
 						<MudTd>
 							<MudNumericField T="int"
 											 @bind-Value="item.Quantity"
@@ -37,7 +38,7 @@
 											 HideSpinButtons="true"
 											 Class="w-20" />
 						</MudTd>
-						<MudTd>@item.ExtPrice</MudTd>
+						<MudTd>@item.ExtPrice.ToString("C")</MudTd>
 						<MudTd>
 							<MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)">
 								<MudIcon Icon="@Icons.Material.Filled.RemoveShoppingCart"></MudIcon>
@@ -51,29 +52,32 @@
 </MudForm>
 
 <!-- Navigation Buttons -->
+<MudItem>
 <MudButton Variant="Variant.Filled"
-		   Color="Color.Secondary">
-		   @* OnClick="GotoCartLanding"> *@
+		   Color="Color.Secondary"
+		   Class="mx-3"
+		   OnClick="() => GotoProductSelect(CustomerID)">
 	Back
 </MudButton>
 <MudButton Variant="Variant.Filled"
-		   Color="Color.Success">
-	@* OnClick="GotoCartLanding"> *@
+		   Color="Color.Success"
+		   Class="mx-3"
+		   OnClick="() => GotoCartCheckOut(CustomerID)">
 	Continue to Checkout
 </MudButton>
+</MudItem>
 
 @code {
 	#region Fields
 
 	/// <summary>
-	/// Reference to the MudForm that wraps the cart grid.
-	/// This is set via @ref in the .razor file (do NOT new it up here).
+	/// Reference to the MudForm.
 	/// </summary>
 	private MudForm? cartEditForm;
 
 	/// <summary>
 	/// True if all cart lines have a quantity greater than zero.
-	/// Used to enable/disable the "Goto Cart Check Out" button.
+	/// Used to enable/disable the "Go to Cart Check Out" button.
 	/// </summary>
 	private bool isCartValid => shoppingCart.All(c => c.Quantity > 0);
 
@@ -142,5 +146,18 @@
 		}
 		await InvokeAsync(StateHasChanged);
 	}
+
+	private void GotoProductSelect(int customerID)
+	{
+		CartState.Cart = shoppingCart;
+		NavigationManager.NavigateTo($"/Sales/ProductSelect/{customerID}");
+	}
+
+	private void GotoCartCheckOut(int customerID)
+	{
+		CartState.Cart = shoppingCart;
+		NavigationManager.NavigateTo($"/Sales/Checkout/{customerID}");
+	}
+
 	#endregion
 }
