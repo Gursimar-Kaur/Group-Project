@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using MudBlazor.Services;
 using ProjectWebApp.Components;
 using ProjectWebApp.Components.Account;
+using ProjectWebApp.Components.Pages.Sales;
 using ProjectWebApp.Data;
 using ReceivingSystem;
 using SalesReturnsSystem;
@@ -51,7 +52,7 @@ builder.Services.SalesDependencies(options => options.UseSqlServer(connectionStr
 //// Services  dependencies
 //builder.Services.ServicesDependencies(options => options.UseSqlServer(connectionStringEBike));
 
-
+builder.Services.AddScoped<CartState>();
 
 builder.Services.AddIdentityCore<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
     //Adding the role manager must come before the AddEntityFrameworkStores or this will fail

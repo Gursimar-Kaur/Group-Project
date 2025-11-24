@@ -92,7 +92,7 @@ namespace SalesReturnsSystem.BLL
             return result.WithValue(categories);
         }
 
-        public Result<List<PartSelectView>> GetParts(int categoryID)
+        public Result<List<PartSelectView>> GetParts(int categoryID, List<int> existingPartIDs)
         {
             var result = new Result<List<PartSelectView>>();
 
@@ -106,10 +106,11 @@ namespace SalesReturnsSystem.BLL
 
             #endregion
 
-            var parts = _eBike2025Context.Parts.Where(p => !p.RemoveFromViewFlag && p.CategoryID == categoryID)
+            var parts = _eBike2025Context.Parts.Where(p => !p.RemoveFromViewFlag && !existingPartIDs.Contains(p.PartID) && p.CategoryID == categoryID)
                                        .Select(p => new PartSelectView
                                        {
                                            PartID = p.PartID,
+                                           CategoryID = p.CategoryID,
                                            Description = p.Description,
                                            SellingPrice = p.SellingPrice,
                                            QuantityOnHand = p.QuantityOnHand,
