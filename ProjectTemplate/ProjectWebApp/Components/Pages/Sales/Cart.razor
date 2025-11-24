@@ -5,13 +5,13 @@
 
 <PageTitle>Cart | Bikes R Us</PageTitle>
 
-<MudText Typo="Typo.h5">Shopping Cart for Customer ID: @CustomerID</MudText>
+<MudText Typo="Typo.h3">Shopping Cart for Customer ID: @CustomerID</MudText>
 
 @* TODO: Add nav with Product Selector, View Cart, Checkout + Cancel to all pages *@
 
 <MudForm @ref="cartEditForm">
 	<MudGrid>
-		<MudItem md="10">
+		<MudItem md="8">
 
 			<MudPaper Elevation="4" Class="pa-4">
 				<h3>Edit Shopping Cart</h3>
@@ -32,10 +32,10 @@
 						<MudTd>@item.QuantityOnHand</MudTd>
 						<MudTd>
 							<MudNumericField T="int"
-											 @bind-Value="item.Quantity"
+											 Value="item.Quantity"
+											 ValueChanged="@((int newValue) => OnQtyPickedChanged(item, newValue))"
 											 For="@(() => item.Quantity)"
 											 Immediate="true"
-											 HideSpinButtons="true"
 											 Class="w-20" />
 						</MudTd>
 						<MudTd>@item.ExtPrice.ToString("C")</MudTd>
@@ -50,6 +50,12 @@
 		</MudItem>
 	</MudGrid>
 </MudForm>
+
+<MudItem Class="d-flex gap-3 my-3 ml-3">
+	<MudText Typo="Typo.subtitle1"><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
+	<MudText Typo="Typo.subtitle1"><strong>Tax (5%):</strong> @tax.ToString("C")</MudText>
+	<MudText Typo="Typo.subtitle1"><strong>Total:</strong> @total.ToString("C")</MudText>
+</MudItem>
 
 <!-- Navigation Buttons -->
 <MudItem>
@@ -98,6 +104,10 @@
 	[Parameter]
 	public int CustomerID { get; set; } = 0;
 
+	private decimal subtotal,
+				tax,
+				total;
+
 	#endregion
 
 	#region Methods
@@ -111,6 +121,7 @@
 		if (CartState.Cart != null)
 		{
 			shoppingCart = CartState.Cart.ToList();
+			calculateTotals();
 		}
 
 		await InvokeAsync(StateHasChanged);
@@ -132,6 +143,13 @@
 		}
 	}
 
+	private async void calculateTotals()
+	{
+		subtotal = shoppingCart.Sum(x => x.ExtPrice);
+		tax = shoppingCart.Sum(x => x.ExtPrice * (decimal)0.05);
+		total = subtotal + tax;
+	}
+
 	/// <summary>
 	/// Removes the selected part from the cart.
 	/// </summary>
@@ -143,8 +161,17 @@
 		{
 			part.Quantity = 0;
 			shoppingCart.Remove(part);
+			calculateTotals();
 		}
 		await InvokeAsync(StateHasChanged);
+	}
+
+	private async Task OnQtyPickedChanged(PartSelectView item, int newValue)
+	{
+		item.Quantity = newValue;
+		await cartEditForm.Validate();
+		calculateTotals();
+		StateHasChanged(); // Ensure UI updates immediately
 	}
 
 	private void GotoProductSelect(int customerID)

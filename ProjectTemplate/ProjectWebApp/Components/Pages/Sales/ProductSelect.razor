@@ -11,7 +11,7 @@
 
 <PageTitle>Product Select | Bikes R Us</PageTitle>
 
-<MudText Typo="Typo.h5">ProductSelect for Customer ID: @CustomerID</MudText>
+<MudText Typo="Typo.h3">ProductSelect for Customer ID: @CustomerID</MudText>
 
 @if (hasError)
 {
@@ -60,7 +60,7 @@
 				   OnClick="GetParts">
 			Search Parts in Category
 		</MudButton>
-		@if (partsList.Count > 0)
+		@if (partsList.Count > 0 || shoppingCart.Count > 0)
 		{
 			<MudItem xs="12" md="6">
 				<MudButton Variant="Variant.Filled"
@@ -181,7 +181,7 @@ else
 	private bool noRecords = false;
 
 	private string phoneNumber = string.Empty,
-		   name = string.Empty;
+					name = string.Empty;
 
 	private List<PartSelectView> partsList { get; set; } = new();
 	private List<PartSelectView> shoppingCart { get; set; } = new();
@@ -247,14 +247,18 @@ else
 
 				if (partResults.IsSuccess)
 				{
-					// Populate the inventory with parts not currently in the cart
+					// populate the inventory with parts not currently in the cart
 					partsList = partResults.Value;
 				}
 				else
 				{
-					// Capture business-rule level errors to be shown to the user
-					errorDetails = BlazorHelperClass.GetErrorMessages(partResults.Errors.ToList());
+					// this is to prevent an automatic error thrown on edge case that person has every part in their cart
+					if (partsList.Count > 0)
+					{
+						errorDetails = BlazorHelperClass.GetErrorMessages(partResults.Errors.ToList());
+					}
 				}
+
 			}
 
 		}
@@ -336,6 +340,7 @@ else
 		errorMessage = string.Empty;
 		feedbackMessage = string.Empty;
 		shoppingCart.Clear();
+		existingCartItems.Clear();
 		partsList.Clear();
 		categoryID = 0;
 
