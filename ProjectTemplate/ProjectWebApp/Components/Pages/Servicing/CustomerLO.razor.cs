@@ -21,7 +21,6 @@ namespace ProjectWebApp.Components.Pages.Servicing
         private List<string> errorDetails = new List<string>();
         private bool hasFeedback => !string.IsNullOrWhiteSpace(feedbackMessage);
         private bool hasError => !string.IsNullOrWhiteSpace(errorMessage) || errorDetails.Count() > 0;
-        #endregion
 
         [Inject]
         protected ServicingService ServicingService { get; set; } = default!;
