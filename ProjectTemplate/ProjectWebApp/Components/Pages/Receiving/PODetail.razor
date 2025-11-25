@@ -25,7 +25,7 @@
         <MudText Typo="Typo.body2">@feedbackMessage</MudText>
     </MudAlert>
 }
-<MudForm @ref="receivingForm" >
+<MudForm @ref="receivingForm">
 <MudDataGrid Items="poDetail"
              Striped="true"
              FixedFooter="true"
@@ -39,38 +39,35 @@
         <PropertyColumn Property="x => x.Received" Title="Received">
             <CellTemplate>
                 <MudNumericField T="int"
-                                 @bind-Value="context.Item.Received"
                                  Margin="Margin.Dense"
+                                 ValueChanged="@(v => { context.Item.Received = v; hasDataChanged = true; })"
                                  Immediate="true"
                                  HideSpinButtons="true"
-                                 Validation="@((int value) =>
-                                                                                                   value < 0
-                                                                                                       ? "Received quantity cannot be negative"
-                                                                                                   : value > context.Item.Outstanding
-                                                                                                       ? "Received Quantity cannot be more than outstanding"
-                                                                                                   : null)" />
+                                 Validation="@((int value) => value < 0
+                                                                ? "Received quantity cannot be negative"
+                                                            : value > context.Item.Outstanding
+                                                                ? "Received Quantity cannot be more than outstanding"
+                                                            : null)" />
             </CellTemplate>
         </PropertyColumn>
         <PropertyColumn Property="x => x.Returned" Title="Returned">
             <CellTemplate>
                 <MudNumericField T="int"
-                                 @bind-Value="context.Item.Returned"
                                  Margin="Margin.Dense"
+                                 ValueChanged="@(v => { context.Item.Returned = v; hasDataChanged = true; })"
                                  Immediate="true"
                                  HideSpinButtons="true"
-                                 Validation="@((int value) =>
-                                                                                                                                    value < 0
-                                                                                                                                        ? "Returned quantity cannot be negative"
-                                                                                                                                    : null)" />
+                                 Validation="@((int value) => value < 0
+                                                                ? "Returned quantity cannot be negative"
+                                                            : null)" />
             </CellTemplate>
         </PropertyColumn>
         <PropertyColumn Property="x => x.Reason" Title="Reason">
             <CellTemplate>
                 <MudTextField Value="context.Item.Reason"
-                              Validation="@((string value) =>
-                                                                                                                                    context.Item.Returned > 0 && string.IsNullOrEmpty(value)
-                                                                                                                                     ? "Give a reason for return."
-                                                                                                                                 : null)" 
+                              Validation="@((string value) =>  context.Item.Returned > 0 && string.IsNullOrEmpty(value)
+                                                                ? "Give a reason for return."
+                                                            : null)" 
                               Margin="Margin.Dense"
                               Immediate="true" />
             </CellTemplate>
@@ -81,101 +78,40 @@
     </PagerContent>
 </MudDataGrid>
 
-@* <MudForm @ref="receivingForm">
-
-    <MudTable Items="poDetail" Elevation="1" Dense="true" Hover="true">
-        <HeaderContent>
-            <MudTh>Part ID</MudTh>
-            <MudTh>Description</MudTh>
-            <MudTh>Order Qty</MudTh>
-            <MudTh>Received</MudTh>
-            <MudTh>Returned</MudTh>
-            <MudTh>Reason</MudTh>
-        </HeaderContent>
-
-        <RowTemplate>
-            <MudTd>
-                <MudTextField Value="@context.PartID"
-                              ReadOnly="true"
-                              Variant="Variant.Outlined"
-                              Dense="true" />
-            </MudTd>
-
-            <MudTd>
-                <MudTextField Value="@context.PartDescription"
-                              ReadOnly="true"
-                              Variant="Variant.Outlined"
-                              Dense="true" />
-            </MudTd>
-
-            <MudTd>
-                <MudTextField Value="@context.OrderQty"
-                              ReadOnly="true"
-                              Variant="Variant.Outlined"
-                              Dense="true" />
-            </MudTd>
-
-            <!-- Editable: Received -->
-            <MudTd>
-                <MudTextField @bind-Value="@context.Received"
-                              Variant="Variant.Outlined"
-                              Immediate="true"
-                              Dense="true" />
-            </MudTd>
-
-            <!-- Editable: Returned -->
-            <MudTd>
-                <MudTextField @bind-Value="@context.Returned"
-                              Variant="Variant.Outlined"
-                              Immediate="true"
-                              Dense="true" />
-            </MudTd>
-
-            <!-- Editable: Reason -->
-            <MudTd>
-                <MudTextField @bind-Value="@context.Reason"
-                              Variant="Variant.Outlined"
-                              Immediate="true"
-                              Dense="true" />
-            </MudTd>
-        </RowTemplate>
-    </MudTable>
-
-</MudForm> *@
-
-<MudStack Spacing="2" Margin="y2">
+<MudGrid Class="mt-2">
 
     <!-- Row: Receive button -->
-    <MudStack Direction="Row" Spacing="2">
+    <MudItem xs="12" sm="4">
         <MudButton Variant="Variant.Filled"
                    Color="Color.Primary"
                    OnClick="() => AddEditPO()">
             Receive
         </MudButton>
+    </MudItem>
 
+    <MudItem xs="12" sm="4">
         <MudButton Variant="Variant.Text"
                    Color="Color.Secondary"
                    OnClick="() => ResetForm()">
             Reset
         </MudButton>
-    </MudStack>
+    </MudItem>
 
     <!-- Row: Force close + Reason -->
-    <MudStack Direction="Row" Spacing="2" AlignItems="AlignItems.Center">
-
+    
+    <MudItem xs="12" sm="4">
         <MudButton Variant="Variant.Filled"
                     Disabled="@(string.IsNullOrEmpty(ForceCloseReason))"
                    Color="Color.Error"
                    OnClick="() => ForceClose()">
             Force Close
         </MudButton>
-
         <MudTextField @bind-Value="ForceCloseReason"
                       Label="Reason for Force Close"
                       Variant="Variant.Outlined"
                       Dense="true"
-                      Style="width: 350px;" />
-    </MudStack>
+                          Style="width: 350px;" />
+     </MudItem>
+</MudGrid>
 
-</MudStack>
 </MudForm>
