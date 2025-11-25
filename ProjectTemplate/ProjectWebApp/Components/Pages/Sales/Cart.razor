@@ -235,16 +235,6 @@
 	}
 
 	/// <summary>
-	/// Saves cart state and goes to to cart page.
-	/// </summary>
-	/// <param name="customerID"></param>
-	private void GoToCart(int customerID)
-	{
-		CartState.Cart = shoppingCart;
-		NavigationManager.NavigateTo($"/Sales/Cart/{customerID}");
-	}
-
-	/// <summary>
 	/// Deletes cart state (cancels sale) and returns to customer select.
 	/// </summary>
 	/// <param name="customerID"></param>

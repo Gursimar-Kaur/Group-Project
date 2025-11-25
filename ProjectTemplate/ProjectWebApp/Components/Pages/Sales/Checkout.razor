@@ -297,25 +297,6 @@
 	// Navigation Methods
 
 	/// <summary>
-	/// Saves cart and goes to product select page.
-	/// </summary>
-	private void GoToProductSelect(int customerID)
-	{
-		CartState.Cart = shoppingCart;
-		NavigationManager.NavigateTo($"/Sales/ProductSelect/{customerID}");
-	}
-
-	/// <summary>
-	/// Saves cart and goes to checkout page.
-	/// </summary>
-	/// <param name="customerID"></param>
-	private void GoToCartCheckOut(int customerID)
-	{
-		CartState.Cart = shoppingCart;
-		NavigationManager.NavigateTo($"/Sales/Checkout/{customerID}");
-	}
-
-	/// <summary>
 	/// Saves cart state and goes to to cart page.
 	/// </summary>
 	/// <param name="customerID"></param>

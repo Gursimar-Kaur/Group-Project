@@ -6,7 +6,7 @@
 	<MudButton Variant="Variant.Text"
 			   Color="Color.Dark"
 			   Class="mx-3"
-			   OnClick="() => CancelSale()"
+			   OnClick="() => GoToCustomerSearch(CustomerID)"
 			   Disabled="@(pageName == "Customer Search")">
 		Customer Search
 	</MudButton>
@@ -57,6 +57,14 @@
 	protected IDialogService DialogService { get; set; } = default!;
 
 	// Navigation Methods
+	/// <summary>
+	/// Saves cart state and goes to to customer search.
+	/// </summary>
+	private void GoToCustomerSearch(int customerID)
+	{
+		CartState.Cart = shoppingCart;
+		NavigationManager.NavigateTo($"/Sales/CustomerSearch");
+	}
 
 	/// <summary>
 	/// Saves cart and goes to product select page.
@@ -96,7 +104,7 @@
 		if (shoppingCart.Count > 0)
 		{
 			bool? answer = await DialogService.ShowMessageBox("Confirm Cancel",
-				"Do you wish to cancel the sale and return to customer search?  All unsaved changes will be lost.",
+				"Do you wish to cancel the sale and return to the home page?  All unsaved changes will be lost.",
 				yesText: "Yes", cancelText: "No");
 
 			if (answer == null)
@@ -106,7 +114,7 @@
 		}
 		shoppingCart.Clear();
 		CartState.Cart = shoppingCart;
-		NavigationManager.NavigateTo($"/Sales/CustomerSearch");
+		NavigationManager.NavigateTo($"/");
 	}
 
 }

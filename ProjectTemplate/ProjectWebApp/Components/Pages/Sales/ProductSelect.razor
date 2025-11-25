@@ -10,7 +10,7 @@
 
 <PageTitle>Product Select | Bikes R Us</PageTitle>
 
-<NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Product Select"></NavBar>
+<NavBar CustomerID="CustomerID" shoppingCart="selectedParts" pageName="Product Select"></NavBar>
 
 <MudText Typo="Typo.h3" Style="text-align: center;">ProductSelect for Customer ID: @CustomerID</MudText>
 
@@ -61,13 +61,13 @@
 				   OnClick="GetParts">
 			Search Parts in Category
 		</MudButton>
-		@if (partsList.Count > 0 || shoppingCart.Count > 0)
+		@if (partsList.Count > 0 || selectedParts.Count > 0)
 		{
 			<MudItem xs="12" md="6">
 				<MudButton Variant="Variant.Filled"
 						   Color="Color.Tertiary"
 						   Class="mx-3"
-						   Disabled="(shoppingCart.Count == 0)"
+						   Disabled="(selectedParts.Count == 0)"
 						   OnClick="() => GoToCart(CustomerID)">
 					Go To Cart
 				</MudButton>
@@ -88,7 +88,7 @@ else
 	</MudText>
 }
 
-@if (partsList.Count > 0 || shoppingCart.Count > 0)
+@if (partsList.Count > 0 || selectedParts.Count > 0)
 {
 	<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
 		<MudGrid>
@@ -122,7 +122,7 @@ else
 			<MudItem xs="12" md="6">
 				<MudPaper Elevation="4" Class="pa-4">
 					<h3>Add Parts to Shopping Cart</h3>
-					<MudTable Items="shoppingCart" Dense="true">
+					<MudTable Items="selectedParts" Dense="true">
 						<HeaderContent>
 							<MudTh>Part with QOH</MudTh>
 							<MudTh>Price</MudTh>
@@ -186,7 +186,9 @@ else
 					name = string.Empty;
 
 	private List<PartSelectView> partsList { get; set; } = new();
-	private List<PartSelectView> shoppingCart { get; set; } = new();
+	private List<PartSelectView> selectedParts { get; set; } = new();
+
+	private List<SaleDetailView> cart { get; set; } = new();
 	private int categoryID = 0;
 	#endregion
 
@@ -228,14 +230,14 @@ else
 
 		try
 		{
-			// If we have a cart in the state, copy it into our local list
+			// If a cart in the state, copy it to local list
 			if (CartState.Cart != null)
 			{
-				shoppingCart = CartState.Cart.ToList();
-				categoryID = shoppingCart.Select(x => x.CategoryID).FirstOrDefault();
+				selectedParts = CartState.Cart.ToList();
+				categoryID = selectedParts.Select(x => x.CategoryID).FirstOrDefault();
 
 				// if any line is invalid, changes quantity to 1
-				foreach (var line in shoppingCart)
+				foreach (var line in selectedParts)
 				{
 					if (line.Quantity < 1)
 					{
@@ -244,7 +246,7 @@ else
 				}
 
 				// Build list of PartIDs already in the cart so not shown in inventory
-				existingCartItems = shoppingCart.Select(x => x.PartID).ToList();
+				existingCartItems = selectedParts.Select(x => x.PartID).ToList();
 				var partResults = SalesReturnsService.GetParts(categoryID, existingCartItems);
 
 				if (partResults.IsSuccess)
@@ -282,7 +284,7 @@ else
 
 		try
 		{
-			existingCartItems = shoppingCart.Select(x => x.PartID).ToList();
+			existingCartItems = selectedParts.Select(x => x.PartID).ToList();
 			var result = SalesReturnsService.GetParts(categoryID, existingCartItems);
 			if (result.IsSuccess)
 			{
@@ -307,7 +309,7 @@ else
 		if (part != null)
 		{
 			part.Quantity = 1;
-			shoppingCart.Add(part);
+			selectedParts.Add(part);
 			partsList.Remove(part);
 		}
 		await InvokeAsync(StateHasChanged);
@@ -315,20 +317,20 @@ else
 
 	private async Task RemovePartFromCart(int partID)
 	{
-		var part = shoppingCart.FirstOrDefault(x => x.PartID == partID);
+		var part = selectedParts.FirstOrDefault(x => x.PartID == partID);
 		if (part != null)
 		{
 			part.Quantity = 0;
 			partsList.Add(part);
 			partsList = partsList.OrderBy(x => x.Description).ToList();
-			shoppingCart.Remove(part);
+			selectedParts.Remove(part);
 		}
 		await InvokeAsync(StateHasChanged);
 	}
 
 	private async Task Clear()
 	{
-		if (categoryID > 0 || shoppingCart.Count > 0 || partsList.Count > 0)
+		if (categoryID > 0 || selectedParts.Count > 0 || partsList.Count > 0)
 		{
 			bool? answer = await DialogService.ShowMessageBox("Confirm Clear",
 				"Do you wish to clear all data?  All unsaved changes will be lost.",
@@ -342,7 +344,7 @@ else
 		errorDetails.Clear();
 		errorMessage = string.Empty;
 		feedbackMessage = string.Empty;
-		shoppingCart.Clear();
+		selectedParts.Clear();
 		existingCartItems.Clear();
 		partsList.Clear();
 		categoryID = 0;
@@ -353,7 +355,7 @@ else
 	private async Task ClearCart()
 	{
 		// if cart isn't empty, prompts user to confirm the action
-		if (shoppingCart.Count > 0)
+		if (selectedParts.Count > 0)
 		{
 			bool? answer = await DialogService.ShowMessageBox("Confirm Clear Cart",
 				"Do you wish to clear the cart?  All unsaved changes will be lost.",
@@ -370,13 +372,13 @@ else
 
 		// resets the quantity for each item in the cart
 		// and re-adds it back to the selectedParts list
-		foreach (var cartItem in shoppingCart)
+		foreach (var cartItem in selectedParts)
 		{
 			cartItem.Quantity = 0;
 			partsList.Add(cartItem);
 		}
 
-		shoppingCart.Clear();
+		selectedParts.Clear();
 
 		await InvokeAsync(StateHasChanged);
 	}
@@ -384,21 +386,12 @@ else
 	// Navigation Methods
 
 	/// <summary>
-	/// Saves cart and goes to product select page.
-	/// </summary>
-	private void GoToProductSelect(int customerID)
-	{
-		CartState.Cart = shoppingCart;
-		NavigationManager.NavigateTo($"/Sales/ProductSelect/{customerID}");
-	}
-
-	/// <summary>
 	/// Saves cart and goes to checkout page.
 	/// </summary>
 	/// <param name="customerID"></param>
 	private void GoToCartCheckOut(int customerID)
 	{
-		CartState.Cart = shoppingCart;
+		CartState.Cart = selectedParts;
 		NavigationManager.NavigateTo($"/Sales/Checkout/{customerID}");
 	}
 
@@ -408,7 +401,7 @@ else
 	/// <param name="customerID"></param>
 	private void GoToCart(int customerID)
 	{
-		CartState.Cart = shoppingCart;
+		CartState.Cart = selectedParts;
 		NavigationManager.NavigateTo($"/Sales/Cart/{customerID}");
 	}
 
@@ -418,8 +411,8 @@ else
 	/// <param name="customerID"></param>
 	private void CancelSale()
 	{
-		shoppingCart.Clear();
-		CartState.Cart = shoppingCart;
+		selectedParts.Clear();
+		CartState.Cart = selectedParts;
 		NavigationManager.NavigateTo($"/Sales/CustomerSearch");
 	}
 
