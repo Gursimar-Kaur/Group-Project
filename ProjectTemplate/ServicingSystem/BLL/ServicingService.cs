@@ -422,6 +422,53 @@ namespace ServicingSystem.BLL
 
             return result.WithValue(parts);
         }
+        public Result<List<CategoryView>> GetPartCategories()
+        {
+            var result = new Result<List<CategoryView>>();
+
+            var categories = _hogWildContext.Categories
+                        .Where(p => !p.RemoveFromViewFlag)
+                        .Select(x => new CategoryView
+                        {
+                            CategoryID = x.CategoryID,
+                            Description = x.Description,
+                            RemoveFromViewFlag = x.RemoveFromViewFlag
+                        })
+                        .ToList();
+
+            if (categories.Count == 0)
+            {
+                return result.AddError(new Error("Database Error", "No Categories found in database"));
+            }
+
+            return result.WithValue(categories);
+        }
+        public Result<List<JobPartView>> GetJobParts()
+        {
+            var result = new Result<List<JobPartView>>();
+
+            var parts = _hogWildContext.JobParts
+                        .Where(p => !p.RemoveFromViewFlag)
+                        .Select(x => new JobPartView
+                        {
+                            JobPartID = x.JobPartID,
+                            JobID = x.JobID,
+                            PartID = x.PartID,
+                            Quantity = x.Quantity,
+                            SellingPrice = x.SellingPrice,
+                            RemoveFromViewFlag = x.RemoveFromViewFlag
+                        })
+                        .ToList();
+
+            if (parts.Count == 0)
+            {
+                return result.AddError(new Error("Database Error", "No Job Parts found in database"));
+            }
+
+            return result.WithValue(parts);
+        }
+
+
     }
 }
 

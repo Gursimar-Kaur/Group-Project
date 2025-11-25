@@ -14,7 +14,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
         public List<string> ErrorDetails => errorDetails;
         #endregion
 
-        #region Fields from Blazor Page Code-Behind
+        #region Fields
         // feedback message to display to the user.
         private string feedbackMessage = string.Empty;
         private string errorMessage = string.Empty;
@@ -33,6 +33,26 @@ namespace ProjectWebApp.Components.Pages.Servicing
         public string VehicleIdentification { get; set; } = default!;
 
         private MudForm? orderEditForm;
+        private int? selectedStandardJobId;
+        public int? SelectedStandardJobId
+        {
+            get => selectedStandardJobId;
+            set
+            {
+                selectedStandardJobId = value;
+                UpdateJobDetailFromStandardJob(value);
+            }
+        }
+        private int? selectedPartCategoryId;
+        public int? SelectedPartCategoryId
+        {
+            get => selectedPartCategoryId;
+            set
+            {
+                selectedPartCategoryId = value;
+            }
+        }
+
         #endregion
 
         #region Validation
@@ -53,6 +73,10 @@ namespace ProjectWebApp.Components.Pages.Servicing
         public CustomerVehicleView CustomerVehicle = default!;
         public List<CustomerVehicleView> CustomerVehicles = default!;
         public List<StandardJobView> StandardJobs = default!;
+        public List<PartView> Parts = default!;
+        public List<JobPartView> JobParts = default!;
+        public PartView Part { get; set; } = new();
+        public List<CategoryView> PartCategories { get; set; } = new ();
         public StandardJobView StandardJob { get; set; } = new();
         public JobDetailView JobDetail { get; set; } = new();
         public JobView Job { get; set; } = new()
@@ -70,10 +94,21 @@ namespace ProjectWebApp.Components.Pages.Servicing
         private async Task AddService()
         {
             await orderEditForm.Validate();
-            Job.JobDetails.Add(JobDetail);
+            if (!isFormValid)
+                return;
+
+            // ensure collection is not null
+            Job.JobDetails ??= new List<JobDetailView>();
+
+            Job.JobDetails.Add(new JobDetailView
+            {
+                Description = JobDetail.Description,
+                JobHours = JobDetail.JobHours,
+                Comments = JobDetail.Comments
+            });
 
             hasDataChanged = true;
-            StateHasChanged(); // Ensure UI updates immediately
+            StateHasChanged();
         }
         private async Task Reset()
         {
@@ -159,6 +194,73 @@ namespace ProjectWebApp.Components.Pages.Servicing
         #endregion
 
         #region 
+        private void UpdateJobDetailFromStandardJob(int? jobId)
+        {
+            if (jobId == null)
+            {
+                // No selection -> clear custom job
+                JobDetail = new JobDetailView();
+                StandardJob = new StandardJobView();
+                hasDataChanged = true;
+                return;
+            }
+
+            var selected = StandardJobs?.FirstOrDefault(x => x.StandardJobID == jobId);
+
+            if (selected != null)
+            {
+                JobDetail.Description = selected.Description;
+                JobDetail.JobHours = selected.StandardHours;
+            }
+
+            hasDataChanged = true;
+            StateHasChanged(); // Ensure UI updates immediately
+        }
+        private void RemoveJobDetail(JobDetailView detail)
+        {
+            if (Job.JobDetails == null)
+                return;
+
+            Job.JobDetails.Remove(detail);
+            hasDataChanged = true;
+
+            StateHasChanged();
+        }
+        private void AddPartToJob(PartView part)
+        {
+            if (part.TempQty <= 0)
+                return;
+
+            Job.JobParts ??= new List<JobPartView>();
+
+            var jobPart = new JobPartView
+            {
+                PartID = part.PartID,
+                Quantity = part.TempQty,
+                SellingPrice = part.SellingPrice,
+                RemoveFromViewFlag = part.RemoveFromViewFlag
+            };
+
+            var existing = Job.JobParts.FirstOrDefault(x => x.PartID == jobPart.PartID);
+            if (existing != null)
+            {
+                existing.Quantity += jobPart.Quantity;
+            }
+            else
+            {
+                Job.JobParts.Add(jobPart);
+            }
+
+            part.QuantityOnHand -= part.TempQty;
+
+            part.TempQty = 0;
+
+            hasDataChanged = true;
+            StateHasChanged();
+        }
+
+
+
         public void GetVehicle(int vehicleID)
         {
             errorDetails.Clear();
@@ -203,6 +305,78 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 errorMessage = ex.Message;
             }
         }
+        public void GetParts()
+        {
+            errorDetails.Clear();
+            errorMessage = string.Empty;
+            feedbackMessage = string.Empty;
+
+            try
+            {
+                var result = ServicingService.GetParts();
+
+                if (result.IsSuccess)
+                {
+                    Parts = result.Value;
+                }
+                else
+                {
+                    errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+                }
+            }
+            catch (Exception ex)
+            {
+                errorMessage = ex.Message;
+            }
+        }
+        public void GetPartCategories()
+        {
+            errorDetails.Clear();
+            errorMessage = string.Empty;
+            feedbackMessage = string.Empty;
+
+            try
+            {
+                var result = ServicingService.GetPartCategories();
+
+                if (result.IsSuccess)
+                {
+                    PartCategories = result.Value;
+                }
+                else
+                {
+                    errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+                }
+            }
+            catch (Exception ex)
+            {
+                errorMessage = ex.Message;
+            }
+        }
+        public void GetJobParts()
+        {
+            errorDetails.Clear();
+            errorMessage = string.Empty;
+            feedbackMessage = string.Empty;
+
+            try
+            {
+                var result = ServicingService.GetJobParts();
+
+                if (result.IsSuccess)
+                {
+                    JobParts = result.Value;
+                }
+                else
+                {
+                    errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+                }
+            }
+            catch (Exception ex)
+            {
+                errorMessage = ex.Message;
+            }
+        }
         public void GetJob(string VIN)
         {
             errorDetails.Clear();
@@ -228,6 +402,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 errorMessage = ex.Message;
             }
         }
+
         public JobView AddEditJob(JobView jobView)
         {
             errorDetails.Clear();
@@ -265,6 +440,8 @@ namespace ProjectWebApp.Components.Pages.Servicing
             {
                 GetJob(VehicleIdentification);
                 GetStandardJobs();
+                GetPartCategories();
+                GetParts();
             }
             catch (Exception ex)
             {

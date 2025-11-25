@@ -3,7 +3,7 @@
 @using ServicingSystem.ViewModels
 
 <PageTitle>Servicing</PageTitle>
-<MudText Typo="Typo.h3" Align="Align.Center">Servicing</MudText>
+
 
 @if (hasError)
 {
@@ -32,23 +32,29 @@
 {
 	<MudForm @ref="orderEditForm" @bind-IsValid="isFormValid" @bind-IsTouched="hasDataChanged">
 		<MudGrid>
-			<MudItem xs="12" md="6">
+			<MudItem xs="12" md="12">
 				<MudPaper Elevation="4" Class="pa-4">
 					<MudCardHeader>
-						<MudText Typo="Typo.h3">Servicing</MudText>
+						<MudText Typo="Typo.h3" Align="Align.Center">Servicing</MudText>
 					</MudCardHeader>
 					<MudCardContent>
-						<MudSelect Required="true" Variant="Variant.Outlined" @bind-Value="StandardJob.StandardJobID">
-							<MudSelectItem T="int?" Value="null">
+						<MudSelect Required="false"
+								   Variant="Variant.Outlined"
+								   @bind-Value="SelectedStandardJobId"
+								   Label="Standard Services:">
+
+							<MudSelectItem Value="@((int?)null)">
 								Please select a job...
 							</MudSelectItem>
+
 							@foreach (var item in StandardJobs)
 							{
-								<MudSelectItem T="int?" Value="@item.StandardJobID">@item.Description</MudSelectItem>
+								<MudSelectItem Value="@item.StandardJobID">@item.Description</MudSelectItem>
 							}
+
 						</MudSelect>
 						<br />
-						<MudTextField Label="Or enter Custom Service"
+						<MudTextField Label="Service Name"
 									  Variant="Variant.Outlined"
 									  Required="true"
 									  @bind-Value="JobDetail.Description" />
@@ -75,7 +81,7 @@
 								   Color="Color.Warning"
 								   OnClick="AddService"
 								   Class="ml-4"
-								   Disabled="@(!isFormValid || !hasDataChanged || !CanSave())">
+								   Disabled="@(!isFormValid || !hasDataChanged)">
 							Add Service
 						</MudButton>
 						<MudButton Variant="Variant.Filled"
@@ -84,19 +90,96 @@
 								   Class="ml-4">
 							Reset
 						</MudButton>
-						<MudDataGrid EditMode="DataGridEditMode.Cell" ReadOnly="false" Items="@Job.JobDetails" Striped="true">
+						<MudDataGrid EditMode="DataGridEditMode.Form" ReadOnly="false" T="JobDetailView" Items="@Job.JobDetails" Striped="true" Class="mt-8">
 							<Columns>
 								<PropertyColumn Property="x => x.Description" Title="Service" Editable="false" />
 								<PropertyColumn Property="x => x.JobHours" Title="Hours" Editable="false" />
 								<PropertyColumn Property='x => $"{ShopRate:C}"' Title="Rate" Editable="false" />
-								<PropertyColumn Property='x => $" {(x.JobHours * ShopRate):C}"' Title="Ext Price" Editable="false">
-								</PropertyColumn>
+								<PropertyColumn Property='x => $" {(x.JobHours * ShopRate):C}"' Title="Ext Price" Editable="false" />
+								<TemplateColumn T="JobDetailView" Title="Remove" Align="DataGridColumnAlign.Center">
+									<CellTemplate Context="detail">
+										<MudIconButton Icon="@Icons.Material.Filled.Delete"
+													   Color="Color.Error"
+													   Size="Size.Small"
+													   OnClick="@(() => RemoveJobDetail(detail.Item))" />
+									</CellTemplate>
+								</TemplateColumn>
+							</Columns>
+
+						</MudDataGrid>
+						<br />
+						<MudText><b>Service Subtotal:</b> @((Job.JobDetails.Sum(j => (j.JobHours * 65.5M))).ToString("C")) </MudText>
+						<br />
+
+						<!-- Parts -->
+						<MudText Typo="Typo.h5">Parts</MudText>
+						<br />
+						<MudSelect Required="false"
+								   Variant="Variant.Outlined"
+								   @bind-Value="SelectedPartCategoryId"
+								   Label="Categories:">
+
+							<MudSelectItem Value="@((int?)null)">
+								Please choose a part category...
+							</MudSelectItem>
+
+							@foreach (var item in PartCategories)
+							{
+								<MudSelectItem Value="@((int?)item.CategoryID)">
+									@item.Description
+								</MudSelectItem>
+							}
+						</MudSelect>
+						<MudDataGrid ReadOnly="false"
+									 T="PartView"
+									 Items="@Parts.Where(x => x.CategoryID == selectedPartCategoryId)"
+									 Striped="true">
+							<Columns>
+								<PropertyColumn Property="x => x.Description" Title="Part" Editable="false" />
+								<PropertyColumn Property='x => x.SellingPrice.ToString("C")' Title="Price" Editable="false" />
+								<PropertyColumn Property="x => x.QuantityOnHand" Title="QOH" Editable="false" />
+
+								<TemplateColumn Title="Qty to Add" Align="DataGridColumnAlign.Center">
+									<CellTemplate Context="part">
+										<MudNumericField T="int"
+														 @bind-Value="part.Item.TempQty"
+														 Min="0"
+														 Max="@part.Item.QuantityOnHand" />
+									</CellTemplate>
+								</TemplateColumn>
+
+								<TemplateColumn Title="">
+									<CellTemplate Context="part">
+										<MudButton Variant="Variant.Text"
+												   Color="Color.Primary"
+												   OnClick="@(() => AddPartToJob(part.Item))">
+											+Add
+										</MudButton>
+									</CellTemplate>
+								</TemplateColumn>
 
 							</Columns>
 						</MudDataGrid>
 						<br />
 
+						<!-- Part Cart -->
+						<MudText Typo="Typo.h5">Part Cart</MudText>
+						<br />
 
+						<MudDataGrid ReadOnly="false" T="JobPartView" Items="@Job.JobParts" Striped="true" Class="mt-8">
+							<Columns>
+								<PropertyColumn Property="x => Parts
+																.Where(y => y.PartID == x.PartID)
+																.Select(y => y.Description)
+																.FirstOrDefault()" 
+												Title="Part" 
+												Editable="false" />
+								<PropertyColumn Property='x => x.SellingPrice.ToString("C")' Title="Price" Editable="false" />
+								<PropertyColumn Property='x => x.Quantity' Title="Quantity" Editable="false" />
+								<PropertyColumn Property='x => $" {(x.Quantity * x.SellingPrice):C}"' Title="Total" Editable="false" />
+							</Columns>
+
+						</MudDataGrid>
 					</MudCardContent>
 				</MudPaper>
 			</MudItem>
