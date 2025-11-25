@@ -5,13 +5,35 @@
 
 <PageTitle>Cart | Bikes R Us</PageTitle>
 
+<NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Cart"></NavBar>
+
 <MudText Typo="Typo.h3">Shopping Cart for Customer ID: @CustomerID</MudText>
 
-@* TODO: Add nav with Product Selector, View Cart, Checkout + Cancel to all pages *@
+@if (hasError)
+{
+	<MudAlert Elevation="2"
+			  Severity="Severity.Error"
+			  Dense="true">
+		<MudText Typo="Typo.h3">@errorMessage</MudText>
+		@foreach (var error in errorDetails)
+		{
+			<MudText Typo="Typo.body2">@error</MudText>
+		}
+	</MudAlert>
+}
+
+@if (hasFeedback)
+{
+	<MudAlert Elevation="2"
+			  Severity="Severity.Info"
+			  Dense="true">
+		<MudText Typo="Typo.h3">@feedbackMessage</MudText>
+	</MudAlert>
+}
 
 <MudForm @ref="cartEditForm">
 	<MudGrid>
-		<MudItem md="8">
+		<MudItem lg="8">
 
 			<MudPaper Elevation="4" Class="pa-4">
 				<h3>Edit Shopping Cart</h3>
@@ -24,6 +46,7 @@
 						<MudTh>QOH</MudTh>
 						<MudTh>Quantity</MudTh>
 						<MudTh>Ext Price</MudTh>
+						<MudTh>Action</MudTh>
 					</HeaderContent>
 
 					<RowTemplate Context="item">
@@ -59,22 +82,37 @@
 
 <!-- Navigation Buttons -->
 <MudItem>
-<MudButton Variant="Variant.Filled"
-		   Color="Color.Secondary"
-		   Class="mx-3"
-		   OnClick="() => GotoProductSelect(CustomerID)">
-	Back
-</MudButton>
-<MudButton Variant="Variant.Filled"
-		   Color="Color.Success"
-		   Class="mx-3"
-		   OnClick="() => GotoCartCheckOut(CustomerID)">
-	Continue to Checkout
-</MudButton>
+	<MudButton Variant="Variant.Filled"
+			   Color="Color.Secondary"
+			   Class="mx-3"
+			   OnClick="() => GoToProductSelect(CustomerID)">
+		Back
+	</MudButton>
+	<MudButton Variant="Variant.Filled"
+			   Color="Color.Success"
+			   Class="mx-3"
+			   OnClick="() => GoToCartCheckOut(CustomerID)">
+		Continue to Checkout
+	</MudButton>
 </MudItem>
 
 @code {
 	#region Fields
+
+	// feedback message
+	private string feedbackMessage = string.Empty;
+
+	//  error message
+	private string errorMessage = string.Empty;
+
+	// has feedback
+	private bool hasFeedback => !string.IsNullOrWhiteSpace(feedbackMessage);
+
+	//  has error
+	private bool hasError => !string.IsNullOrWhiteSpace(errorMessage) || errorDetails.Count() > 0;
+
+	//error list
+	private List<string> errorDetails = new List<string>();
 
 	/// <summary>
 	/// Reference to the MudForm.
@@ -92,7 +130,6 @@
 	/// This is loaded from CartState on initialization.
 	/// </summary>
 	private List<PartSelectView> shoppingCart { get; set; } = new List<PartSelectView>();
-
 	#endregion
 
 	#region Properties
@@ -174,16 +211,45 @@
 		StateHasChanged(); // Ensure UI updates immediately
 	}
 
-	private void GotoProductSelect(int customerID)
+	// Navigation Methods
+
+	/// <summary>
+	/// Saves cart and goes to product select page.
+	/// </summary>
+	private void GoToProductSelect(int customerID)
 	{
 		CartState.Cart = shoppingCart;
 		NavigationManager.NavigateTo($"/Sales/ProductSelect/{customerID}");
 	}
 
-	private void GotoCartCheckOut(int customerID)
+	/// <summary>
+	/// Saves cart and goes to checkout page.
+	/// </summary>
+	/// <param name="customerID"></param>
+	private void GoToCartCheckOut(int customerID)
 	{
 		CartState.Cart = shoppingCart;
 		NavigationManager.NavigateTo($"/Sales/Checkout/{customerID}");
+	}
+
+	/// <summary>
+	/// Saves cart state and goes to to cart page.
+	/// </summary>
+	/// <param name="customerID"></param>
+	private void GoToCart(int customerID)
+	{
+		CartState.Cart = shoppingCart;
+		NavigationManager.NavigateTo($"/Sales/Cart/{customerID}");
+	}
+
+	/// <summary>
+	/// Deletes cart state (cancels sale) and returns to customer select.
+	/// </summary>
+	/// <param name="customerID"></param>
+	private void CancelSale()
+	{
+		CartState.Cart.Clear();
+		NavigationManager.NavigateTo($"/Sales/CustomerSearch");
 	}
 
 	#endregion

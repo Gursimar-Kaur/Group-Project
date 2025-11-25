@@ -4,9 +4,10 @@
 @using SalesReturnsSystem.BLL
 @using SalesReturnsSystem.ViewModels
 
-@* TODO: Add nav with Product Selector, View Cart, Checkout + Cancel to all pages *@
-
 <PageTitle>Customer Search | Bikes R Us</PageTitle>
+
+<NavBar CustomerID="@customerID" shoppingCart="shoppingCart" pageName="Product Select"></NavBar>
+
 <MudText Typo="Typo.h3" Style="text-align: center;">Customers</MudText>
 
 @if (hasError)
@@ -32,7 +33,7 @@
     </MudAlert>
 }
 
-<MudItem xs="12" md="8" Class="m-auto">
+<MudItem xs="12" md="10" Class="m-auto">
     <MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center">
         <MudText Typo="Typo.h5">Customer Search</MudText>
         <MudTextField @bind-Value="name"
@@ -111,6 +112,8 @@ else
 
     private bool noRecords = false;
 
+    private int customerID = 0;
+
     private string phoneNumber = string.Empty,
            name = string.Empty;
 
@@ -119,11 +122,14 @@ else
 
     #region Properties
     [Inject]
+    protected CartState CartState { get; set; } = default!;
+    [Inject]
     protected SalesReturnsService SalesReturnsService { get; set; } = default!;
     [Inject]
     protected NavigationManager NavigationManager { get; set; } = default!;
 
     protected List<CustomerSelectView> CustomerSelectViews { get; set; } = new();
+    private List<PartSelectView> shoppingCart { get; set; } = new();
     #endregion
 
     #region Methods
@@ -168,16 +174,26 @@ else
         errorDetails.Clear();
         errorMessage = string.Empty;
         feedbackMessage = string.Empty;
+        noRecords = false;
         phoneNumber = string.Empty;
         name = string.Empty;
         //  clear customer list
         CustomerSelectViews.Clear();
+        shoppingCart.Clear();
+        CartState.Cart = shoppingCart;
         StateHasChanged(); // ensure UI updates immediately
     }
 
     // select selected customer
-    private void SelectCustomer(int customerID)
+    private void SelectCustomer(int selectedCustomerID)
     {
+        if (customerID > 0)
+        {
+            // TODO: add warning dialog if changing customers as data will be erased
+            shoppingCart.Clear();
+            CartState.Cart = shoppingCart;
+        }
+        customerID = selectedCustomerID;
         NavigationManager.NavigateTo($"/Sales/ProductSelect/{customerID}");
     }
     #endregion

@@ -5,14 +5,35 @@
 
 <PageTitle>Checkout | Bikes R Us</PageTitle>
 
+<NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Checkout"></NavBar>
+
 <MudText Typo="Typo.h3">Checkout for Customer ID: @CustomerID</MudText>
 
-@* TODO: Add nav with Product Selector, View Cart, Checkout + Cancel to all pages *@
-@* TODO: Implement GetCoupon(int couponID) *@
+@if (hasError)
+{
+	<MudAlert Elevation="2"
+			  Severity="Severity.Error"
+			  Dense="true">
+		<MudText Typo="Typo.h3">@errorMessage</MudText>
+		@foreach (var error in errorDetails)
+		{
+			<MudText Typo="Typo.body2">@error</MudText>
+		}
+	</MudAlert>
+}
+
+@if (hasFeedback)
+{
+	<MudAlert Elevation="2"
+			  Severity="Severity.Info"
+			  Dense="true">
+		<MudText Typo="Typo.h6">@feedbackMessage</MudText>
+	</MudAlert>
+}
 
 <MudForm @ref="cartEditForm">
 	<MudGrid>
-		<MudItem xs="12" md="5">
+		<MudItem xs="12" md="6" lg="5">
 
 			<MudPaper Elevation="4" Class="pa-4">
 				<h3>Checkout</h3>
@@ -35,7 +56,7 @@
 				</MudTable>
 			</MudPaper>
 		</MudItem>
-		<MudItem xs="12" md="5">
+		<MudItem xs="12" md="6" lg="5">
 			<MudItem>
 				<MudField Label="Payment Type" Variant="Variant.Outlined" InnerPadding="false">
 					<MudRadioGroup T="string" @bind-Value="selectedPayment">
@@ -55,7 +76,7 @@
 				<MudButton Variant="Variant.Filled"
 						   Color="Color.Secondary"
 						   Class="mx-3"
-						   OnClick="() => GotoCart(CustomerID)">
+						   OnClick="() => ClearCoupon()">
 					Clear Coupon
 				</MudButton>
 		</MudItem>
@@ -63,10 +84,10 @@
 </MudForm>
 
 <MudGrid>
-<MudItem xs="12" md="2">
+<MudItem xs="12" md="4">
 	<MudPaper Elevation="1" Class="pa-4 my-3">
 			<MudText><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
-			<MudText><strong>Discount:</strong> @discount.ToString("C")</MudText>
+			<MudText><strong>Discount (@discountPercent%):</strong> @discount.ToString("C")</MudText>
 			<MudText><strong>Tax (5%):</strong> @tax.ToString("C")</MudText>
 			<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
 	</MudPaper>
@@ -76,14 +97,14 @@
 <MudButton Variant="Variant.Filled"
 		   Color="Color.Success"
 		   Class="mx-3"
-		   OnClick="() => GotoCart(CustomerID)">
+		   OnClick="() => GoToCart(CustomerID)">
 	Place Order
 </MudButton>
 
 <MudButton Variant="Variant.Filled"
 		   Color="Color.Error"
 		   Class="mx-3"
-		   OnClick="() => GotoCart(CustomerID)">
+		   OnClick="() => GoToCart(CustomerID)">
 	Cancel
 </MudButton>
 
@@ -92,7 +113,7 @@
 	<MudButton Variant="Variant.Filled"
 			   Color="Color.Secondary"
 			   Class="mx-3"
-			   OnClick="() => GotoCart(CustomerID)">
+			   OnClick="() => GoToCart(CustomerID)">
 		Back
 	</MudButton>
 </MudItem>
@@ -114,6 +135,7 @@
 	//error list
 	private List<string> errorDetails = new List<string>();
 
+	// bool indicating if records found or not
 	private bool noRecords = false;
 
 	/// <summary>
@@ -142,9 +164,13 @@
 	private string couponCode = string.Empty;
 
 	private decimal subtotal,
-			discount,
 			tax,
+			discount,
 			total;
+
+	private int discountPercent;
+
+	private DateTime currentDate = DateTime.Today;
 
 	#endregion
 
@@ -202,12 +228,20 @@
 			if (result.IsSuccess)
 			{
 				coupon = result.Value;
+				if (currentDate >= coupon.StartDate && currentDate <= coupon.EndDate)
+				{
+					errorMessage = string.Empty;
+					errorDetails.Clear();
+					feedbackMessage = $"Coupon has been successfully verified for a discount of {coupon.CouponDiscount}%!";
+					discountPercent = coupon.CouponDiscount;
+					discount = total * (decimal)coupon.CouponDiscount / 100;
+					total = discount > 0 ? total - discount : total;
+				}
 			}
 			else
 			{
 				errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
 			}
-
 		}
 		catch (Exception ex)
 		{
@@ -216,19 +250,67 @@
 		}
 	}
 
+	private void ClearCoupon()
+	{
+		feedbackMessage = string.Empty;
+		errorMessage = string.Empty;
+		errorDetails.Clear();
+		couponCode = string.Empty;
+		discount = 0;
+		calculateTotals();
+	}
+
+	/// <summary>
+	/// Calculates subtotal, discount, tax, and total according to the items in the shopping cart.
+	/// </summary>
 	private async void calculateTotals()
 	{
 		subtotal = shoppingCart.Sum(x => x.ExtPrice);
-		// TODO: (get from coupon later)
-		discount = 0;
 		tax = shoppingCart.Sum(x => x.ExtPrice * (decimal)0.05);
 		total = subtotal + tax;
+		total = discount > 0 ? total - discount : total;
 	}
 
-	private void GotoCart(int customerID)
+	// Navigation Methods
+
+	/// <summary>
+	/// Saves cart and goes to product select page.
+	/// </summary>
+	private void GoToProductSelect(int customerID)
+	{
+		CartState.Cart = shoppingCart;
+		NavigationManager.NavigateTo($"/Sales/ProductSelect/{customerID}");
+	}
+
+	/// <summary>
+	/// Saves cart and goes to checkout page.
+	/// </summary>
+	/// <param name="customerID"></param>
+	private void GoToCartCheckOut(int customerID)
+	{
+		CartState.Cart = shoppingCart;
+		NavigationManager.NavigateTo($"/Sales/Checkout/{customerID}");
+	}
+
+	/// <summary>
+	/// Saves cart state and goes to to cart page.
+	/// </summary>
+	/// <param name="customerID"></param>
+	private void GoToCart(int customerID)
 	{
 		CartState.Cart = shoppingCart;
 		NavigationManager.NavigateTo($"/Sales/Cart/{customerID}");
 	}
+
+	/// <summary>
+	/// Deletes cart state (cancels sale) and returns to customer select.
+	/// </summary>
+	/// <param name="customerID"></param>
+	private void CancelSale()
+	{
+		CartState.Cart.Clear();
+		NavigationManager.NavigateTo($"/Sales/CustomerSearch");
+	}
+
 	#endregion
 }

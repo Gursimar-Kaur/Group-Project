@@ -1,0 +1,112 @@
+﻿@using MudBlazor
+@using SalesReturnsSystem.BLL
+@using SalesReturnsSystem.ViewModels
+
+<MudItem xs="12" Class="d-flex justify-center mb-5">
+	<MudButton Variant="Variant.Text"
+			   Color="Color.Dark"
+			   Class="mx-3"
+			   OnClick="() => CancelSale()"
+			   Disabled="@(pageName == "Customer Search")">
+		Customer Search
+	</MudButton>
+	<MudButton Variant="Variant.Text"
+			   Color="Color.Dark"
+			   Class="mx-3"
+			   OnClick="() => GoToProductSelect(CustomerID)"
+			   Disabled="@(pageName == "Product Select" || CustomerID == 0)">
+		Product Selection
+	</MudButton>
+	<MudButton Variant="Variant.Text"
+			   Color="Color.Dark"
+			   Class="mx-3"
+			   OnClick="() => GoToCart(CustomerID)"
+			   Disabled="@(shoppingCart.Count == 0 || pageName == "Cart" || CustomerID == 0)">
+		Shopping Cart
+	</MudButton>
+	<MudButton Variant="Variant.Text"
+			   Color="Color.Dark"
+			   Class="mx-3"
+			   OnClick="() => GoToCartCheckOut(CustomerID)"
+			   Disabled="@(shoppingCart.Count == 0 || pageName == "Checkout" || CustomerID == 0)">
+		Checkout
+	</MudButton>
+	<MudButton Variant="Variant.Text"
+			   Color="Color.Error"
+			   Class="mx-3"
+			   OnClick="() => CancelSale()">
+		Cancel Sale
+	</MudButton>
+</MudItem>
+
+@code {
+	[Parameter]
+	public string pageName { get; set; }
+	[Parameter]
+	public int CustomerID { get; set; }
+	[Parameter]
+	public List<PartSelectView> shoppingCart { get; set; } = new();
+
+	[Inject]
+	protected CartState CartState { get; set; } = default!;
+
+	[Inject]
+	protected NavigationManager NavigationManager { get; set; } = default!;
+
+	[Inject]
+	protected IDialogService DialogService { get; set; } = default!;
+
+	// Navigation Methods
+
+	/// <summary>
+	/// Saves cart and goes to product select page.
+	/// </summary>
+	private void GoToProductSelect(int customerID)
+	{
+		CartState.Cart = shoppingCart;
+		NavigationManager.NavigateTo($"/Sales/ProductSelect/{customerID}");
+	}
+
+	/// <summary>
+	/// Saves cart and goes to checkout page.
+	/// </summary>
+	/// <param name="customerID"></param>
+	private void GoToCartCheckOut(int customerID)
+	{
+		CartState.Cart = shoppingCart;
+		NavigationManager.NavigateTo($"/Sales/Checkout/{customerID}");
+	}
+
+	/// <summary>
+	/// Saves cart state and goes to to cart page.
+	/// </summary>
+	/// <param name="customerID"></param>
+	private void GoToCart(int customerID)
+	{
+		CartState.Cart = shoppingCart;
+		NavigationManager.NavigateTo($"/Sales/Cart/{customerID}");
+	}
+
+	/// <summary>
+	/// Deletes cart state (cancels sale) and returns to customer select. Prompts user if data will be lost.
+	/// </summary>
+	/// <param name="customerID"></param>
+	private async Task CancelSale()
+	{
+		if (shoppingCart.Count > 0)
+		{
+			bool? answer = await DialogService.ShowMessageBox("Confirm Cancel",
+				"Do you wish to cancel the sale and return to customer search?  All unsaved changes will be lost.",
+				yesText: "Yes", cancelText: "No");
+
+			if (answer == null)
+			{
+				return;
+			}
+		}
+		shoppingCart.Clear();
+		CartState.Cart = shoppingCart;
+		NavigationManager.NavigateTo($"/Sales/CustomerSearch");
+	}
+
+}
