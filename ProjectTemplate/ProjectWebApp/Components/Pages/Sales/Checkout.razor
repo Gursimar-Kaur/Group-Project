@@ -14,7 +14,7 @@
 	<MudAlert Elevation="2"
 			  Severity="Severity.Error"
 			  Dense="true">
-		<MudText Typo="Typo.h3">@errorMessage</MudText>
+		<MudText Typo="Typo.h6">@errorMessage</MudText>
 		@foreach (var error in errorDetails)
 		{
 			<MudText Typo="Typo.body2">@error</MudText>
@@ -168,6 +168,8 @@
 			discount,
 			total;
 
+	private string checkmark;
+
 	private int discountPercent;
 
 	private DateTime currentDate = DateTime.Today;
@@ -227,15 +229,21 @@
 			var result = SalesReturnsService.GetCoupon(couponCode);
 			if (result.IsSuccess)
 			{
+				feedbackMessage = string.Empty;
+				errorMessage = string.Empty;
+				errorDetails.Clear();
 				coupon = result.Value;
 				if (currentDate >= coupon.StartDate && currentDate <= coupon.EndDate)
 				{
-					errorMessage = string.Empty;
-					errorDetails.Clear();
-					feedbackMessage = $"Coupon has been successfully verified for a discount of {coupon.CouponDiscount}%!";
+					feedbackMessage = $"Coupon {coupon.CouponIDValue} has been successfully verified for a discount of {coupon.CouponDiscount}%!";
+					checkmark = "@Icons.Material.Filled.CheckCircle";
 					discountPercent = coupon.CouponDiscount;
-					discount = total * (decimal)coupon.CouponDiscount / 100;
+					discount = subtotal * (decimal)coupon.CouponDiscount / 100;
 					total = discount > 0 ? total - discount : total;
+				}
+				else
+				{
+					errorMessage = $"Cannot apply coupon {coupon.CouponIDValue} as today's date is not within the coupon's time span. Start date: {coupon.StartDate.ToShortDateString()} | End date: {coupon.EndDate.ToShortDateString()}";
 				}
 			}
 			else
@@ -256,6 +264,7 @@
 		errorMessage = string.Empty;
 		errorDetails.Clear();
 		couponCode = string.Empty;
+		checkmark = string.Empty;
 		discount = 0;
 		calculateTotals();
 	}

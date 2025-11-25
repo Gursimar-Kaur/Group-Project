@@ -1,0 +1,167 @@
+﻿@page "/Sales/Returns/SaleReturn"
+@using MudBlazor
+@using Microsoft.AspNetCore.Components;
+@using SalesReturnsSystem.BLL
+@using SalesReturnsSystem.ViewModels
+
+<PageTitle>Sale Return | Bikes R Us</PageTitle>
+
+<MudText Typo="Typo.h3" Style="text-align: center;">Sale Return</MudText>
+
+@if (hasError)
+{
+	<MudAlert Elevation="2"
+			  Severity="Severity.Error"
+			  Dense="true"
+			  Class="m-auto">
+		<MudText Typo="Typo.h6">@errorMessage</MudText>
+		@foreach (var error in errorDetails)
+		{
+			<MudText Typo="Typo.body2">@error</MudText>
+		}
+	</MudAlert>
+}
+
+@if (hasFeedback)
+{
+	<MudAlert Elevation="2"
+			  Severity="Severity.Info"
+			  Dense="true">
+		<MudText Typo="Typo.h6">@feedbackMessage</MudText>
+	</MudAlert>
+}
+
+<MudItem xs="12" md="10" Class="m-auto">
+	<MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center">
+		<MudText Typo="Typo.h5">Search for a Sale</MudText>
+		<MudTextField @bind-Value="saleID"
+					  Label="Sale ID"
+					  Variant="Variant.Outlined" />
+		<MudButton Variant="Variant.Filled"
+				   Color="Color.Primary"
+				   OnClick="Search">
+			Search
+		</MudButton>
+
+		<MudButton Variant="Variant.Filled"
+				   Color="Color.Secondary"
+				   OnClick="Clear">
+			Clear
+		</MudButton>
+	</MudStack>
+</MudItem>
+
+
+@if (SaleView.SaleID != 0)
+{
+	<MudSimpleTable Style="overflow-x: auto;">
+		<thead>
+			<tr>
+				<th>Sale ID</th>
+				<th>Customer Name</th>
+				<th>Sale Date</th>
+				<th>Coupon Discount</th>
+				<th>Payment Method</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>@SaleView.SaleID</td>
+				<td>@SaleView.CustomerID</td>
+				<td>@SaleView.SaleDate.ToShortDateString()</td>
+				<td>@SaleView.CouponID</td>
+				<td>@SaleView.PaymentType</td>
+			</tr>
+		</tbody>
+	</MudSimpleTable>
+}
+else
+{
+	<MudText Typo="Typo.h6" Style="text-align: center; color:darkslategray;">
+		@((noRecords ? "No sale found."
+			: "Please search for a sale."))
+</MudText>
+}
+
+@code {
+	#region Fields
+	// feedback message
+	private string feedbackMessage = string.Empty;
+
+	//  error message
+	private string errorMessage = string.Empty;
+
+	// has feedback
+	private bool hasFeedback => !string.IsNullOrWhiteSpace(feedbackMessage);
+
+	//  has error
+	private bool hasError => !string.IsNullOrWhiteSpace(errorMessage) || errorDetails.Count() > 0;
+
+	//error list
+	private List<string> errorDetails = new List<string>();
+
+	private bool noRecords = false;
+
+	private int saleID;
+
+	#endregion
+
+	#region Properties
+	[Inject]
+	protected SalesReturnsService SalesReturnsService { get; set; } = default!;
+	[Inject]
+	protected NavigationManager NavigationManager { get; set; } = default!;
+
+	protected List<SaleRefundView> SaleRefundView { get; set; } = new();
+	protected SaleView SaleView { get; set; } = new();
+	#endregion
+
+	#region Methods
+	private void Search()
+	{
+		//	clear the previous error details and messages
+		errorDetails.Clear();
+		errorMessage = string.Empty;
+		feedbackMessage = string.Empty;
+
+		//	wrap the service call in a try/catch to handle unexpected exceptions
+		try
+		{
+			var result = SalesReturnsService.GetSale(saleID);
+			if (result.IsSuccess)
+			{
+				SaleView = result.Value;
+			}
+			else
+			{
+				if (result.Errors.Any(e => e.Code == "No Sale"))
+				{
+					noRecords = true;
+				}
+				errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+			}
+
+		}
+		catch (Exception ex)
+		{
+			// for display of errors
+			errorMessage = ex.Message;
+		}
+
+		StateHasChanged();
+	}
+
+	private void Clear()
+	{
+		// clear previous error details and messages
+		errorDetails.Clear();
+		errorMessage = string.Empty;
+		feedbackMessage = string.Empty;
+		SaleView = new();
+		saleID = 0;
+		noRecords = false;
+		StateHasChanged(); // ensure UI updates immediately
+	}
+
+	#endregion
+}

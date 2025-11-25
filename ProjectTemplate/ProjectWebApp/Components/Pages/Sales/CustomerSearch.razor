@@ -16,7 +16,7 @@
               Severity="Severity.Error"
               Dense="true"
               Class="m-auto">
-        <MudText Typo="Typo.h3">@errorMessage</MudText>
+        <MudText Typo="Typo.h6">@errorMessage</MudText>
         @foreach (var error in errorDetails)
         {
             <MudText Typo="Typo.body2">@error</MudText>
@@ -29,7 +29,7 @@
     <MudAlert Elevation="2"
               Severity="Severity.Info"
               Dense="true">
-        <MudText Typo="Typo.h3">@feedbackMessage</MudText>
+        <MudText Typo="Typo.h6">@feedbackMessage</MudText>
     </MudAlert>
 }
 
