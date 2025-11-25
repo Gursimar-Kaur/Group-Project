@@ -14,7 +14,7 @@
 	<MudAlert Elevation="2"
 			  Severity="Severity.Error"
 			  Dense="true">
-		<MudText Typo="Typo.h3">@errorMessage</MudText>
+		<MudText Typo="Typo.h6">@errorMessage</MudText>
 		@foreach (var error in errorDetails)
 		{
 			<MudText Typo="Typo.body2">@error</MudText>
@@ -27,7 +27,7 @@
 	<MudAlert Elevation="2"
 			  Severity="Severity.Info"
 			  Dense="true">
-		<MudText Typo="Typo.h3">@feedbackMessage</MudText>
+		<MudText Typo="Typo.h6">@feedbackMessage</MudText>
 	</MudAlert>
 }
 
@@ -59,7 +59,9 @@
 											 ValueChanged="@((int newValue) => OnQtyPickedChanged(item, newValue))"
 											 For="@(() => item.Quantity)"
 											 Immediate="true"
-											 Class="w-20" />
+											 Class="w-20" 
+											 Min="1"
+											 Max="@item.QuantityOnHand"/>
 						</MudTd>
 						<MudTd>@item.ExtPrice.ToString("C")</MudTd>
 						<MudTd>
