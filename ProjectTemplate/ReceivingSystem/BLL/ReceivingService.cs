@@ -92,7 +92,7 @@ namespace ReceivingSystem.BLL
             return result.WithValue(order);
         }
 
-        public Result<PurchaseOrderView> AddEditOrder(PurchaseOrderView orderView, bool forceClose)
+        public Result<PurchaseOrderView> AddEditOrder(PurchaseOrderView orderView)
         {
             var result = new Result<PurchaseOrderView>();
             #region Business Rule
@@ -159,7 +159,7 @@ namespace ReceivingSystem.BLL
             var po = _hogWildContext.PurchaseOrders
                                     .FirstOrDefault(i => i.PurchaseOrderID == orderView.PurchaseOrderID
                                     && !i.RemoveFromViewFlag);
-            if (forceClose)
+            if (string.IsNullOrEmpty(orderView.Notes))
             {
                 po.Closed = true;
                 po.Notes = orderView.Notes;

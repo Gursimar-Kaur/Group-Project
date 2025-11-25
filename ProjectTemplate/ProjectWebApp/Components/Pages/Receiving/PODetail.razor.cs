@@ -2,8 +2,10 @@
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using ProjectWebApp.Components;
+using ProjectWebApp.Components.Pages.Servicing;
 using ReceivingSystem.BLL;
 using ReceivingSystem.ViewModels;
+using ServicingSystem.Entities;
 using static MudBlazor.CategoryTypes;
 namespace ProjectWebApp.Components.Pages.Receiving
 {
@@ -21,6 +23,10 @@ namespace ProjectWebApp.Components.Pages.Receiving
         private List<string> errorDetails = new List<string>();
         public PurchaseOrderView po = new();
         private bool hasDataChanged = false;
+
+        private string UOItemDescription { get; set; } = string.Empty;
+        private string VendorPartNum { get; set; } = string.Empty;
+        private int quantity { get; set; } = 0;
 
 
         private MudForm receivingForm = new();
@@ -76,7 +82,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
                 feedbackMessage = String.Empty;
                 try
                 {
-                    var result = ReceivingService.AddEditOrder(po, false);
+                    var result = ReceivingService.AddEditOrder(po);
                     if (result.IsSuccess)
                     {
                         feedbackMessage = "Data successfully saved!";
@@ -96,7 +102,32 @@ namespace ProjectWebApp.Components.Pages.Receiving
                 
         }
 
-        public PurchaseOrderView ForceClose()
+        //private async Task AddUnOrderedItem()
+        //{
+        //    if(!string.IsNullOrWhiteSpace(UOItemDescription) && !string.IsNullOrWhiteSpace(VendorPartNum) && quantity != 0)
+        //    {
+        //        int itemId = po.UnorderedPurchaseItemCartView.Any() ? po.UnorderedPurchaseItemCartView.Max(x => x.UnorderedItemID + 1) : 1;
+        //        po.UnorderedPurchaseItemCartView.Add(new UnorderedPurchaseItemCartView()
+        //        {
+        //            UnorderedItemID = itemId,
+        //            Description = UOItemDescription,
+        //            VendorPartNumber = VendorPartNum,
+        //            Quantity = quantity
+        //        });
+
+        //        await InvokeAsync(StateHasChanged);
+        //    }
+        //}
+        //private void RemoveItem(int itemID)
+        //{
+        //    var selectedItem = po.UnorderedPurchaseItemCartView.FirstOrDefault(x => x.UnorderedItemID == itemID);
+        //    if (selectedItem != null)
+        //    {
+        //        po.UnorderedPurchaseItemCartView.Remove(selectedItem);
+        //    }
+        //}
+
+        public void ForceClose()
         {
             errorDetails.Clear();
             errorMessage = string.Empty;
@@ -104,20 +135,18 @@ namespace ProjectWebApp.Components.Pages.Receiving
             
             try
             {
-                var result = ReceivingService.AddEditOrder(po, true);
+                var result = ReceivingService.AddEditOrder(po);
                 if (result.IsSuccess)
-                    return result.Value;
+                feedbackMessage = "Order has successfully been closed!";
                 else
                 {
                     errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
-                    return null;
                 }
 
             }
             catch (Exception ex)
             {
                 errorMessage = ex.Message;
-                return null;
             }
         }
 
