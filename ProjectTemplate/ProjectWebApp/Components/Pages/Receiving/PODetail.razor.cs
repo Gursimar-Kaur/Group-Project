@@ -102,30 +102,48 @@ namespace ProjectWebApp.Components.Pages.Receiving
                 
         }
 
-        //private async Task AddUnOrderedItem()
-        //{
-        //    if(!string.IsNullOrWhiteSpace(UOItemDescription) && !string.IsNullOrWhiteSpace(VendorPartNum) && quantity != 0)
-        //    {
-        //        int itemId = po.UnorderedPurchaseItemCartView.Any() ? po.UnorderedPurchaseItemCartView.Max(x => x.UnorderedItemID + 1) : 1;
-        //        po.UnorderedPurchaseItemCartView.Add(new UnorderedPurchaseItemCartView()
-        //        {
-        //            UnorderedItemID = itemId,
-        //            Description = UOItemDescription,
-        //            VendorPartNumber = VendorPartNum,
-        //            Quantity = quantity
-        //        });
+        private async Task AddUnOrderedItem()
+        {
+            if (!string.IsNullOrWhiteSpace(UOItemDescription) && !string.IsNullOrWhiteSpace(VendorPartNum) && quantity != 0)
+            {
+                int itemId = po.UnorderedPurchaseItemCartView.Any() ? po.UnorderedPurchaseItemCartView.Max(x => x.UnorderedItemID + 1) : 1;
+                po.UnorderedPurchaseItemCartView.Add(new UnorderedPurchaseItemCartView()
+                {
+                    UnorderedItemID = itemId,
+                    Description = UOItemDescription,
+                    VendorPartNumber = VendorPartNum,
+                    Quantity = quantity
+                });
+                //reset form
+                await InvokeAsync(StateHasChanged);
+                UOItemDescription = string.Empty;
+                VendorPartNum = string.Empty;
+                quantity = 0;
+    }
+        }
+        private void RemoveItem(int itemID)
+        {
+            var selectedItem = po.UnorderedPurchaseItemCartView.FirstOrDefault(x => x.UnorderedItemID == itemID);
+            if (selectedItem != null)
+            {
+                po.UnorderedPurchaseItemCartView.Remove(selectedItem);
+            }
+        }
 
-        //        await InvokeAsync(StateHasChanged);
-        //    }
-        //}
-        //private void RemoveItem(int itemID)
-        //{
-        //    var selectedItem = po.UnorderedPurchaseItemCartView.FirstOrDefault(x => x.UnorderedItemID == itemID);
-        //    if (selectedItem != null)
-        //    {
-        //        po.UnorderedPurchaseItemCartView.Remove(selectedItem);
-        //    }
-        //}
+        private async Task ClearItems()
+        {
+            bool? result = await DialogService.ShowMessageBox(
+                    "Confirm Reset",
+                    "Are you sure you want to clear? All unsaved changes will be lost.",
+                    yesText: "Yes",
+                    cancelText: "Cancel"
+                );
+
+            if (result == true)
+            {
+                po.UnorderedPurchaseItemCartView = null;
+            }
+        }
 
         public void ForceClose()
         {
@@ -152,7 +170,6 @@ namespace ProjectWebApp.Components.Pages.Receiving
 
         public async Task ResetForm()
         {
-            {
                 bool? result = await DialogService.ShowMessageBox(
                     "Confirm Reset",
                     "Are you sure you want to reset? All unsaved changes will be lost.",
@@ -165,9 +182,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
                     // Reload the page
                     NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
                 }
-            }
+            
         }
     }
 }
-
-//QOO update

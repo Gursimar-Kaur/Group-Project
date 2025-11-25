@@ -159,7 +159,7 @@ namespace ReceivingSystem.BLL
             var po = _hogWildContext.PurchaseOrders
                                     .FirstOrDefault(i => i.PurchaseOrderID == orderView.PurchaseOrderID
                                     && !i.RemoveFromViewFlag);
-            if (string.IsNullOrEmpty(orderView.Notes))
+            if (!string.IsNullOrEmpty(orderView.Notes))
             {
                 po.Closed = true;
                 po.Notes = orderView.Notes;
@@ -184,12 +184,11 @@ namespace ReceivingSystem.BLL
                 {
 
                     var unorderedPurchaseItem = new UnorderedPurchaseItemCart();
-                    //unorderedPurchaseItem.ReceiveOrder = receiveOrder;
                     unorderedPurchaseItem.Description = unorderedPurchaseItemCartView.Description;
                     unorderedPurchaseItem.VendorPartNumber = unorderedPurchaseItemCartView.VendorPartNumber;
                     unorderedPurchaseItem.Quantity = unorderedPurchaseItemCartView.Quantity;
 
-                    receiveOrder.UnorderedPurchaseItemCarts.Add(unorderedPurchaseItem);//is this right ?
+                    receiveOrder.UnorderedPurchaseItemCarts.Add(unorderedPurchaseItem);
                 }
 
             }
@@ -208,13 +207,12 @@ namespace ReceivingSystem.BLL
                     QuantityReceived = purchaseOrderDetailView.Received
                 };
 
-                receiveOrder.ReceiveOrderDetails.Add(receiveOrderDetail);// similarly
+                receiveOrder.ReceiveOrderDetails.Add(receiveOrderDetail);
 
                 if (purchaseOrderDetailView.Returned > 0)
                 {
                     var returnOrderDetail = new ReturnedOrderDetail
                     {
-                        //ReceiveOrder = receiveOrder,
                         PurchaseOrderDetailID = poDetailID.PurchaseOrderDetailID,
                         ItemDescription = part.Description, //itemdescription is part name & what about VendorPartNumber ?
                         Quantity = purchaseOrderDetailView.Returned,
@@ -229,13 +227,11 @@ namespace ReceivingSystem.BLL
                 part.QuantityOnHand = part.QuantityOnHand + purchaseOrderDetailView.Received;
                 part.QuantityOnOrder = part.QuantityOnOrder - purchaseOrderDetailView.Received;
 
-                //_hogWildContext.Parts.Update(poDetailID.Part);
             }
 
             _hogWildContext.ReceiveOrders.Add(receiveOrder);
             try
             {
-                //	NOTE: YOU CAN ONLY HAVE ONE SAVE CHANGES IN A METHOD
                 _hogWildContext.SaveChanges();
 
             }

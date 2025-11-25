@@ -7,7 +7,7 @@
 {
     <MudAlert Elevation="2"
               Severity="Severity.Error"
-              Dense="true">
+              Dense="true" Class="mb-3">
         <MudText Typo="Typo.h6">@errorMessage</MudText>
         @foreach (var error in errorDetails)
         {
@@ -24,14 +24,14 @@
         <MudText Typo="Typo.body2">@feedbackMessage</MudText>
     </MudAlert>
 }
-<MudButton Variant="Variant.Filled" Color="Color.Secondary" OnClick="() => GetOrders()">View Purchase Orders</MudButton>
+<MudButton Variant="Variant.Filled" Color="Color.Secondary" Class="mt-3" OnClick="() => GetOrders()">View Purchase Orders</MudButton>
 @if (Orders?.Count() > 0)
 {
     <MudDataGrid Items="Orders"
                  Striped="true"
                  FixedFooter="true"
                  FixedHeader="true"
-                 Height="65vh">
+                 Height="65vh" Class="mt-4">
         <Columns>
             <PropertyColumn Property="x => x.PurchaseOrderID" Title="PO #"/>
             <PropertyColumn Property="x => x.OrderDate" Title="Date" />
