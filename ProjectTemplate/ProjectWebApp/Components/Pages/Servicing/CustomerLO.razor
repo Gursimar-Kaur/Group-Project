@@ -75,6 +75,15 @@
 		</Columns>
 	</MudDataGrid>
 }
+else
+{
+	<NoRecordsContent>
+		<MudText Typo="Typo.h6" Align="Align.Center">
+			No Customers were found.
+		</MudText>
+	</NoRecordsContent>
+}
+
 
 @if (CustomerVehicles != null && CustomerVehicles.Count > 0)
 {
@@ -103,12 +112,4 @@
 			</MudItem>
 		</MudGrid>
 	</MudForm>
-}
-else
-{
-	<NoRecordsContent>
-		<MudText Typo="Typo.h6">
-			No Customers were found.
-		</MudText>
-	</NoRecordsContent>
 }

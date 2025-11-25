@@ -35,8 +35,6 @@ namespace ProjectWebApp.Components.Pages.Servicing
         public List<CustomerView> Customers = [];
         public CustomerVehicleView CustomerVehicle = default!;
         public List<CustomerVehicleView> CustomerVehicles = default!;
-        public List<StandardJobView> StandardJobs = default!;
-        public JobView Job = new();
         public string lastName = string.Empty;
 
         #endregion
@@ -83,94 +81,6 @@ namespace ProjectWebApp.Components.Pages.Servicing
             }
         }
 
-        public void GetVehicle(int vehicleID)
-        {
-            errorDetails.Clear();
-            errorMessage = string.Empty;
-            feedbackMessage = string.Empty;
-
-            try
-            {
-                var result = ServicingService.GetVehicle(vehicleID);
-
-                if (result.IsSuccess)
-                    CustomerVehicle = result.Value;
-                else
-                    errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
-            }
-            catch (Exception ex)
-            {
-                errorMessage = ex.Message;
-            }
-        }
-
-        public void GetStandardJobs()
-        {
-            errorDetails.Clear();
-            errorMessage = string.Empty;
-            feedbackMessage = string.Empty;
-
-            try
-            {
-                var result = ServicingService.GetStandardJobs();
-
-                if (result.IsSuccess)
-                    StandardJobs = result.Value;
-                else
-                    errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
-            }
-            catch (Exception ex)
-            {
-                errorMessage = ex.Message;
-            }
-        }
-
-        public void GetJob(int jobID)
-        {
-            errorDetails.Clear();
-            errorMessage = string.Empty;
-            feedbackMessage = string.Empty;
-
-            try
-            {
-                var result = ServicingService.GetJob(jobID);
-
-                if (result.IsSuccess)
-                    Job = result.Value;
-                else
-                    errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
-            }
-            catch (Exception ex)
-            {
-                errorMessage = ex.Message;
-            }
-        }
-
-        public JobView AddEditJob(JobView jobView)
-        {
-            errorDetails.Clear();
-            errorMessage = string.Empty;
-            feedbackMessage = String.Empty;
-
-            try
-            {
-                var result = ServicingService.AddEditJob(jobView);
-                if (result.IsSuccess)
-                    return result.Value;
-                else
-                {
-                    errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
-                    return null;
-                }
-
-            }
-            catch (Exception ex)
-            {
-                errorMessage = ex.Message;
-                return null;
-            }
-        }
-
         private void EditVehicle(string vehicleIdentification)
         {
             NavigationManager.NavigateTo($"servicing/job/{vehicleIdentification}");
@@ -196,7 +106,6 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 errorMessage = ex.Message;
             }
         }
-
         private void Clear()
         {
             // clear previous error details and messages
