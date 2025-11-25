@@ -1,4 +1,127 @@
 ﻿@page "/servicing/job/{VehicleIdentification}"
 @using MudBlazor
+@using ServicingSystem.ViewModels
 
-<h3>Service</h3>
+<PageTitle>Servicing</PageTitle>
+<MudText Typo="Typo.h3" Align="Align.Center">Servicing</MudText>
+
+@if (hasError)
+{
+	<MudAlert Elevation="2"
+			  Severity="Severity.Error"
+			  Dense="true">
+		<MudText Typo="Typo.h6">@errorMessage</MudText>
+		@foreach (var error in errorDetails)
+		{
+			<MudText Typo="Typo.body2">@error</MudText>
+		}
+	</MudAlert>
+}
+
+@if (hasFeedback)
+{
+	<MudAlert Elevation="2"
+			  Severity="Severity.Info"
+			  Dense="true">
+		<MudText Typo="Typo.body2">@feedbackMessage</MudText>
+	</MudAlert>
+}
+
+
+@if (Job != null && StandardJobs != null)
+{
+	<MudForm @ref="orderEditForm" @bind-IsValid="isFormValid" @bind-IsTouched="hasDataChanged">
+		<MudGrid>
+			<MudItem xs="12" md="6">
+				<MudPaper Elevation="4" Class="pa-4">
+					<MudCardHeader>
+						<MudText Typo="Typo.h3">Servicing</MudText>
+					</MudCardHeader>
+					<MudCardContent>
+						<MudSelect Required="true" Variant="Variant.Outlined" @bind-Value="StandardJob.StandardJobID">
+							<MudSelectItem T="int?" Value="null">
+								Please select a job...
+							</MudSelectItem>
+							@foreach (var item in StandardJobs)
+							{
+								<MudSelectItem T="int?" Value="@item.StandardJobID">@item.Description</MudSelectItem>
+							}
+						</MudSelect>
+						<br />
+						<MudTextField Label="Or enter Custom Service"
+									  Variant="Variant.Outlined"
+									  Required="true"
+									  @bind-Value="JobDetail.Description" />
+						<br />
+						<MudNumericField T="decimal"
+										 Label="Hours"
+										 Variant="Variant.Outlined"
+										 Required="true"
+										 @bind-Value="JobDetail.JobHours" />
+						<br />
+						<MudNumericField T="decimal"
+										 Label="Shop Rate"
+										 Variant="Variant.Outlined"
+										 @bind-Value="ShopRate"
+										 Disabled="true" />
+						<br />
+						<MudTextField Label="Comment"
+									  Variant="Variant.Outlined"
+									  Lines="3"
+									  TextFieldStyle="TextFieldStyle.Filled"
+									  @bind-Value="JobDetail.Comments" />
+						<br />
+						<MudButton Variant="Variant.Filled"
+								   Color="Color.Warning"
+								   OnClick="AddService"
+								   Class="ml-4"
+								   Disabled="@(!isFormValid || !hasDataChanged || !CanSave())">
+							Add Service
+						</MudButton>
+						<MudButton Variant="Variant.Filled"
+								   Color="Color.Secondary"
+								   OnClick="Reset"
+								   Class="ml-4">
+							Reset
+						</MudButton>
+						<MudDataGrid EditMode="DataGridEditMode.Cell" ReadOnly="false" Items="@Job.JobDetails" Striped="true">
+							<Columns>
+								<PropertyColumn Property="x => x.Description" Title="Service" Editable="false" />
+								<PropertyColumn Property="x => x.JobHours" Title="Hours" Editable="false" />
+								<PropertyColumn Property='x => $"{ShopRate:C}"' Title="Rate" Editable="false" />
+								<PropertyColumn Property='x => $" {(x.JobHours * ShopRate):C}"' Title="Ext Price" Editable="false">
+								</PropertyColumn>
+
+							</Columns>
+						</MudDataGrid>
+						<br />
+
+
+					</MudCardContent>
+				</MudPaper>
+			</MudItem>
+			<MudItem xs="12">
+				<MudButton Variant="Variant.Filled"
+						   Color="Color.Primary"
+						   OnClick="Save"
+						   Disabled="@(!isFormValid || !hasDataChanged || !CanSave())">
+					Save
+				</MudButton>
+				<MudButton Variant="Variant.Filled"
+						   Color="Color.Error"
+						   OnClick="Cancel"
+						   Class="ml-4">
+					@closeButtonText
+				</MudButton>
+			</MudItem>
+		</MudGrid>
+	</MudForm>
+}
+else
+{
+	<NoRecordsContent>
+		<MudText Typo="Typo.h6" Align="Align.Center">
+			No Jobs were found.
+		</MudText>
+	</NoRecordsContent>
+}

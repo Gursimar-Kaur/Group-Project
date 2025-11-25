@@ -153,22 +153,77 @@ namespace ServicingSystem.BLL
 
             return result.WithValue(jobs);
         }
-
-        public Result<JobView> GetJob(int jobID)
+        public Result<JobView> GetJobByID(int JobID)
         {
             var result = new Result<JobView>();
 
             #region Business Rules
 
-            if (jobID == 0)
+            if (JobID == 0)
             {
-                return result.AddError(new Error("Missing Information", "JobID must be provided"));
+                return result.AddError(new Error("Missing Information", "Vehicle must be provided"));
+            }
+
+            #endregion
+
+            var jobs = _hogWildContext.Jobs
+                        .Where(j => j.JobID == JobID
+                        && !j.RemoveFromViewFlag)
+                        .Select(x => new JobView
+                        {
+                            JobID = x.JobID,
+                            CustomerVehicleID = x.CustomerVehicleID,
+                            JobDateIn = x.JobDateIn,
+                            JobDateStarted = x.JobDateStarted,
+                            JobDateDone = x.JobDateDone,
+                            JobDateOut = x.JobDateOut,
+                            EmployeeID = x.EmployeeID,
+                            ShopRate = x.ShopRate,
+                            VehicleIdentification = x.VehicleIdentification,
+                            CouponID = x.CouponID,
+                            RemoveFromViewFlag = x.RemoveFromViewFlag,
+                            JobDetails = x.JobDetails
+                                            .Where(x => !x.RemoveFromViewFlag)
+                                            .Select(x => new JobDetailView
+                                            {
+                                                JobDetailID = x.JobDetailID,
+                                                JobID = x.JobID,
+                                                Description = x.Description,
+                                                JobHours = x.JobHours,
+                                                Comments = x.Comments,
+                                                CouponID = x.CouponID,
+                                                StatusCode = x.StatusCode,
+                                                EmployeeID = x.EmployeeID,
+                                                RemoveFromViewFlag = x.RemoveFromViewFlag
+                                            })
+                                            .ToList()
+                        })
+                        .FirstOrDefault();
+
+
+            if (jobs == null)
+            {
+                return result.AddError(new Error("No Job", $"No jobs were found with ID: {JobID}."));
+            }
+
+            return result.WithValue(jobs);
+        }
+
+        public Result<JobView> GetJob(string VehicleIdentification)
+        {
+            var result = new Result<JobView>();
+
+            #region Business Rules
+
+            if (string.IsNullOrEmpty(VehicleIdentification))
+            {
+                return result.AddError(new Error("Missing Information", "Vehicle must be provided"));
             }
 
             #endregion
 
             var job = _hogWildContext.Jobs
-                        .Where(j => j.JobID == jobID
+                        .Where(j => j.VehicleIdentification == VehicleIdentification
                         && !j.RemoveFromViewFlag)
                         .Select(x => new JobView
                         {
@@ -204,11 +259,12 @@ namespace ServicingSystem.BLL
 
             if (job == null)
             {
-                return result.AddError(new Error("No Job", $"No job was found with ID: {jobID}."));
+                return result.AddError(new Error("No Job", $"No jobs were found with ID: {VehicleIdentification}."));
             }
 
             return result.WithValue(job);
         }
+
 
         public Result<JobView> AddEditJob(JobView jobView)
         {
@@ -333,7 +389,7 @@ namespace ServicingSystem.BLL
 
             // SAVE CHANGES HERE
 
-            return GetJob(job.JobID);
+            return GetJobByID(job.JobID);
         }
 
         public Result<List<PartView>> GetParts()
