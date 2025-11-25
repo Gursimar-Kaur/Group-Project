@@ -7,7 +7,7 @@
 
 <NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Checkout"></NavBar>
 
-<MudText Typo="Typo.h3">Checkout for Customer ID: @CustomerID</MudText>
+<MudText Typo="Typo.h3" Style="text-align: center;">Checkout for Customer ID: @CustomerID</MudText>
 
 @if (hasError)
 {
@@ -67,13 +67,26 @@
 				</MudField>
 			</MudItem>
 				<MudTextField @bind-Value="couponCode" InputType="InputType.Text" Label="Coupon Code" HelperText="Insert a coupon code. Must be verified before it can be used." Variant="Variant.Outlined" Immediate=true/>
+					@if (couponFound)
+				{
+				<MudButton Variant="Variant.Filled"
+						   Color="Color.Success"
+						   Class="mx-3"
+						   OnClick="() => ValidateCoupon(couponCode)"
+					   StartIcon="@Icons.Material.Filled.Check">
+					   Coupon Verified
+				</MudButton>
+			}
+			else
+			{
 				<MudButton Variant="Variant.Filled"
 						   Color="Color.Primary"
 						   Class="mx-3"
 						   OnClick="() => ValidateCoupon(couponCode)">
-					Verify Coupon
+					Validate Coupon
 				</MudButton>
-				<MudButton Variant="Variant.Filled"
+			}
+			<MudButton Variant="Variant.Filled"
 						   Color="Color.Secondary"
 						   Class="mx-3"
 						   OnClick="() => ClearCoupon()">
@@ -161,14 +174,14 @@
 	private string[] paymentTypes = ["M", "D", "C"];
 	private string selectedPayment = string.Empty;
 
+	public bool couponFound = false;
+
 	private string couponCode = string.Empty;
 
 	private decimal subtotal,
 			tax,
 			discount,
 			total;
-
-	private string checkmark;
 
 	private int discountPercent;
 
@@ -236,7 +249,7 @@
 				if (currentDate >= coupon.StartDate && currentDate <= coupon.EndDate)
 				{
 					feedbackMessage = $"Coupon {coupon.CouponIDValue} has been successfully verified for a discount of {coupon.CouponDiscount}%!";
-					checkmark = "@Icons.Material.Filled.CheckCircle";
+					couponFound = true;
 					discountPercent = coupon.CouponDiscount;
 					discount = subtotal * (decimal)coupon.CouponDiscount / 100;
 					total = discount > 0 ? total - discount : total;
@@ -264,7 +277,8 @@
 		errorMessage = string.Empty;
 		errorDetails.Clear();
 		couponCode = string.Empty;
-		checkmark = string.Empty;
+		couponFound = false;
+		discountPercent = 0;
 		discount = 0;
 		calculateTotals();
 	}

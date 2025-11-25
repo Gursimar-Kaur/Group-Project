@@ -74,6 +74,45 @@
 			</tr>
 		</tbody>
 	</MudSimpleTable>
+
+	<MudItem lg="8">
+
+		<MudPaper Elevation="4" Class="pa-4">
+			<h3>Return</h3>
+
+			<MudTable Items="PartsList" Dense="true">
+
+				<HeaderContent>
+					<MudTh>Part Name</MudTh>
+					<MudTh>Orig Qty</MudTh>
+					<MudTh>Returned</MudTh>
+					<MudTh>Price</MudTh>
+					<MudTh>Refundable</MudTh>
+					<MudTh>Qty to Return</MudTh>
+					<MudTh>Reason</MudTh>
+				</HeaderContent>
+
+				<RowTemplate Context="item">
+					<MudTd>@item.Description</MudTd>
+					<MudTd>@item.Quantity</MudTd>
+					<MudTd>@item.Returned</MudTd>
+					<MudTd>@item.ExtPrice.ToString("C")</MudTd>
+					<MudTd>@item.Refundable</MudTd>
+					<MudTd>
+						<MudNumericField T="int"
+										 Value="@returnQuantity"
+										 Immediate="true"
+										 Class="w-20"
+										 Min="1"
+										 Max="@item.QuantityOnHand" />
+					</MudTd>
+	
+					<MudTd>
+					</MudTd>
+				</RowTemplate>
+			</MudTable>
+		</MudPaper>
+	</MudItem>
 }
 else
 {
@@ -82,6 +121,19 @@ else
 			: "Please search for a sale."))
 </MudText>
 }
+
+<MudItem>
+	<MudButton Variant="Variant.Filled"
+			   Color="Color.Secondary"
+			   Class="mx-3">
+		Process Return
+	</MudButton>
+	<MudButton Variant="Variant.Filled"
+			   Color="Color.Error"
+			   Class="mx-3">
+		Cancel
+	</MudButton>
+</MudItem>
 
 @code {
 	#region Fields
@@ -102,6 +154,8 @@ else
 
 	private bool noRecords = false;
 
+	private int returnQuantity = 0;
+
 	private int saleID;
 
 	#endregion
@@ -114,6 +168,8 @@ else
 
 	protected List<SaleRefundView> SaleRefundView { get; set; } = new();
 	protected SaleView SaleView { get; set; } = new();
+	protected List<SaleDetailView> SaleDetailView { get; set; } = new();
+	protected List<PartSelectView> PartsList { get; set; } = new();
 	#endregion
 
 	#region Methods
@@ -131,6 +187,7 @@ else
 			if (result.IsSuccess)
 			{
 				SaleView = result.Value;
+				SaleDetailView = SaleView.SaleDetails;
 			}
 			else
 			{
