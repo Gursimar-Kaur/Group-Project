@@ -123,15 +123,19 @@
 		<h3>Unordered Purchase Cart Items</h3>
 
 		<MudTextField @bind-Value="UOItemDescription" Label="Enter Item Description here"
-					  Variant="Variant.Outlined">
+					  Variant="Variant.Outlined" Validation="@((string value) => string.IsNullOrWhiteSpace(value)
+																		  ? "Description required" : null)">
 		</MudTextField>
 
 		<MudTextField @bind-Value="VendorPartNum" Label="Enter Vendor Part Number here"
-					  Variant="Variant.Outlined">
+					  Variant="Variant.Outlined" Validation="@((string value) => string.IsNullOrWhiteSpace(value)
+																		  ? "Vendor Part Number required" : null)">
 		</MudTextField>
 
 		<MudTextField @bind-Value="quantity" Label="Enter quantity here"
-					  Variant="Variant.Outlined">
+					  Variant="Variant.Outlined"
+						Validation="@((int value) => value <= 0
+																		  ? "Quantity required" : null)">
 		</MudTextField>
 		<MudButton Color="Color.Primary" OnClick="AddUnOrderedItem" Class="mt-2">
 

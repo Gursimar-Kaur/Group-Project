@@ -119,7 +119,11 @@ namespace ProjectWebApp.Components.Pages.Receiving
                 UOItemDescription = string.Empty;
                 VendorPartNum = string.Empty;
                 quantity = 0;
-    }
+            }
+            else
+            {
+                errorMessage = "One of the following is missing: Item Description, Vendor Part Number , Quantity.";
+            }
         }
         private void RemoveItem(int itemID)
         {
@@ -141,7 +145,9 @@ namespace ProjectWebApp.Components.Pages.Receiving
 
             if (result == true)
             {
-                po.UnorderedPurchaseItemCartView = null;
+                UOItemDescription = string.Empty;
+                VendorPartNum = string.Empty;
+                quantity = 0;
             }
         }
 
