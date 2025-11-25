@@ -6,22 +6,29 @@
 	<MudButton Variant="Variant.Text"
 			   Color="Color.Dark"
 			   Class="mx-3"
+			   OnClick="() => CancelSale()"
+			   Disabled="@(pageName == "Customer Search")">
+		Customer Search
+	</MudButton>
+	<MudButton Variant="Variant.Text"
+			   Color="Color.Dark"
+			   Class="mx-3"
 			   OnClick="() => GoToProductSelect(CustomerID)"
-			   Disabled="@(pageName == "Product Select")">
+			   Disabled="@(pageName == "Product Select" || CustomerID == 0)">
 		Product Selection
 	</MudButton>
 	<MudButton Variant="Variant.Text"
 			   Color="Color.Dark"
 			   Class="mx-3"
 			   OnClick="() => GoToCart(CustomerID)"
-			   Disabled="@(shoppingCart.Count == 0 || pageName == "Cart")">
+			   Disabled="@(shoppingCart.Count == 0 || pageName == "Cart" || CustomerID == 0)">
 		Shopping Cart
 	</MudButton>
 	<MudButton Variant="Variant.Text"
 			   Color="Color.Dark"
 			   Class="mx-3"
 			   OnClick="() => GoToCartCheckOut(CustomerID)"
-			   Disabled="@(shoppingCart.Count == 0 || pageName == "Checkout")">
+			   Disabled="@(shoppingCart.Count == 0 || pageName == "Checkout" || CustomerID == 0)">
 		Checkout
 	</MudButton>
 	<MudButton Variant="Variant.Text"
@@ -45,6 +52,9 @@
 
 	[Inject]
 	protected NavigationManager NavigationManager { get; set; } = default!;
+
+	[Inject]
+	protected IDialogService DialogService { get; set; } = default!;
 
 	// Navigation Methods
 
@@ -78,12 +88,24 @@
 	}
 
 	/// <summary>
-	/// Deletes cart state (cancels sale) and returns to customer select.
+	/// Deletes cart state (cancels sale) and returns to customer select. Prompts user if data will be lost.
 	/// </summary>
 	/// <param name="customerID"></param>
-	private void CancelSale()
+	private async Task CancelSale()
 	{
-		CartState.Cart.Clear();
+		if (shoppingCart.Count > 0)
+		{
+			bool? answer = await DialogService.ShowMessageBox("Confirm Cancel",
+				"Do you wish to cancel the sale and return to customer search?  All unsaved changes will be lost.",
+				yesText: "Yes", cancelText: "No");
+
+			if (answer == null)
+			{
+				return;
+			}
+		}
+		shoppingCart.Clear();
+		CartState.Cart = shoppingCart;
 		NavigationManager.NavigateTo($"/Sales/CustomerSearch");
 	}
 

@@ -9,10 +9,31 @@
 
 <MudText Typo="Typo.h3">Shopping Cart for Customer ID: @CustomerID</MudText>
 
+@if (hasError)
+{
+	<MudAlert Elevation="2"
+			  Severity="Severity.Error"
+			  Dense="true">
+		<MudText Typo="Typo.h3">@errorMessage</MudText>
+		@foreach (var error in errorDetails)
+		{
+			<MudText Typo="Typo.body2">@error</MudText>
+		}
+	</MudAlert>
+}
+
+@if (hasFeedback)
+{
+	<MudAlert Elevation="2"
+			  Severity="Severity.Info"
+			  Dense="true">
+		<MudText Typo="Typo.h3">@feedbackMessage</MudText>
+	</MudAlert>
+}
 
 <MudForm @ref="cartEditForm">
 	<MudGrid>
-		<MudItem md="8">
+		<MudItem lg="8">
 
 			<MudPaper Elevation="4" Class="pa-4">
 				<h3>Edit Shopping Cart</h3>
@@ -42,8 +63,8 @@
 						</MudTd>
 						<MudTd>@item.ExtPrice.ToString("C")</MudTd>
 						<MudTd>
-							<MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)" EndIcon="@Icons.Material.Filled.RemoveShoppingCart">
-								Remove From Cart
+							<MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)">
+								<MudIcon Icon="@Icons.Material.Filled.RemoveShoppingCart"></MudIcon>
 							</MudButton>
 						</MudTd>
 					</RowTemplate>
@@ -61,22 +82,37 @@
 
 <!-- Navigation Buttons -->
 <MudItem>
-<MudButton Variant="Variant.Filled"
-		   Color="Color.Secondary"
-		   Class="mx-3"
-		   OnClick="() => GoToProductSelect(CustomerID)">
-	Back
-</MudButton>
-<MudButton Variant="Variant.Filled"
-		   Color="Color.Success"
-		   Class="mx-3"
-		   OnClick="() => GoToCartCheckOut(CustomerID)">
-	Continue to Checkout
-</MudButton>
+	<MudButton Variant="Variant.Filled"
+			   Color="Color.Secondary"
+			   Class="mx-3"
+			   OnClick="() => GoToProductSelect(CustomerID)">
+		Back
+	</MudButton>
+	<MudButton Variant="Variant.Filled"
+			   Color="Color.Success"
+			   Class="mx-3"
+			   OnClick="() => GoToCartCheckOut(CustomerID)">
+		Continue to Checkout
+	</MudButton>
 </MudItem>
 
 @code {
 	#region Fields
+
+	// feedback message
+	private string feedbackMessage = string.Empty;
+
+	//  error message
+	private string errorMessage = string.Empty;
+
+	// has feedback
+	private bool hasFeedback => !string.IsNullOrWhiteSpace(feedbackMessage);
+
+	//  has error
+	private bool hasError => !string.IsNullOrWhiteSpace(errorMessage) || errorDetails.Count() > 0;
+
+	//error list
+	private List<string> errorDetails = new List<string>();
 
 	/// <summary>
 	/// Reference to the MudForm.
@@ -94,7 +130,6 @@
 	/// This is loaded from CartState on initialization.
 	/// </summary>
 	private List<PartSelectView> shoppingCart { get; set; } = new List<PartSelectView>();
-
 	#endregion
 
 	#region Properties

@@ -142,8 +142,8 @@ else
 												 Class="w-20" />
 							</MudTd>
 							<MudTd>
-								<MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)" EndIcon="@Icons.Material.Filled.RemoveShoppingCart">
-									Remove From Cart
+								<MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)">
+									<MudIcon Icon="@Icons.Material.Filled.RemoveShoppingCart"></MudIcon>
 								</MudButton>
 							</MudTd>
 						</RowTemplate>
@@ -418,7 +418,8 @@ else
 	/// <param name="customerID"></param>
 	private void CancelSale()
 	{
-		CartState.Cart.Clear();
+		shoppingCart.Clear();
+		CartState.Cart = shoppingCart;
 		NavigationManager.NavigateTo($"/Sales/CustomerSearch");
 	}
 
