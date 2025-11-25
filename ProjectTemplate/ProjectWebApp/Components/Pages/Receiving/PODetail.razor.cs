@@ -86,6 +86,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
                     if (result.IsSuccess)
                     {
                         feedbackMessage = "Data successfully saved!";
+                       
                     }
                     else
                     {

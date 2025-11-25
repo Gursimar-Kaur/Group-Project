@@ -193,7 +193,10 @@ namespace ReceivingSystem.BLL
 
             }
 
-            foreach (PurchaseOrderDetailView purchaseOrderDetailView in orderView.PurchaseOrderDetails)
+            var modifiedDetails = orderView.PurchaseOrderDetails
+                               .Where(d => d.Received > 0 || d.Returned > 0)
+                               .ToList();
+            foreach (PurchaseOrderDetailView purchaseOrderDetailView in modifiedDetails)
             {
 
                 var poDetailID = _hogWildContext.PurchaseOrderDetails
