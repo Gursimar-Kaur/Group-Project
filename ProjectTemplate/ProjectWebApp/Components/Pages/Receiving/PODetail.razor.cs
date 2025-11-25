@@ -19,7 +19,8 @@ namespace ProjectWebApp.Components.Pages.Receiving
         public string ForceCloseReason { get; set; }
         private List<string> errorDetails = new List<string>();
         public List<PurchaseOrderDetailView> poDetail = new();
-        
+        private bool hasDataChanged = false;
+
 
         private MudForm receivingForm = new();
         [Inject]
@@ -52,34 +53,45 @@ namespace ProjectWebApp.Components.Pages.Receiving
         }
         
 
-        public List<PurchaseOrderDetailView> AddEditPO()
+        public async Task AddEditPO()
         {
-            errorDetails.Clear();
-            errorMessage = string.Empty;
-            feedbackMessage = String.Empty;
-            var orderView = new PurchaseOrderView
+            if(!hasDataChanged)
             {
-                PurchaseOrderID = orderID,
-                //EmployeeID = Order.e          PASS FROM PREVIOUS PAGE
-                PurchaseOrderDetails = poDetail,  
-            };
-            try
+                await DialogService.ShowMessageBox(
+                    "Nothing To Save",
+                    "There is no data to Save.",
+                    yesText: "Ok");
+                return;
+            }
+            else
             {
-                var result = ReceivingService.AddEditOrder(orderView, false);
-                if (result.IsSuccess)
-                    return result.Value;
-                else
+                errorDetails.Clear();
+                errorMessage = string.Empty;
+                feedbackMessage = String.Empty;
+                var orderView = new PurchaseOrderView
                 {
-                    errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
-                    return null;
-                }
+                    PurchaseOrderID = orderID,
+                    //EmployeeID = Order.e          PASS FROM PREVIOUS PAGE
+                    PurchaseOrderDetails = poDetail,
+                };
+                try
+                {
+                    var result = ReceivingService.AddEditOrder(orderView, false);
+                    if (result.IsSuccess)
+                        feedbackMessage = "Data successfully saved!";
+                    else
+                    {
+                        errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+                        errorMessage = "There was error saving Data!";
+                    }
 
+                }
+                catch (Exception ex)
+                {
+                    errorMessage = ex.Message;
+                }
             }
-            catch (Exception ex)
-            {
-                errorMessage = ex.Message;
-                return null;
-            }
+                
         }
 
         public List<PurchaseOrderDetailView> ForceClose()

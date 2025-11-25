@@ -225,10 +225,10 @@ namespace ReceivingSystem.BLL
                     receiveOrder.ReturnedOrderDetails.Add(returnOrderDetail);
                 }
 
-
+                var part = _hogWildContext.Parts.FirstOrDefault(p => p.PartID == purchaseOrderDetailView.PartID);
                 //partID update
-                poDetailID.Part.QuantityOnHand = poDetailID.Part.QuantityOnHand + purchaseOrderDetailView.Received;
-                poDetailID.Part.QuantityOnOrder = poDetailID.Part.QuantityOnOrder - purchaseOrderDetailView.Received;
+                part.QuantityOnHand = part.QuantityOnHand + purchaseOrderDetailView.Received;
+                part.QuantityOnOrder = part.QuantityOnOrder - purchaseOrderDetailView.Received;
 
                 //_hogWildContext.Parts.Update(poDetailID.Part);
             }
