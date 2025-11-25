@@ -27,7 +27,7 @@
 	<MudAlert Elevation="2"
 			  Severity="Severity.Info"
 			  Dense="true">
-		<MudText Typo="Typo.h3">@feedbackMessage</MudText>
+		<MudText Typo="Typo.h6">@feedbackMessage</MudText>
 	</MudAlert>
 }
 
@@ -76,7 +76,7 @@
 				<MudButton Variant="Variant.Filled"
 						   Color="Color.Secondary"
 						   Class="mx-3"
-						   OnClick="() => GoToCart(CustomerID)">
+						   OnClick="() => ClearCoupon()">
 					Clear Coupon
 				</MudButton>
 		</MudItem>
@@ -84,10 +84,10 @@
 </MudForm>
 
 <MudGrid>
-<MudItem xs="12" md="2">
+<MudItem xs="12" md="4">
 	<MudPaper Elevation="1" Class="pa-4 my-3">
 			<MudText><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
-			<MudText><strong>Discount:</strong> @discount.ToString("C")</MudText>
+			<MudText><strong>Discount (@discountPercent%):</strong> @discount.ToString("C")</MudText>
 			<MudText><strong>Tax (5%):</strong> @tax.ToString("C")</MudText>
 			<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
 	</MudPaper>
@@ -164,9 +164,13 @@
 	private string couponCode = string.Empty;
 
 	private decimal subtotal,
-			discount,
 			tax,
+			discount,
 			total;
+
+	private int discountPercent;
+
+	private DateTime currentDate = DateTime.Today;
 
 	#endregion
 
@@ -224,12 +228,20 @@
 			if (result.IsSuccess)
 			{
 				coupon = result.Value;
+				if (currentDate >= coupon.StartDate && currentDate <= coupon.EndDate)
+				{
+					errorMessage = string.Empty;
+					errorDetails.Clear();
+					feedbackMessage = $"Coupon has been successfully verified for a discount of {coupon.CouponDiscount}%!";
+					discountPercent = coupon.CouponDiscount;
+					discount = total * (decimal)coupon.CouponDiscount / 100;
+					total = discount > 0 ? total - discount : total;
+				}
 			}
 			else
 			{
 				errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
 			}
-
 		}
 		catch (Exception ex)
 		{
@@ -238,16 +250,25 @@
 		}
 	}
 
+	private void ClearCoupon()
+	{
+		feedbackMessage = string.Empty;
+		errorMessage = string.Empty;
+		errorDetails.Clear();
+		couponCode = string.Empty;
+		discount = 0;
+		calculateTotals();
+	}
+
 	/// <summary>
 	/// Calculates subtotal, discount, tax, and total according to the items in the shopping cart.
 	/// </summary>
 	private async void calculateTotals()
 	{
 		subtotal = shoppingCart.Sum(x => x.ExtPrice);
-		// TODO: (get from coupon later)
-		discount = 0;
 		tax = shoppingCart.Sum(x => x.ExtPrice * (decimal)0.05);
 		total = subtotal + tax;
+		total = discount > 0 ? total - discount : total;
 	}
 
 	// Navigation Methods

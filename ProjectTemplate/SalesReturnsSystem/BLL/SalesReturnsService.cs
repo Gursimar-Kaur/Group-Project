@@ -141,7 +141,7 @@ namespace SalesReturnsSystem.BLL
 
             #endregion
 
-            var coupon = _eBike2025Context.Coupons.Where(c => !c.RemoveFromViewFlag && c.CouponIDValue == couponCode)
+            var coupon = _eBike2025Context.Coupons.Where(c => !c.RemoveFromViewFlag && string.Equals(c.CouponIDValue, couponCode))
                                         .Select(c => new CouponView
                                         {
                                             CouponID = c.CouponID,
