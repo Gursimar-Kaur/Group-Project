@@ -19,14 +19,14 @@ namespace ProjectWebApp.Components.Pages.Receiving
         #region Properties
         private bool noRecords;
         public List<PurchaseOrderView> Orders = [];
-        
 
+
+        //Injects the ReceivingService dependency
         [Inject]
         protected ReceivingService ReceivingService { get; set; } = default!;
         //  inject the NavigationManager dependency
         [Inject]
         protected NavigationManager NavigationManager { get; set; } = default!;
-        //Injects the ReceivingService dependency
         
         #endregion
 

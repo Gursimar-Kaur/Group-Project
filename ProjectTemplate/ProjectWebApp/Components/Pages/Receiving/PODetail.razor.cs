@@ -1,9 +1,10 @@
 ﻿using BYSResults;
-using ProjectWebApp.Components;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
+using ProjectWebApp.Components;
 using ReceivingSystem.BLL;
 using ReceivingSystem.ViewModels;
+using static MudBlazor.CategoryTypes;
 namespace ProjectWebApp.Components.Pages.Receiving
 {
     public partial class PODetail
@@ -18,7 +19,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
         public int orderID { get; set; }
         public string ForceCloseReason { get; set; }
         private List<string> errorDetails = new List<string>();
-        public List<PurchaseOrderDetailView> poDetail = new();
+        public PurchaseOrderView po = new();
         private bool hasDataChanged = false;
 
 
@@ -41,7 +42,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
             {
                 var result = ReceivingService.GetOrderDetail(orderID);
                 if (result.IsSuccess)
-                    poDetail = result.Value;
+                    po = result.Value;
                 else
 
                     errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
@@ -55,6 +56,11 @@ namespace ProjectWebApp.Components.Pages.Receiving
 
         public async Task AddEditPO()
         {
+            if(po.PurchaseOrderDetails.Any(i=>i.Returned > 0 && string.IsNullOrEmpty(i.Reason)))
+            {
+                errorMessage = "Any returned item must have a valid reason before submitting.";
+                return;
+            }
             if(!hasDataChanged)
             {
                 await DialogService.ShowMessageBox(
@@ -68,17 +74,13 @@ namespace ProjectWebApp.Components.Pages.Receiving
                 errorDetails.Clear();
                 errorMessage = string.Empty;
                 feedbackMessage = String.Empty;
-                var orderView = new PurchaseOrderView
-                {
-                    PurchaseOrderID = orderID,
-                    //EmployeeID = Order.e          PASS FROM PREVIOUS PAGE
-                    PurchaseOrderDetails = poDetail,
-                };
                 try
                 {
-                    var result = ReceivingService.AddEditOrder(orderView, false);
+                    var result = ReceivingService.AddEditOrder(po, false);
                     if (result.IsSuccess)
+                    {
                         feedbackMessage = "Data successfully saved!";
+                    }
                     else
                     {
                         errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
@@ -94,21 +96,15 @@ namespace ProjectWebApp.Components.Pages.Receiving
                 
         }
 
-        public List<PurchaseOrderDetailView> ForceClose()
+        public PurchaseOrderView ForceClose()
         {
             errorDetails.Clear();
             errorMessage = string.Empty;
             feedbackMessage = String.Empty;
-            var orderView = new PurchaseOrderView
-            {
-                PurchaseOrderID = orderID,
-                //EmployeeID = Order.e          PASS FROM PREVIOUS PAGE
-                PurchaseOrderDetails = poDetail,
-                Notes = ForceCloseReason
-            };
+            
             try
             {
-                var result = ReceivingService.AddEditOrder(orderView, true);
+                var result = ReceivingService.AddEditOrder(po, true);
                 if (result.IsSuccess)
                     return result.Value;
                 else
@@ -144,3 +140,5 @@ namespace ProjectWebApp.Components.Pages.Receiving
         }
     }
 }
+
+//QOO update

@@ -26,7 +26,7 @@
     </MudAlert>
 }
 <MudForm @ref="receivingForm">
-<MudDataGrid Items="poDetail"
+<MudDataGrid Items="po.PurchaseOrderDetails"
              Striped="true"
              FixedFooter="true"
              FixedHeader="true"
@@ -64,10 +64,7 @@
         </PropertyColumn>
         <PropertyColumn Property="x => x.Reason" Title="Reason">
             <CellTemplate>
-                <MudTextField Value="context.Item.Reason"
-                              Validation="@((string value) =>  context.Item.Returned > 0 && string.IsNullOrEmpty(value)
-                                                                ? "Give a reason for return."
-                                                            : null)" 
+                <MudTextField @bind-Value="context.Item.Reason"
                               Margin="Margin.Dense"
                               Immediate="true" />
             </CellTemplate>
