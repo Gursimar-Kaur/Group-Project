@@ -5,9 +5,9 @@
 
 <PageTitle>Checkout | Bikes R Us</PageTitle>
 
-<MudText Typo="Typo.h3">Checkout for Customer ID: @CustomerID</MudText>
+<NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Checkout"></NavBar>
 
-@* TODO: Add nav with Product Selector, View Cart, Checkout + Cancel to all pages *@
+<MudText Typo="Typo.h3">Checkout for Customer ID: @CustomerID</MudText>
 
 <MudForm @ref="cartEditForm">
 	<MudGrid>
@@ -54,7 +54,7 @@
 				<MudButton Variant="Variant.Filled"
 						   Color="Color.Secondary"
 						   Class="mx-3"
-						   OnClick="() => GotoCart(CustomerID)">
+						   OnClick="() => GoToCart(CustomerID)">
 					Clear Coupon
 				</MudButton>
 		</MudItem>
@@ -75,14 +75,14 @@
 <MudButton Variant="Variant.Filled"
 		   Color="Color.Success"
 		   Class="mx-3"
-		   OnClick="() => GotoCart(CustomerID)">
+		   OnClick="() => GoToCart(CustomerID)">
 	Place Order
 </MudButton>
 
 <MudButton Variant="Variant.Filled"
 		   Color="Color.Error"
 		   Class="mx-3"
-		   OnClick="() => GotoCart(CustomerID)">
+		   OnClick="() => GoToCart(CustomerID)">
 	Cancel
 </MudButton>
 
@@ -91,7 +91,7 @@
 	<MudButton Variant="Variant.Filled"
 			   Color="Color.Secondary"
 			   Class="mx-3"
-			   OnClick="() => GotoCart(CustomerID)">
+			   OnClick="() => GoToCart(CustomerID)">
 		Back
 	</MudButton>
 </MudItem>
@@ -228,14 +228,46 @@
 		total = subtotal + tax;
 	}
 
+	// Navigation Methods
+
 	/// <summary>
-	/// Saves cart state and returns to cart page.
+	/// Saves cart and goes to product select page.
+	/// </summary>
+	private void GoToProductSelect(int customerID)
+	{
+		CartState.Cart = shoppingCart;
+		NavigationManager.NavigateTo($"/Sales/ProductSelect/{customerID}");
+	}
+
+	/// <summary>
+	/// Saves cart and goes to checkout page.
 	/// </summary>
 	/// <param name="customerID"></param>
-	private void GotoCart(int customerID)
+	private void GoToCartCheckOut(int customerID)
+	{
+		CartState.Cart = shoppingCart;
+		NavigationManager.NavigateTo($"/Sales/Checkout/{customerID}");
+	}
+
+	/// <summary>
+	/// Saves cart state and goes to to cart page.
+	/// </summary>
+	/// <param name="customerID"></param>
+	private void GoToCart(int customerID)
 	{
 		CartState.Cart = shoppingCart;
 		NavigationManager.NavigateTo($"/Sales/Cart/{customerID}");
 	}
+
+	/// <summary>
+	/// Deletes cart state (cancels sale) and returns to customer select.
+	/// </summary>
+	/// <param name="customerID"></param>
+	private void CancelSale()
+	{
+		CartState.Cart.Clear();
+		NavigationManager.NavigateTo($"/Sales/CustomerSearch");
+	}
+
 	#endregion
 }

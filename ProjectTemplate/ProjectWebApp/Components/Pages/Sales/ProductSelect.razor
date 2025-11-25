@@ -4,12 +4,13 @@
 @using SalesReturnsSystem.BLL;
 @using SalesReturnsSystem.ViewModels;
 
-@* TODO: Add nav with Product Selector, View Cart, Checkout + Cancel to all pages *@
 @* TODO: Search Parts in Category without Button *@
 @* TODO: Format buttons to make sense in mobile layout *@
 @* TODO: Maybe make QOH change dynamically with changes to quantity *@
 
 <PageTitle>Product Select | Bikes R Us</PageTitle>
+
+<NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Product Select"></NavBar>
 
 <MudText Typo="Typo.h3">ProductSelect for Customer ID: @CustomerID</MudText>
 
@@ -380,14 +381,47 @@ else
 		await InvokeAsync(StateHasChanged);
 	}
 
+	// Navigation Methods
+
+	/// <summary>
+	/// Saves cart and goes to product select page.
+	/// </summary>
+	private void GoToProductSelect(int customerID)
+	{
+		CartState.Cart = shoppingCart;
+		NavigationManager.NavigateTo($"/Sales/ProductSelect/{customerID}");
+	}
+
+	/// <summary>
+	/// Saves cart and goes to checkout page.
+	/// </summary>
+	/// <param name="customerID"></param>
+	private void GoToCartCheckOut(int customerID)
+	{
+		CartState.Cart = shoppingCart;
+		NavigationManager.NavigateTo($"/Sales/Checkout/{customerID}");
+	}
+
+	/// <summary>
+	/// Saves cart state and goes to to cart page.
+	/// </summary>
+	/// <param name="customerID"></param>
 	private void GoToCart(int customerID)
 	{
-		// Persist the current cart to the shared state object
 		CartState.Cart = shoppingCart;
-
-		// Navigate to the CartEdit page
 		NavigationManager.NavigateTo($"/Sales/Cart/{customerID}");
 	}
+
+	/// <summary>
+	/// Deletes cart state (cancels sale) and returns to customer select.
+	/// </summary>
+	/// <param name="customerID"></param>
+	private void CancelSale()
+	{
+		CartState.Cart.Clear();
+		NavigationManager.NavigateTo($"/Sales/CustomerSearch");
+	}
+
 
 	#endregion
 
