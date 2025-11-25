@@ -169,17 +169,68 @@
 						<MudDataGrid ReadOnly="false" T="JobPartView" Items="@Job.JobParts" Striped="true" Class="mt-8">
 							<Columns>
 								<PropertyColumn Property="x => Parts
-																.Where(y => y.PartID == x.PartID)
-																.Select(y => y.Description)
-																.FirstOrDefault()" 
-												Title="Part" 
-												Editable="false" />
-								<PropertyColumn Property='x => x.SellingPrice.ToString("C")' Title="Price" Editable="false" />
-								<PropertyColumn Property='x => x.Quantity' Title="Quantity" Editable="false" />
-								<PropertyColumn Property='x => $" {(x.Quantity * x.SellingPrice):C}"' Title="Total" Editable="false" />
-							</Columns>
+																							   					   .Where(y => y.PartID == x.PartID)
+																							   					   .Select(y => y.Description)
+																							   					   .FirstOrDefault()"
+											Title="Part"
+											Editable="false" />
+							<PropertyColumn Property='x => x.SellingPrice.ToString("C")' Title="Price" Editable="false" />
+							<PropertyColumn Property='x => x.Quantity' Title="Quantity" Editable="false" />
+							<PropertyColumn Property='x => $" {(x.Quantity * x.SellingPrice):C}"' Title="Total" Editable="false" />
+						</Columns>
+					</MudDataGrid>
+					<br />
+					<MudText><b>Parts Subtotal:</b> @((Job.JobParts.Sum(j => (j.Quantity * j.SellingPrice))).ToString("C")) </MudText>
+					<br />
 
-						</MudDataGrid>
+
+						<!-- Totals -->
+						<MudText Typo="Typo.h5">Totals</MudText>
+						<br />
+
+						<MudPaper Elevation="1" Class="pa-4">
+
+							<MudStack Spacing="2">
+
+								<MudStack Justify="Justify.SpaceBetween">
+									<MudText Subtitle2>Subtotal:</MudText>
+									<MudText>@Subtotal.ToString("C")</MudText>
+								</MudStack>
+								<MudDivider Class="my-1" />
+								<MudStack Justify="Justify.SpaceBetween">
+									<MudText Subtitle2>Discount:</MudText>
+									<MudText>@Discount.ToString("C")</MudText>
+								</MudStack>
+								<MudDivider Class="my-1" />
+								<MudStack Justify="Justify.SpaceBetween">
+									<MudText Subtitle2>GST (5%):</MudText>
+									<MudText>@Gst.ToString("C")</MudText>
+								</MudStack>
+								<MudDivider Class="my-1" />
+								<MudStack Justify="Justify.SpaceBetween">
+									<MudText Typo="Typo.subtitle1"><b>Total:</b></MudText>
+									<MudText Typo="Typo.subtitle1"><b>@Total.ToString("C")</b></MudText>
+								</MudStack>
+
+							</MudStack>
+							<MudItem xs="4">
+								<MudTextField Label="Coupon"
+											  Variant="Variant.Text"
+											  Margin="Margin.Dense"
+											  FullWidth="false"
+											  @bind-Value="Coupon.CouponIDValue" />
+
+								<MudIcon Color="@(_couponValid? Color.Success: Color.Error)" Icon="@(_couponValid ? Icons.Material.Filled.Check : Icons.Material.Filled.Close)"/>
+								<MudButton Variant="Variant.Text"
+										   Color="Color.Primary"
+										   OnClick="@(() => ValidateCoupon(Coupon.CouponIDValue))">
+									Verify
+								</MudButton>
+								@Coupon.CouponDiscount
+							</MudItem>
+						</MudPaper>
+
+
 					</MudCardContent>
 				</MudPaper>
 			</MudItem>
@@ -187,8 +238,8 @@
 				<MudButton Variant="Variant.Filled"
 						   Color="Color.Primary"
 						   OnClick="Save"
-						   Disabled="@(!isFormValid || !hasDataChanged || !CanSave())">
-					Save
+						   Disabled="@(!hasDataChanged || !CanSave())">
+					Register Service Order
 				</MudButton>
 				<MudButton Variant="Variant.Filled"
 						   Color="Color.Error"

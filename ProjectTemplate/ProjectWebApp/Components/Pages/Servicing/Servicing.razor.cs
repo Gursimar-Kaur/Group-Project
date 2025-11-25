@@ -52,7 +52,10 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 selectedPartCategoryId = value;
             }
         }
-
+        private decimal Subtotal => (Job.JobParts.Sum(j => (j.Quantity * j.SellingPrice))) + (Job.JobDetails.Sum(j => (j.JobHours * 65.5M)));
+        private decimal Discount => Subtotal * (Coupon.CouponDiscount * (decimal) 0.01);
+        private decimal Gst => Subtotal * (decimal) 0.05;
+        private decimal Total => Subtotal + Gst - Discount;
         #endregion
 
         #region Validation
@@ -60,6 +63,10 @@ namespace ProjectWebApp.Components.Pages.Servicing
         private bool hasDataChanged = false;
         private bool CanSave()
         {
+            if (hasDataChanged)
+            {
+                return true;
+            }
             // ADD MORE
             return false;
         }
@@ -76,6 +83,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
         public List<PartView> Parts = default!;
         public List<JobPartView> JobParts = default!;
         public PartView Part { get; set; } = new();
+        public CouponView Coupon { get; set; } = new();
         public List<CategoryView> PartCategories { get; set; } = new ();
         public StandardJobView StandardJob { get; set; } = new();
         public JobDetailView JobDetail { get; set; } = new();
@@ -87,6 +95,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
 
         public decimal ShopRate = 65.50M;
         public string lastName = string.Empty;
+        private bool _couponValid = false;
 
         #endregion
 
@@ -402,6 +411,49 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 errorMessage = ex.Message;
             }
         }
+        public void GetCoupon(string CouponIDValue)
+        {
+            errorDetails.Clear();
+            errorMessage = string.Empty;
+            feedbackMessage = string.Empty;
+
+            try
+            {
+                var result = ServicingService.GetCoupon(CouponIDValue);
+
+                if (result.IsSuccess)
+                {
+                    Coupon = result.Value;
+                }
+                else
+                {
+                    errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+                }
+            }
+            catch (Exception ex)
+            {
+                errorMessage = ex.Message;
+            }
+        }
+        public void ValidateCoupon(string CouponIDValue)
+        {
+            GetCoupon(CouponIDValue);
+
+            if (Coupon == null)
+            {
+                _couponValid = false;
+            }
+
+            if (Coupon.StartDate < DateTime.Today && DateTime.Today < Coupon.EndDate )
+            {
+                _couponValid = true;
+            }
+            else
+            {
+                _couponValid = false;
+            }
+        }
+
 
         public JobView AddEditJob(JobView jobView)
         {

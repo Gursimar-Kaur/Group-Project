@@ -12,12 +12,14 @@ namespace ServicingSystem.BLL
 {
     public class ServicingService
     {
+        #region Setup
         private readonly eBike2025CleanContext _hogWildContext;
         public ServicingService(eBike2025CleanContext context)
         {
             _hogWildContext = context
                         ?? throw new ArgumentNullException(nameof(context));
         }
+        #endregion
         public Result<List<CustomerView>> GetCustomers(string lastName)
         {
 
@@ -58,7 +60,6 @@ namespace ServicingSystem.BLL
 
             return result.WithValue(customers);
         }
-
         public Result<List<CustomerVehicleView>> GetCustomerVehicles(int customerID)
         {
 
@@ -95,7 +96,6 @@ namespace ServicingSystem.BLL
 
             return result.WithValue(vehicles);
         }
-
         public Result<CustomerVehicleView> GetVehicle(int vehicleID)
         {
             var result = new Result<CustomerVehicleView>();
@@ -125,6 +125,40 @@ namespace ServicingSystem.BLL
             if (vehicle == null)
             {
                 return result.AddError(new Error("No Vehicle", $"No vehicle was found with ID: {vehicleID}."));
+            }
+
+            return result.WithValue(vehicle);
+        }
+        public Result<CouponView> GetCoupon(string couponIDValue)
+        {
+            var result = new Result<CouponView>();
+
+            #region Business Rules
+
+            if (string.IsNullOrEmpty(couponIDValue))
+            {
+                return result.AddError(new Error("Missing Information", "Coupon needs needs to be provided"));
+            }
+
+            #endregion
+
+            var vehicle = _hogWildContext.Coupons
+                            .Where(c => c.CouponIDValue == couponIDValue)
+                            .Select(c => new CouponView
+                            {
+                                CouponID = c.CouponID,
+                                CouponIDValue = c.CouponIDValue,
+                                StartDate = c.StartDate,
+                                EndDate = c.EndDate,
+                                CouponDiscount = c.CouponDiscount,
+                                SalesOrService = c.SalesOrService,
+                                RemoveFromViewFlag = c.RemoveFromViewFlag
+                            })
+                            .FirstOrDefault();
+
+            if (vehicle == null)
+            {
+                return result.AddError(new Error("No Coupon", $"No coupon was found with ID: {couponIDValue}."));
             }
 
             return result.WithValue(vehicle);
@@ -208,7 +242,6 @@ namespace ServicingSystem.BLL
 
             return result.WithValue(jobs);
         }
-
         public Result<JobView> GetJob(string VehicleIdentification)
         {
             var result = new Result<JobView>();
@@ -264,8 +297,6 @@ namespace ServicingSystem.BLL
 
             return result.WithValue(job);
         }
-
-
         public Result<JobView> AddEditJob(JobView jobView)
         {
 
@@ -391,7 +422,6 @@ namespace ServicingSystem.BLL
 
             return GetJobByID(job.JobID);
         }
-
         public Result<List<PartView>> GetParts()
         {
             var result = new Result<List<PartView>>();
