@@ -8,34 +8,62 @@
 
 <NavBar CustomerID="@customerID" shoppingCart="shoppingCart" pageName="Customer Search"></NavBar>
 
-<MudText Typo="Typo.h3" Style="text-align: center;">Customers</MudText>
+ <MudContainer MaxWidth="MaxWidth.Large">
+<MudText Typo="Typo.h3" Style="text-align: center;">Search For Customers</MudText>
 
-@if (hasError)
-{
-    <MudAlert Elevation="2"
-              Severity="Severity.Error"
-              Dense="true"
-              Class="m-auto">
-        <MudText Typo="Typo.h6">@errorMessage</MudText>
-        @foreach (var error in errorDetails)
-        {
-            <MudText Typo="Typo.body2">@error</MudText>
-        }
-    </MudAlert>
-}
+    @if (hasError)
+    {
+        <MudContainer MaxWidth="MaxWidth.Medium">
+            <MudAlert Elevation="2"
+                      Severity="Severity.Error"
+                      Dense="true">
+                <MudText>@errorMessage</MudText>
+                @foreach (var error in errorDetails)
+                {
+                    <MudText Typo="Typo.body2">@error</MudText>
+                }
+            </MudAlert>
+        </MudContainer>
+    }
 
-@if (hasFeedback)
-{
-    <MudAlert Elevation="2"
-              Severity="Severity.Info"
-              Dense="true">
-        <MudText Typo="Typo.h6">@feedbackMessage</MudText>
-    </MudAlert>
-}
+    @if (hasFeedback)
+    {
+        <MudContainer MaxWidth="MaxWidth.Medium">
+            <MudAlert Elevation="2"
+                      Severity="Severity.Info"
+                      Dense="true">
+                <MudText>@feedbackMessage</MudText>
+            </MudAlert>
+        </MudContainer>
+    }
+    @if (hasError)
+    {
+        <MudContainer MaxWidth="MaxWidth.Medium" Class="pt-2">
+            <MudAlert Elevation="2"
+                      Severity="Severity.Error"
+                      Dense="true">
+                <MudText Typo="Typo.h6">@errorMessage</MudText>
+                @foreach (var error in errorDetails)
+                {
+                    <MudText Typo="Typo.body2">@error</MudText>
+                }
+            </MudAlert>
+        </MudContainer>
+    }
 
-<MudItem xs="12" md="10" Class="m-auto">
+    @if (hasFeedback)
+    {
+        <MudContainer MaxWidth="MaxWidth.Medium">
+            <MudAlert Elevation="2"
+                      Severity="Severity.Info"
+                      Dense="true">
+                <MudText Typo="Typo.h6">@feedbackMessage</MudText>
+            </MudAlert>
+        </MudContainer>
+    }
+
+<MudItem xs="12" md="10" Class="m-auto my-3">
     <MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center">
-        <MudText Typo="Typo.h5">Customer Search</MudText>
         <MudTextField @bind-Value="lastName"
                       Label="Last Name"
                       Variant="Variant.Outlined" />
@@ -49,7 +77,7 @@
         </MudButton>
 
         <MudButton Variant="Variant.Filled"
-                   Color="Color.Secondary"
+                   Color="Color.Error"
                    OnClick="Clear">
             Clear
         </MudButton>
@@ -69,7 +97,7 @@
                     Actions
                 </HeaderTemplate>
                 <CellTemplate>
-                    <MudButton Variant="Variant.Filled"
+                    <MudButton Variant="Variant.Outlined"
                                Color="Color.Primary"
                                OnClick="() => SelectCustomer(context.Item.CustomerID)">
                         Select
@@ -92,6 +120,7 @@ else
             : "Please search for customers."))
 </MudText>
 }
+ </MudContainer>
 
 @code {
         #region Fields

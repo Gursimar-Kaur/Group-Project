@@ -6,8 +6,6 @@
 
 <PageTitle>Sale Return | Bikes R Us</PageTitle>
 
-@* TODO: Make GetSaleReturn(s) Method to account for past returns *@
-
 <MudText Typo="Typo.h3" Style="text-align: center;">Sale Return</MudText>
 
 @if (hasError)
@@ -35,7 +33,7 @@
 
 <MudItem xs="12" md="10" Class="m-auto">
 	<MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center">
-		<MudText Typo="Typo.h5">Search for a Sale</MudText>
+		<MudText Typo="Typo.h5">Sale Invoice Search</MudText>
 		<MudTextField @bind-Value="saleID"
 					  Label="Sale ID"
 					  Variant="Variant.Outlined" />
@@ -175,10 +173,10 @@ else
 
 	private bool isReturnComplete = false;
 
-	private decimal subtotal,
-		tax,
-		discount,
-		total;
+	private decimal subtotal => SaleDetailView.Sum(x => x.SellingPrice * x.Quantity);
+	private decimal tax => SaleDetailView.Sum(x => x.SellingPrice * x.Quantity * (decimal)0.05);
+	private decimal discount => SaleView.CouponID > 0 ? subtotal * ((decimal)SaleView.CouponDiscount / 100) : 0;
+	private decimal total => discount > 0 ? subtotal + tax - discount : subtotal + tax;
 
 	#endregion
 
@@ -231,7 +229,6 @@ else
 				{
 					errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
 				}
-				calculateTotals();
 			}
 			else
 			{
@@ -348,21 +345,6 @@ else
 		item.Reason = newValue;
 
 		StateHasChanged(); // Ensure UI updates immediately
-	}
-
-	/// <summary>
-	/// Calculates subtotal, discount, tax, and total according to the items in the shopping cart.
-	/// </summary>
-	private async void calculateTotals()
-	{
-		subtotal = SaleDetailView.Sum(x => x.SellingPrice * x.Quantity);
-		tax = SaleDetailView.Sum(x => x.SellingPrice * x.Quantity * (decimal)0.05);
-		if (SaleView.CouponID > 0)
-		{
-			discount = subtotal * ((decimal)SaleView.CouponDiscount / 100);
-		}
-		total = subtotal + tax;
-		total = discount > 0 ? total - discount : total;
 	}
 
 	private void Clear()

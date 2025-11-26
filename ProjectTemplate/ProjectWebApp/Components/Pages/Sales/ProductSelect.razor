@@ -4,165 +4,179 @@
 @using SalesReturnsSystem.BLL;
 @using SalesReturnsSystem.ViewModels;
 
-@* TODO: Search Parts in Category without Button *@
-@* TODO: Format buttons to make sense in mobile layout *@
-@* TODO: Maybe make QOH change dynamically with changes to quantity *@
-
 <PageTitle>Product Select | Bikes R Us</PageTitle>
 
 <NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Product Select"></NavBar>
 
-<MudText Typo="Typo.h3" Style="text-align: center;">ProductSelect for Customer ID: @CustomerID</MudText>
+<MudContainer MaxWidth="MaxWidth.ExtraLarge">
 
-@if (hasError)
-{
-	<MudAlert Elevation="2"
-			  Severity="Severity.Error"
-			  Dense="true">
-		<MudText Typo="Typo.h6">@errorMessage</MudText>
-		@foreach (var error in errorDetails)
-		{
-			<MudText Typo="Typo.body2">@error</MudText>
-		}
-	</MudAlert>
-}
+	<MudText Typo="Typo.h3" Style="text-align: center;">Product Select for Customer ID: @CustomerID</MudText>
 
-@if (hasFeedback)
-{
-	<MudAlert Elevation="2"
-			  Severity="Severity.Info"
-			  Dense="true">
-		<MudText Typo="Typo.h6">@feedbackMessage</MudText>
-	</MudAlert>
-}
+	@if (Categories?.Count() > 0)
+	{
+		<MudContainer MaxWidth="MaxWidth.Small">
+			<MudSelect @bind-Value="categoryID"
+					   Variant="Variant.Outlined"
+					   Label="Category"
+					   Required=true
+					   FullWidth=true
+					   RequiredError="You must select a category"
+					   Clearable="true">
+				@* Allows for null picker *@
+				<MudSelectItem T="int" Value="0">
+					Please select a category...
+				</MudSelectItem>
+				@foreach (var item in Categories)
+				{
+					<MudSelectItem T="int"
+								   Value="@item.CategoryID">@item.Description (@item.PartCount)</MudSelectItem>
+				}
+			</MudSelect>
+		</MudContainer>
+		<MudContainer Class="d-flex flex-wrap justify-center align-center my-3" MaxWidth="MaxWidth.Medium">
+			<MudButton Variant="Variant.Filled"
+					   Color="Color.Primary"
+					   Class="mx-3"
+					   OnClick="GetParts">
+				Search Parts in Category
+			</MudButton>
+			<MudButton Variant="Variant.Filled"
+					   Color="Color.Error"
+					   OnClick="Clear"
+					   Disabled="partsList.Count == 0">
+				Clear
+			</MudButton>
+		</MudContainer>
+	}
+	else
+	{
+		<MudText Typo="Typo.h6">
+			Error Retrieving Categories
+		</MudText>
+	}
 
-@if (Categories?.Count() > 0)
-{
-	<MudSelect @bind-Value="categoryID"
-			   Variant="Variant.Outlined"
-			   Label="Category"
-			   Required=true
-			   RequiredError="You must select a category"
-			   Class="my-4">
-		@* Allows for null picker *@
-		<MudSelectItem T="int" Value="0">
-			Please select a category...
-		</MudSelectItem>
-		@foreach (var item in Categories)
-		{
-			<MudSelectItem T="int"
-						   Value="@item.CategoryID">@item.Description (@item.PartCount)</MudSelectItem>
-		}
-	</MudSelect>
-	<MudItem class="d-flex justify-space-between">
-		<MudButton Variant="Variant.Filled"
-				   Color="Color.Primary"
-				   Class="mx-3"
-				   OnClick="GetParts">
-			Search Parts in Category
-		</MudButton>
-		@if (partsList.Count > 0 || shoppingCart.Count > 0)
-		{
-			<MudItem xs="12" md="6">
-				<MudButton Variant="Variant.Filled"
-						   Color="Color.Tertiary"
-						   Class="mx-3"
-						   Disabled="(shoppingCart.Count == 0)"
-						   OnClick="() => GoToCart(CustomerID)">
-					Go To Cart
-				</MudButton>
-				<MudButton Variant="Variant.Filled"
-						   Color="Color.Error"
-						   Class="mx-3"
-						   OnClick="ClearCart">
-					Clear Cart
-				</MudButton>
-			</MudItem>
-		}
-	</MudItem>
-}
-else
-{
-	<MudText Typo="Typo.h6">
-		Error Retrieving Categories
-	</MudText>
-}
+	@if (hasError)
+	{
+		<MudContainer MaxWidth="MaxWidth.Medium">
+			<MudAlert Elevation="2"
+					  Severity="Severity.Error"
+					  Dense="true">
+				<MudText>@errorMessage</MudText>
+				@foreach (var error in errorDetails)
+				{
+					<MudText Typo="Typo.body2">@error</MudText>
+				}
+			</MudAlert>
+		</MudContainer>
+	}
 
-@if (partsList.Count > 0 || shoppingCart.Count > 0)
-{
-	<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
-		<MudGrid>
-			<!-- =============================================== -->
-			<!-- Second column: Part display -->
-			<!-- =============================================== -->
-			<MudItem xs="12" md="6">
-				<MudPaper Elevation="4" Class="pa-4">
-					<h3>Available Parts</h3>
-					<MudTable Items="partsList" Dense="true">
-						<HeaderContent>
-							<MudTh>Part with QOH</MudTh>
-							<MudTh>Action</MudTh>
-						</HeaderContent>
-						<RowTemplate Context="item">
-							<MudTd>@item.Description (@item.QuantityOnHand)</MudTd>
-							<MudTd>
-								<MudButton Color="Color.Primary" OnClick="() => AddPartToCart(item.PartID)" EndIcon="@Icons.Material.Filled.AddShoppingCart">
-									Add To Cart
+	@if (hasFeedback)
+	{
+		<MudContainer MaxWidth="MaxWidth.Medium">
+			<MudAlert Elevation="2"
+					  Severity="Severity.Info"
+					  Dense="true">
+				<MudText>@feedbackMessage</MudText>
+			</MudAlert>
+		</MudContainer>
+	}
+
+	@if (hasFeedback)
+	{
+		<MudContainer MaxWidth="MaxWidth.Medium">
+			<MudAlert Elevation="2"
+					  Severity="Severity.Info"
+					  Dense="true">
+				<MudText Typo="Typo.h6">@feedbackMessage</MudText>
+			</MudAlert>
+		</MudContainer>
+	}
+
+	@if (partsList.Count > 0 || shoppingCart.Count > 0)
+	{
+		<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
+			<MudGrid Class="justify-center">
+				<!-- =============================================== -->
+				<!-- Second column: Part display -->
+				<!-- =============================================== -->
+				<MudItem xs="12" md="6" lg="5">
+					<MudPaper Elevation="4" Class="pa-4">
+						<MudItem Class="mb-3 d-flex align-center" Style="height: 36px;">
+							<h3>Available Parts</h3>
+						</MudItem>
+						<MudTable Items="partsList" Dense="true" FixedHeader="true" Height="55vh">
+							<HeaderContent>
+								<MudTh>Part with QOH</MudTh>
+								<MudTh>Action</MudTh>
+							</HeaderContent>
+							<RowTemplate Context="item">
+								<MudTd>@item.Description (@item.QuantityOnHand)</MudTd>
+								<MudTd>
+									<MudButton Color="Color.Primary" OnClick="() => AddPartToCart(item.PartID)" EndIcon="@Icons.Material.Filled.AddShoppingCart">
+										Add To Cart
+									</MudButton>
+								</MudTd>
+							</RowTemplate>
+						</MudTable>
+					</MudPaper>
+				</MudItem>
+
+				<!-- =============================================== -->
+				<!-- Second column: Shopping Cart display -->
+				<!-- =============================================== -->
+
+				<MudItem xs="12" md="6" lg="5">
+					<MudPaper Elevation="4" Class="pa-4">
+						<MudItem Class="d-flex justify-space-between align-center mb-3">
+							<h3>Add Parts to Shopping Cart</h3>
+							<MudItem>
+								<MudButton Variant="Variant.Filled"
+										   Color="Color.Tertiary"
+										   Class="mx-3"
+										   Disabled="(shoppingCart.Count == 0)"
+										   OnClick="() => GoToCart(CustomerID)">
+									Go To Cart
 								</MudButton>
-							</MudTd>
-						</RowTemplate>
-					</MudTable>
-				</MudPaper>
-			</MudItem>
-
-			<!-- =============================================== -->
-			<!-- Second column: Shopping Cart display -->
-			<!-- =============================================== -->
-
-			<MudItem xs="12" md="6">
-				<MudPaper Elevation="4" Class="pa-4">
-					<h3>Add Parts to Shopping Cart</h3>
-					<MudTable Items="shoppingCart" Dense="true">
-						<HeaderContent>
-							<MudTh>Part with QOH</MudTh>
-							<MudTh>Price</MudTh>
-							<MudTh>Quantity</MudTh>
-							<MudTh>Action</MudTh>
-						</HeaderContent>
-						<RowTemplate Context="item">
-							<!-- Display each shopping cart item -->
-							<MudTd>@item.Description (@(@item.QuantityOnHand - @item.Quantity))</MudTd>
-							<MudTd>@item.ExtPrice.ToString("C")</MudTd>
-							<MudTd>
-								<MudNumericField T="int"
-												 @bind-Value="item.Quantity"
-												 Min="1"
-												 Max="@item.QuantityOnHand"
-												 HideSpinButtons="false"
-												 Class="w-20" />
-							</MudTd>
-							<MudTd>
-								<MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)">
-									<MudIcon Icon="@Icons.Material.Filled.RemoveShoppingCart"></MudIcon>
+								<MudButton Variant="Variant.Filled"
+										   Color="Color.Error"
+										   Class="mx-3"
+										   OnClick="ClearCart">
+									Clear Cart
 								</MudButton>
-							</MudTd>
-						</RowTemplate>
-					</MudTable>
-				</MudPaper>
-			</MudItem>
-		</MudGrid>
-	</MudContainer>
-}
-
-<MudItem Class="mt-3">
-	<MudButton Variant="Variant.Outlined"
-			   Color="Color.Error"
-			   Class="mx-3"
-			   OnClick="Clear">
-		Clear
-	</MudButton>
-</MudItem>
-
+							</MudItem>
+						</MudItem>
+						<MudTable Items="shoppingCart" Dense="true" FixedHeader="true" Height="55vh">
+							<HeaderContent>
+								<MudTh>Part with QOH</MudTh>
+								<MudTh>Price</MudTh>
+								<MudTh>Quantity</MudTh>
+								<MudTh></MudTh>
+							</HeaderContent>
+							<RowTemplate Context="item">
+								<!-- Display each shopping cart item -->
+								<MudTd>@item.Description (@(@item.QuantityOnHand - @item.Quantity))</MudTd>
+								<MudTd>@item.ExtPrice.ToString("C")</MudTd>
+								<MudTd>
+									<MudNumericField T="int"
+													 @bind-Value="item.Quantity"
+													 Min="1"
+													 Max="@item.QuantityOnHand"
+													 HideSpinButtons="false"
+													 Class="w-20" />
+								</MudTd>
+								<MudTd>
+									<MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)">
+										<MudIcon Icon="@Icons.Material.Filled.RemoveShoppingCart"></MudIcon>
+									</MudButton>
+								</MudTd>
+							</RowTemplate>
+						</MudTable>
+					</MudPaper>
+				</MudItem>
+			</MudGrid>
+		</MudContainer>
+	}
+</MudContainer>
 @code {
 	#region Fields
 	// feedback message

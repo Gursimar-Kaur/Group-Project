@@ -7,36 +7,42 @@
 
 <NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Checkout" SaleComplete="@saleComplete"></NavBar>
 
-<MudText Typo="Typo.h3" Style="text-align: center;">Checkout for Customer ID: @CustomerID</MudText>
+<MudContainer MaxWidth="MaxWidth.Large">
+<MudText Typo="Typo.h3" Class="mb-3" Style="text-align: center;">Checkout for Customer ID: @CustomerID</MudText>
 
 @if (hasError)
 {
-	<MudAlert Elevation="2"
-			  Severity="Severity.Error"
-			  Dense="true">
-		<MudText Typo="Typo.h6">@errorMessage</MudText>
-		@foreach (var error in errorDetails)
-		{
-			<MudText Typo="Typo.body2">@error</MudText>
-		}
-	</MudAlert>
+	<MudContainer MaxWidth="MaxWidth.Medium">
+		<MudAlert Elevation="2"
+				  Severity="Severity.Error"
+				  Dense="true">
+			<MudText>@errorMessage</MudText>
+			@foreach (var error in errorDetails)
+			{
+				<MudText Typo="Typo.body2">@error</MudText>
+			}
+		</MudAlert>
+	</MudContainer>
 }
 
 @if (hasFeedback)
 {
-	<MudAlert Elevation="2"
-			  Severity="Severity.Info"
-			  Dense="true">
-		<MudText Typo="Typo.h6">@feedbackMessage</MudText>
-	</MudAlert>
+	<MudContainer MaxWidth="MaxWidth.Medium">
+		<MudAlert Elevation="2"
+				  Severity="Severity.Info"
+				  Dense="true"
+				 >
+				<MudText>@feedbackMessage</MudText>
+		</MudAlert>
+	</MudContainer>
 }
 
-<MudForm @ref="cartEditForm">
+<MudContainer Class="mt-5">
 	<MudGrid>
-		<MudItem xs="12" md="6" lg="5">
+		<MudItem xs="12" lg="6">
 
 			<MudPaper Elevation="4" Class="pa-4">
-				<h3>Checkout</h3>
+				<h3 class="mb-3">Review Sale Items</h3>
 
 				<MudTable Items="shoppingCart" Dense="true">
 
@@ -54,19 +60,38 @@
 						<MudTd>@item.ExtPrice.ToString("C")</MudTd>
 					</RowTemplate>
 				</MudTable>
+					<MudGrid Class="justify-space-between align-end">
+						<MudItem Class="mt-3 ml-2">
+								<MudText><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
+								<MudText><strong>Discount@(discount > 0 ? $" ({discountPercent}%)" : ""):</strong> @discount.ToString("C")</MudText>
+								<MudText><strong>Tax (5%):</strong> @tax.ToString("C")</MudText>
+								<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
+						</MudItem>
+						<MudItem Class="mt-3">
+							<MudButton Variant="Variant.Filled"
+									   Color="Color.Secondary"
+									   Class="mx-3"
+									   OnClick="() => GoToCart(CustomerID)"
+									   Disabled="@saleComplete">
+								Return To Cart
+							</MudButton>
+						</MudItem>
+					</MudGrid>
 			</MudPaper>
 		</MudItem>
 		<MudItem xs="12" md="6" lg="5">
 			<MudItem>
 				<MudField Label="Payment Type" Variant="Variant.Outlined" InnerPadding="false">
-					<MudRadioGroup T="string" @bind-Value="selectedPayment">
+					<MudRadioGroup T="string" @bind-Value="selectedPayment" Disabled="@saleComplete">
 						<MudRadio T="string" Value="paymentTypes[0]" Color="Color.Secondary">Cash</MudRadio>
 						<MudRadio T="string" Value="paymentTypes[1]" Color="Color.Secondary">Debit</MudRadio>
 						<MudRadio T="string" Value="paymentTypes[2]" Color="Color.Secondary">Credit</MudRadio>
 					</MudRadioGroup>
 				</MudField>
 			</MudItem>
-			<MudTextField @bind-Value="couponCode" InputType="InputType.Text" Label="Coupon Code" HelperText="Insert a coupon code. Must be verified before it can be used." Variant="Variant.Outlined" Immediate=true />
+				<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
+			<MudTextField @bind-Value="couponCode" InputType="InputType.Text" Label="Coupon Code" HelperText="Insert a coupon code. Must be verified before it can be applied." Variant="Variant.Outlined" Immediate=true />
+			<MudItem Class="mt-2">
 			@if (couponFound)
 			{
 				<MudButton Variant="Variant.Filled"
@@ -95,24 +120,18 @@
 					   Disabled="@saleComplete">
 				Clear Coupon
 			</MudButton>
+				</MudItem>
 		</MudItem>
 	</MudGrid>
-</MudForm>
+	</MudContainer>
 
-<MudGrid>
-	<MudItem xs="12" md="4">
-		<MudPaper Elevation="1" Class="pa-4 my-3">
-			<MudText><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
-			<MudText><strong>Discount (@discountPercent%):</strong> @discount.ToString("C")</MudText>
-			<MudText><strong>Tax (5%):</strong> @tax.ToString("C")</MudText>
-			<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
-		</MudPaper>
-	</MudItem>
-</MudGrid>
+	<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
 
+<MudContainer Class="mt-5" Style="text-align: center;">
 <MudButton Variant="Variant.Filled"
 		   Color="Color.Primary"
-		   Class="mx-3"
+		   Class="mr-3"
+		   Size="Size.Large"
 		   OnClick="() => AddSale()"
 		   Disabled="@saleComplete">
 	Place Order
@@ -120,22 +139,13 @@
 
 <MudButton Variant="Variant.Filled"
 		   Color="Color.Error"
-		   Class="mx-3"
+		   Size="Size.Large"
 		   OnClick="() => CancelSale()"
 		   Disabled="@saleComplete">
 	Cancel
 </MudButton>
-
-<!-- Navigation Buttons -->
-<MudItem Class="mt-3">
-	<MudButton Variant="Variant.Filled"
-			   Color="Color.Secondary"
-			   Class="mx-3"
-			   OnClick="() => GoToCart(CustomerID)"
-			   Disabled="@saleComplete">
-		Back
-	</MudButton>
-</MudItem>
+	</MudContainer>
+</MudContainer>
 
 @code {
 	#region Fields
@@ -276,7 +286,7 @@
 		{
 			var result = SalesReturnsService.AddSale(newSale);
 			if (result.IsSuccess)
-			{ 
+			{
 				newSale = result.Value;
 				feedbackMessage = $"Sale with ID {newSale.SaleID} was successfully saved!";
 				shoppingCart.Clear();
