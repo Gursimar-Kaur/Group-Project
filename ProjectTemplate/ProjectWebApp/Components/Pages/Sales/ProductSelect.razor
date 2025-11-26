@@ -131,7 +131,7 @@ else
 						</HeaderContent>
 						<RowTemplate Context="item">
 							<!-- Display each shopping cart item -->
-							<MudTd>@item.Description (@item.QuantityOnHand)</MudTd>
+							<MudTd>@item.Description (@(@item.QuantityOnHand - @item.Quantity))</MudTd>
 							<MudTd>@item.ExtPrice.ToString("C")</MudTd>
 							<MudTd>
 								<MudNumericField T="int"

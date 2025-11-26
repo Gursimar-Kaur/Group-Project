@@ -54,33 +54,37 @@
 
 @if (SaleView.SaleID != 0)
 {
-	<MudSimpleTable Style="overflow-x: auto;">
-		<thead>
-			<tr>
-				<th>Sale ID</th>
-				<th>Customer Name</th>
-				<th>Sale Date</th>
-				<th>Coupon Discount</th>
-				<th>Payment Method</th>
-			</tr>
-		</thead>
-		<tbody>
-			<tr>
-				<td>@SaleView.SaleID</td>
-				<td>@SaleView.CustomerID</td>
-				<td>@SaleView.SaleDate.ToShortDateString()</td>
-				<td>@SaleView.CouponID</td>
-				<td>@SaleView.PaymentType</td>
-			</tr>
-		</tbody>
-	</MudSimpleTable>
+	<h3>Invoice Information for SaleID: @SaleView.SaleID</h3>
+	<table class="invoice">
+		<tr>
+			<th>Sale ID:</th>
+			<td>@SaleView.SaleID</td>
+		</tr>
+		<tr>
+			<th>Customer Name:</th>
+			<td>@SaleView.CustomerName</td>
+		</tr>
+		<tr>
+			<th>Sale Date:</th>
+			<td>@SaleView.SaleDate.ToShortDateString()</td>
+		</tr>
+		<tr>
+			<th>Coupon Discount:</th>
+			<td>@(@SaleView.CouponDiscount != null ? $"{SaleView.CouponDiscount}%" : "0%")</td>
+		</tr>
+		<tr>
+			<th>Payment Method:</th>
+			<td>@(@SaleView.PaymentType == "C" ? "Credit" : @SaleView.PaymentType == "D" ? "Debit" : "Cash")</td>
+		</tr>
+
+	</table>
 
 	<MudItem lg="8">
 
 		<MudPaper Elevation="4" Class="pa-4">
-			<h3>Return</h3>
+			<h3>Sale Parts</h3>
 
-			<MudTable Items="PartsList" Dense="true">
+			<MudTable Items="SaleDetailView" Dense="true">
 
 				<HeaderContent>
 					<MudTh>Part Name</MudTh>
@@ -93,25 +97,50 @@
 				</HeaderContent>
 
 				<RowTemplate Context="item">
-					<MudTd>@item.Description</MudTd>
+					<MudTd>@item.PartName</MudTd>
 					<MudTd>@item.Quantity</MudTd>
 					<MudTd>@item.Returned</MudTd>
-					<MudTd>@item.ExtPrice.ToString("C")</MudTd>
+					<MudTd>@item.SellingPrice.ToString("C")</MudTd>
 					<MudTd>@item.Refundable</MudTd>
 					<MudTd>
 						<MudNumericField T="int"
-										 Value="@returnQuantity"
+										 Value="@item.ReturnQuantity"
 										 Immediate="true"
 										 Class="w-20"
-										 Min="1"
-										 Max="@item.QuantityOnHand" />
+										 Min="0" />
 					</MudTd>
-	
 					<MudTd>
+						<MudTextField T="string"
+									  Value="@item.Reason"
+									  Immediate="true"
+									  Class="w-20" />
 					</MudTd>
 				</RowTemplate>
 			</MudTable>
 		</MudPaper>
+	</MudItem>
+	<MudItem>
+		<MudGrid>
+			<MudItem xs="12" md="4">
+				<MudPaper Elevation="1" Class="pa-4 my-3">
+					<MudText><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
+					<MudText><strong>Discount:</strong> @discount.ToString("C")</MudText>
+					<MudText><strong>Tax:</strong> @tax.ToString("C")</MudText>
+					<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
+				</MudPaper>
+			</MudItem>
+		</MudGrid>
+		<MudButton Variant="Variant.Filled"
+				   Color="Color.Primary"
+				   Class="mx-3">
+			Process Return
+		</MudButton>
+		<MudButton Variant="Variant.Filled"
+				   Color="Color.Error"
+				   Class="mx-3"
+		 OnClick="() => CancelSaleReturn()">
+			Cancel
+		</MudButton>
 	</MudItem>
 }
 else
@@ -121,19 +150,6 @@ else
 			: "Please search for a sale."))
 </MudText>
 }
-
-<MudItem>
-	<MudButton Variant="Variant.Filled"
-			   Color="Color.Secondary"
-			   Class="mx-3">
-		Process Return
-	</MudButton>
-	<MudButton Variant="Variant.Filled"
-			   Color="Color.Error"
-			   Class="mx-3">
-		Cancel
-	</MudButton>
-</MudItem>
 
 @code {
 	#region Fields
@@ -154,9 +170,14 @@ else
 
 	private bool noRecords = false;
 
-	private int returnQuantity = 0;
-
 	private int saleID;
+
+	private bool isReturnComplete = false;
+
+	private decimal subtotal,
+		tax,
+		discount,
+		total;
 
 	#endregion
 
@@ -165,11 +186,13 @@ else
 	protected SalesReturnsService SalesReturnsService { get; set; } = default!;
 	[Inject]
 	protected NavigationManager NavigationManager { get; set; } = default!;
+	[Inject]
+	protected IDialogService DialogService { get; set; } = default!;
 
-	protected List<SaleRefundView> SaleRefundView { get; set; } = new();
 	protected SaleView SaleView { get; set; } = new();
 	protected List<SaleDetailView> SaleDetailView { get; set; } = new();
 	protected List<PartSelectView> PartsList { get; set; } = new();
+	protected List<int> selectedParts = new();
 	#endregion
 
 	#region Methods
@@ -177,6 +200,11 @@ else
 	{
 		//	clear the previous error details and messages
 		ClearFeedback();
+		selectedParts.Clear();
+		if (PartsList != null)
+		{
+			PartsList.Clear();
+		}
 
 		//	wrap the service call in a try/catch to handle unexpected exceptions
 		try
@@ -186,6 +214,24 @@ else
 			{
 				SaleView = result.Value;
 				SaleDetailView = SaleView.SaleDetails;
+				calculateTotals();
+				// getting parts list related to sale
+				// var partResult = SalesReturnsService.GetParts(selectedParts);
+				// if (result.IsSuccess)
+				// {
+				// 	PartsList = partResult.Value;
+				// 	foreach (var part in PartsList)
+				// 	{
+				// 		if (selectedParts.Contains(part.PartID))
+				// 		{
+				// 			SaleDetailView.Part.Add(part);
+				// 		}
+				// 	}
+				// }
+				// else
+				// {
+				// 	errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+				// }
 			}
 			else
 			{
@@ -206,10 +252,94 @@ else
 		StateHasChanged();
 	}
 
+	private async Task AddSaleRefund()
+	{
+		bool? confirmation = await DialogService.ShowMessageBox("Confirm Add Sale Return",
+		"Are you sure you want to complete this sale return? No changes can be made once return is confirmed.",
+		yesText: "Yes", cancelText: "No");
+
+		if (confirmation == null)
+		{
+			return;
+		}
+
+		ClearFeedback();
+		SaleRefundView newSaleRefund = new();
+		// set up sale object with necessary information
+		newSaleRefund.SaleID = SaleView.SaleID;
+		// TODO: change this in deliverable 2
+		newSaleRefund.EmployeeID = "1cb0fd7e-510a-4cb4-a23b-c20339846c68";
+
+		List<SaleRefundView> SaleRefundView = new();
+
+		try
+		{
+			var result = SalesReturnsService.AddSaleRefund(newSaleRefund);
+			if (result.IsSuccess)
+			{
+				newSaleRefund = result.Value;
+				// feedbackMessage = $"Sale with ID {newSale.SaleID} was successfully saved!";
+				isReturnComplete = true;
+			}
+			else
+			{
+				// TODO: remove for deliverable 2
+				// if (result.Errors.Any(e => e.Code == "Changes Saved Theoretically"))
+				// {
+				// 	saleComplete = true;
+				// }
+				errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+			}
+		}
+		catch (Exception ex)
+		{
+			errorMessage = ex.Message;
+		}
+		await InvokeAsync(StateHasChanged);
+	}
+
+	/// <summary>
+	/// Clears return and returns to home page.
+	/// </summary>
+	/// <param name="customerID"></param>
+	private async Task CancelSaleReturn()
+	{
+		if (SaleView != null)
+		{
+			bool? answer = await DialogService.ShowMessageBox("Confirm Cancel",
+				"Do you wish to cancel the sale return and return to the home page?  All unsaved changes will be lost.",
+				yesText: "Yes", cancelText: "No");
+
+			if (answer == null)
+			{
+				return;
+			}
+		}
+		Clear();
+		NavigationManager.NavigateTo($"/");
+	}
+
+	/// <summary>
+	/// Calculates subtotal, discount, tax, and total according to the items in the shopping cart.
+	/// </summary>
+	private async void calculateTotals()
+	{
+		subtotal = SaleDetailView.Sum(x => x.SellingPrice * x.Quantity);
+		tax = SaleDetailView.Sum(x => x.SellingPrice * x.Quantity * (decimal)0.05);
+		if (SaleView.CouponID > 0)
+		{
+			discount = subtotal * ((decimal)SaleView.CouponDiscount / 100);
+		}
+		total = subtotal + tax;
+		total = discount > 0 ? total - discount : total;
+	}
+
 	private void Clear()
 	{
 		// clear previous error details and messages
 		ClearFeedback();
+		selectedParts.Clear();
+		PartsList.Clear();
 		SaleView = new();
 		saleID = 0;
 		noRecords = false;
@@ -228,3 +358,24 @@ else
 
 	#endregion
 }
+
+<style>
+	table.invoice {
+
+		border-collapse: collapse;
+		text-align: left;
+		font-size: 1.25rem;
+		
+		& th {
+		text-align: right;
+		padding: 0.25rem;
+		}
+
+		& td,
+		th {
+		border: 1px solid #9E9E9E;
+			padding: 10px 15px;
+		}
+	}
+
+</style>

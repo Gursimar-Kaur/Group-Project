@@ -14,7 +14,6 @@ namespace SalesReturnsSystem.ViewModels
         public decimal SellingPrice { get; set; }
         public int QuantityOnHand { get; set; }
         public int Quantity { get; set; }
-        public int Returned { get; set; }
         public decimal ExtPrice => SellingPrice * Quantity;
         public string Refundable { get; set; }
     }

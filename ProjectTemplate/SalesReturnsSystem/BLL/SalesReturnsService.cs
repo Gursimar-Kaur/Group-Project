@@ -127,6 +127,41 @@ namespace SalesReturnsSystem.BLL
             return result.WithValue(parts);
         }
 
+        public Result<List<PartSelectView>> GetParts(List<int> partsList)
+        {
+            var result = new Result<List<PartSelectView>>();
+
+            #region Business Rules
+
+            // parts list cannot be empty
+            if (partsList.Count() == 0)
+            {
+                return result.AddError(new Error("Missing information", "Part list is empty"));
+            }
+
+            #endregion
+
+            var parts = _eBike2025Context.Parts.Where(p => !p.RemoveFromViewFlag && partsList.Contains(p.PartID))
+                                       .Select(p => new PartSelectView
+                                       {
+                                           PartID = p.PartID,
+                                           CategoryID = p.CategoryID,
+                                           Description = p.Description,
+                                           SellingPrice = p.SellingPrice,
+                                           QuantityOnHand = p.QuantityOnHand,
+                                           Refundable = p.Refundable
+                                       })
+                                       .ToList();
+
+            // if no parts come up for some reason, throw error.
+            if (parts == null || parts.Count() == 0)
+            {
+                return result.AddError(new Error("No Parts", "No parts were found."));
+            }
+
+            return result.WithValue(parts);
+        }
+
         public Result<CouponView> GetCoupon(string couponCode)
         {
             var result = new Result<CouponView>();
@@ -136,7 +171,7 @@ namespace SalesReturnsSystem.BLL
             // couponID cannot be empty
             if (string.IsNullOrWhiteSpace(couponCode))
             {
-                return result.AddError(new Error("Missing information", "Coupon ID must be provided"));
+                return result.AddError(new Error("Missing information", "Coupon Code must be provided"));
             }
 
             #endregion
@@ -324,10 +359,13 @@ namespace SalesReturnsSystem.BLL
                                                 SaleID = s.SaleID,
                                                 SaleDate = s.SaleDate,
                                                 CustomerID = s.CustomerID,
+                                                CustomerName = s.Customer.FirstName + " " + s.Customer.LastName,
                                                 EmployeeID = s.EmployeeID,
                                                 TaxAmount = s.TaxAmount,
                                                 SubTotal = s.SubTotal,
                                                 CouponID = s.CouponID,
+                                                CouponName = s.Coupon.CouponIDValue,
+                                                CouponDiscount = s.Coupon.CouponDiscount,
                                                 PaymentType = s.PaymentType,
                                                 RemoveFromViewFlag = s.RemoveFromViewFlag,
                                                 SaleDetails = s.SaleDetails.Select(sd => new SaleDetailView
@@ -335,7 +373,9 @@ namespace SalesReturnsSystem.BLL
                                                     SaleDetailID = sd.SaleDetailID,
                                                     SaleID = sd.SaleID,
                                                     PartID = sd.PartID,
+                                                    PartName = sd.Part.Description,
                                                     Quantity = sd.Quantity,
+                                                    Refundable = sd.Part.Refundable,
                                                     SellingPrice = sd.SellingPrice,
                                                     RemoveFromViewFlag = sd.RemoveFromViewFlag
                                                 })
@@ -481,16 +521,16 @@ namespace SalesReturnsSystem.BLL
             _eBike2025Context.Add(saleRefund);
 
             // Disable Save Changes until Deliverable 2
-            //try
-            //{
-            //    _eBike2025Context.SaveChanges();
-            //}
-            //catch (Exception ex)
-            //{
-            //    // clear change to maintain data integrity
-            //    _eBike2025Context.ChangeTracker.Clear();
-            //    return result.AddError(new Error("Error Saving Changes", ex.InnerException.Message));
-            //}
+            try
+            {
+                _eBike2025Context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                // clear change to maintain data integrity
+                _eBike2025Context.ChangeTracker.Clear();
+                return result.AddError(new Error("Error Saving Changes", ex.InnerException.Message));
+            }
 
             return result;
 
