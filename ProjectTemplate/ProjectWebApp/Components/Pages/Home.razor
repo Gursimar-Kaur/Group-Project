@@ -1,59 +1,25 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Home | Bikes R Us</PageTitle>
 
-<MudText Typo="Typo.h3" GutterBottom="true">Hello, world!</MudText>
-<MudText Class="mb-8">Welcome to your new app, powered by MudBlazor and the .NET 9 Template!</MudText>
+<MudItem Style="text-align: center;">
+    <MudText Style="font-size: 4rem;">🚲</MudText>
+    <MudText Typo="Typo.h3" GutterBottom="true" Style="background: linear-gradient(to right, #2f1d93, #8c1d93); color: aliceblue; display: inline-block; padding: 0.5rem 1rem; border-radius: 40px;">Bikes R Us® Inc.</MudText>
+<MudText Typo="Typo.subtitle2" Color="Color.Primary" Class="mb-8" Style="font-size: 1.5rem;">A Vision for the Future</MudText>
 
-<MudAlert Severity="Severity.Normal">
-    You can find documentation and examples on our website here:
-    <MudLink Href="https://mudblazor.com" Target="_blank" Typo="Typo.body2" Color="Color.Primary">
-        <b>www.mudblazor.com</b>
-    </MudLink>
-</MudAlert>
+<MudText Typo="Typo.h6" GutterBottom="true">What is Bikes R Us?</MudText>
 
-<br />
-<MudText Typo="Typo.h5" GutterBottom="true">Interactivity in this Template</MudText>
-<br />
-<MudText Typo="Typo.body2">
-    When you opt for the "Global" Interactivity Location, <br />
-    the render modes are defined in App.razor and consequently apply to all child components.<br />
-    In this case, providers are globally set in the MainLayout.<br />
-    <br />
-    On the other hand, if you choose the "Per page/component" Interactivity Location,<br />
-    it is necessary to include the <br />
-    <br />
-    &lt;MudPopoverProvider /&gt; <br />
-    &lt;MudDialogProvider /&gt; <br />
-    &lt;MudSnackbarProvider /&gt; <br />
-    <br />
-    components on every interactive page.<br />
-    <br />
-    If a render mode is not specified for a page, it defaults to Server-Side Rendering (SSR),<br />
-    similar to this page. While MudBlazor allows pages to be rendered in SSR,<br />
-    please note that interactive features, such as buttons and dropdown menus, will not be functional.
+<MudText Typo="Typo.body1" Style="max-width: 80ch; margin: auto;">
+    Bikes R Us® Inc. envisions a future where technology enhances every aspect of the business, making the cycling passion more accessible and enjoyable for everyone. This vision is centered around four key areas: Purchasing, Receiving, Servicing, and Sales. Each area is a vital cog in the machinery of Bikes R Us® Inc., and together, they will create an unparalleled experience for both employees and customers.
 </MudText>
-
+    <MudImage Src="images/gabe-and-the-gals-logo.png" Alt="Gabe and the Gals Logo" Width="300"></MudImage>
 <br />
-<MudText Typo="Typo.h5" GutterBottom="true">What's New in Blazor with the Release of .NET 9</MudText>
-<br />
+<MudText Typo="Typo.h6" GutterBottom="true">App Brought to you by Team 2 (Gabe & The Gals)</MudText>
+    <MudList T="string">
+        <MudListItem Style="text-align: center;">Cherisse Rogers — Sales & Returns</MudListItem>
+        <MudListItem Style="text-align: center;">Gabriel Pearse — Servicing</MudListItem>
+        <MudListItem Style="text-align: center;">Gursimar Kaur — Receiving</MudListItem>
+        <MudListItem Style="text-align: center;">Kelly Deng — Purchase Orders</MudListItem>
+    </MudList>
+</MudItem>
 
-<MudText Typo="Typo.h6" GutterBottom="true">Prerendering</MudText>
-<MudText Typo="Typo.body2" GutterBottom="true">
-    If you're exploring the features of .NET 9 Blazor,<br /> you might be pleasantly surprised to learn that each page is prerendered on the server,<br /> regardless of the selected render mode.<br /><br />
-    This means that you'll need to inject all necessary services on the server,<br /> even when opting for the wasm (WebAssembly) render mode.<br /><br />
-    This prerendering functionality is crucial to ensuring that WebAssembly mode feels fast and responsive,<br /> especially when it comes to initial page load times.<br /><br />
-    For more information on how to detect prerendering and leverage the RenderContext, you can refer to the following link:
-    <MudLink Href="https://github.com/dotnet/aspnetcore/issues/51468#issuecomment-1783568121" Target="_blank" Typo="Typo.body2" Color="Color.Primary">
-        More details
-    </MudLink>
-</MudText>
-
-<br />
-<MudText Typo="Typo.h6" GutterBottom="true">InteractiveAuto</MudText>
-<MudText Typo="Typo.body2">
-    A discussion on how to achieve this can be found here:
-    <MudLink Href="https://github.com/dotnet/aspnetcore/issues/51468#issue-1950424116" Target="_blank" Typo="Typo.body2" Color="Color.Primary">
-        More details
-    </MudLink>
-</MudText>
