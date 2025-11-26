@@ -1,0 +1,27 @@
+﻿@page "/Purchasing/PurchaseParts"
+﻿@using MudBlazor;
+
+<PageTitle>Search</PageTitle>
+
+<!-- Displays warning messages if errors exists -->
+@if (hasError)
+{
+    <MudAlert Elevation="2"
+              Severity="Severity.Error"
+              Dense="true">
+        <MudText Typo="Typo.h3">@errorMessage</MudText>
+        @foreach (var error in errorDetails)
+        {
+            <MudText Typo="Typo.body2">@error</MudText>
+        }
+    </MudAlert>
+}
+
+@if (hasFeedback)
+{
+    <MudAlert Elevation="2"
+              Severity="Severity.Info"
+              Dense="true">
+        <MudText Typo="Typo.h3">@feedbackMessage</MudText>
+    </MudAlert>
+}

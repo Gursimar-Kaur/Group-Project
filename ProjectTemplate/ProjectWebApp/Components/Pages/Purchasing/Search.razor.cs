@@ -76,7 +76,7 @@ namespace ProjectWebApp.Components.Pages.Purchasing
 
         private void GoToPurchase(int vendorID)
         {
-            NavigationManager.NavigateTo($"/Purchasing/Purchase/{vendorID}");
+            NavigationManager.NavigateTo($"/Purchasing/PurchaseParts/{vendorID}");
         }
         #endregion
     }
