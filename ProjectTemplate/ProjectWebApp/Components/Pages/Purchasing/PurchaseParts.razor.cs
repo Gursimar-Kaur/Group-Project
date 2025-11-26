@@ -156,42 +156,41 @@ namespace ProjectWebApp.Components.Pages.Purchasing
 
         private async Task RemovePartFromCart(int partID)
         {
-            //// clear previous error details and messages
-            //errorDetails.Clear();
-            //errorMessage = string.Empty;
-            //feedbackMessage = String.Empty;
+            // clear previous error details and messages
+            errorDetails.Clear();
+            errorMessage = string.Empty;
+            feedbackMessage = String.Empty;
 
-            //// wrap the service call in a try/catch to handle unexpected exceptions
-            //try
-            //{
-            //    var result = PurchasingService.GetPart(partID);
-            //    if (result.IsSuccess)
-            //    {
-            //        var part = result.Value;
-            //        if (part != null)
-            //        {
-            //            AvailableParts.Add(part);
-            //            AvailableParts = AvailableParts.OrderBy(x => x.Description).ToList();
+            // wrap the service call in a try/catch to handle unexpected exceptions
+            try
+            {
+                var result = PurchasingService.GetPart(partID);
+                if (result.IsSuccess)
+                {
+                    var part = result.Value;
+                    if (part != null)
+                    {
+                        AvailableParts.Add(part);
+                        AvailableParts = AvailableParts.OrderBy(x => x.Description).ToList();
 
-            //            var invoiceLine = PartsInOrder.FirstOrDefault(x => x.PartID == partID);
-            //            if (invoiceLine != null)
-            //            {
-            //                PartsInOrder.Remove(invoiceLine);
-            //            }
+                        var invoiceLine = PartsInOrder.FirstOrDefault(x => x.PartID == partID);
+                        if (invoiceLine != null)
+                        {
+                            PartsInOrder.Remove(invoiceLine);
+                        }
 
-            //        }
-            //    }
-            //    else
-            //    {
-            //        errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
-            //    }
-            //}
-            //catch (Exception ex)
-            //{
-            //    // capture any exception message for display
-            //    errorMessage = ex.Message;
-            //}
-            Console.WriteLine("hello");
+                    }
+                }
+                else
+                {
+                    errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+                }
+            }
+            catch (Exception ex)
+            {
+                // capture any exception message for display
+                errorMessage = ex.Message;
+            }
 
             await InvokeAsync(StateHasChanged);
         }

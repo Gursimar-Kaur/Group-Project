@@ -78,23 +78,23 @@ namespace PurchasingSystem.BLL
             }
             #endregion
 
-            var detail = _purchasingContext.PurchaseOrders
-                            .OrderBy(po => po.OrderDate.HasValue)
-                            .Where(po => po.VendorID == vendorID
-                                        && !po.RemoveFromViewFlag)
-                            .Select(po => new VendorDetailsView
+            var detail = _purchasingContext.Vendors
+                            .Where(v => v.VendorID == vendorID
+                                        && !v.RemoveFromViewFlag)
+                            .Select(v => new VendorDetailsView
                             {
-                                VendorID = po.VendorID,
-                                VendorName = po.Vendor.VendorName,
-                                Phone = po.Vendor.Phone,
-                                Address = po.Vendor.Address,
-                                City = po.Vendor.City,
-                                ProvinceID = po.Vendor.ProvinceID,
-                                PostalCode = po.Vendor.PostalCode,
-                                PurchaseOrderNumber = po.OrderDate == null // indicates existing active order
-                                                        ? po.PurchaseOrderNumber // if exists, then PO# created previously
-                                                        : null, // if not exist then leave PO# blank until saved
-                                RemoveFromViewFlag = po.RemoveFromViewFlag
+                                VendorID = v.VendorID,
+                                VendorName = v.VendorName,
+                                Phone = v.Phone,
+                                Address = v.Address,
+                                City = v.City,
+                                ProvinceID = v.ProvinceID,
+                                PostalCode = v.PostalCode,
+                                PurchaseOrderNumber = v.PurchaseOrders
+                                                        .Where(po => po.OrderDate == null && !po.RemoveFromViewFlag)
+                                                        .Select(po => po.PurchaseOrderNumber) // PO# == 0 if new
+                                                        .FirstOrDefault(),
+                                RemoveFromViewFlag = v.RemoveFromViewFlag
                             }).FirstOrDefault();
 
             //  If no vendors were found
@@ -230,6 +230,48 @@ namespace PurchasingSystem.BLL
 
             // return the result
             return result.WithValue(parts);
+        }
+
+        // GetPart
+        public Result<POLinesAndPartsView> GetPart(int partID)
+        {
+            var result = new Result<POLinesAndPartsView>();
+
+            #region Business Rules
+            //	These are processing rules that need to be satisfied
+            //		for valid data
+            //		rule:	partID must be valid
+            //		rule:	RemoveFromViewFlag must be false
+
+            if (partID == 0)
+            {
+                return result.AddError(new Error("Missing Information",
+                    "Please provide a valid part id."));
+            }
+            #endregion
+
+            var part = _purchasingContext.Parts
+                            .Where(p => p.PartID == partID
+                                    && !p.RemoveFromViewFlag)
+                            .Select(p => new POLinesAndPartsView
+                            {
+                                PartID = p.PartID,
+                                Description = p.Description,
+                                QuantityOnHand = p.QuantityOnHand,
+                                ReorderLevel = p.ReorderLevel,
+                                QuantityOnOrder = p.QuantityOnOrder,
+                                PurchasePrice = p.PurchasePrice,
+                                RemoveFromViewFlag = p.RemoveFromViewFlag
+                            }).FirstOrDefault();
+
+            //  If no vendors were found
+            if (part == null)
+            {
+                return result.AddError(new Error("Part Not Found", "No part could be found for the provided ID"));
+            }
+
+            //	return the result
+            return result.WithValue(part);
         }
         #endregion
     }

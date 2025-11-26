@@ -71,7 +71,7 @@
             <MudText Typo="Typo.subtitle1"><b>PO#:</b></MudText>
         </MudItem>
         <MudItem xs="12" sm="10">
-            <MudText Typo="Typo.body1">@(Detail.PurchaseOrderNumber != null ? @Detail.PurchaseOrderNumber.ToString() : "New")</MudText>
+            <MudText Typo="Typo.body1">@(Detail.PurchaseOrderNumber != 0 ? @Detail.PurchaseOrderNumber.ToString() : "New")</MudText>
         </MudItem>
     </MudGrid>
 
@@ -118,7 +118,6 @@
                         <MudTh>QOO</MudTh>
                         <MudTh>QTO</MudTh>
                         <MudTh>Price</MudTh>
-
                     </HeaderContent>
 
                     <RowTemplate Context="item">
@@ -161,22 +160,17 @@
                 
                     <HeaderContent>
                         <!-- Define the table header columns -->
+                        <MudTh></MudTh> <!-- Add to Cart Button -->
                         <MudTh>ID</MudTh>
                         <MudTh>Description</MudTh>
                         <MudTh>QOH</MudTh>
                         <MudTh>ROL</MudTh>
                         <MudTh>QOO</MudTh>
+                        <MudTh></MudTh> <!-- Empty Column so headers line up between the two tables-->
                         <MudTh>Price</MudTh>
-                        <MudTh></MudTh> <!-- Add to Cart Button -->
                     </HeaderContent>
 
                     <RowTemplate Context="item">
-                        <MudTd>@item.PartID</MudTd>
-                        <MudTd>@item.Description</MudTd>
-                        <MudTd>@item.QuantityOnHand</MudTd>
-                        <MudTd>@item.ReorderLevel</MudTd>
-                        <MudTd>@item.QuantityOnOrder</MudTd>
-                        <MudTd>@item.PurchasePrice</MudTd>
                         <MudTd>
                             <!--
                               Button to add an item to the shopping cart.
@@ -186,6 +180,13 @@
                                 <MudIcon Icon="@Icons.Material.Filled.Add"></MudIcon>
                             </MudButton>
                         </MudTd>
+                        <MudTd>@item.PartID</MudTd>
+                        <MudTd>@item.Description</MudTd>
+                        <MudTd>@item.QuantityOnHand</MudTd>
+                        <MudTd>@item.ReorderLevel</MudTd>
+                        <MudTd>@item.QuantityOnOrder</MudTd>
+                    <MudTd Class="w-20"></MudTd> <!-- Empty Column so headers line up between the two tables-->
+                        <MudTd>@item.PurchasePrice</MudTd>
                     </RowTemplate>
                 </MudTable>
         </MudItem>
