@@ -1,7 +1,7 @@
-﻿@page "/Purchasing/PurchaseParts"
+﻿@page "/Purchasing/PurchaseParts/{vendorID:int}"
 ﻿@using MudBlazor;
 
-<PageTitle>Search</PageTitle>
+<PageTitle>Purchasing Parts</PageTitle>
 
 <!-- Displays warning messages if errors exists -->
 @if (hasError)
@@ -25,3 +25,80 @@
         <MudText Typo="Typo.h3">@feedbackMessage</MudText>
     </MudAlert>
 }
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge">
+
+    <!-- Vendor Details -->
+    <MudText Typo="Typo.h5" Color="Color.Primary">Vendor Details</MudText>
+
+    <MudGrid Spacing="2" Class="mb-2">
+        <MudItem xs="12" sm="2">
+            <MudText Typo="Typo.subtitle1"><b>Vendor Name:</b></MudText>
+        </MudItem>
+        <MudItem xs="12" sm="10">
+            <MudText Typo="Typo.body1">@Detail.VendorName</MudText>
+        </MudItem>
+
+        <MudItem xs="12" sm="2">
+            <MudText Typo="Typo.subtitle1"><b>Phone:</b></MudText>
+        </MudItem>
+        <MudItem xs="12" sm="10">
+            <MudText Typo="Typo.body1">@Detail.Phone</MudText>
+        </MudItem>
+
+        <MudItem xs="12" sm="2">
+            <MudText Typo="Typo.subtitle1"><b>Address:</b></MudText>
+        </MudItem>
+        <MudItem xs="12" sm="10">
+            <MudText Typo="Typo.body1">@Detail.Address</MudText>
+        </MudItem>
+
+        <MudItem xs="12" sm="2">
+            <MudText Typo="Typo.subtitle1"><b>City:</b></MudText>
+        </MudItem>
+        <MudItem xs="12" sm="10">
+            <MudText Typo="Typo.body1">@Detail.City</MudText>
+        </MudItem>
+
+        <MudItem xs="12" sm="2">
+            <MudText Typo="Typo.subtitle1"><b>Province:</b></MudText>
+        </MudItem>
+        <MudItem xs="12" sm="10">
+            <MudText Typo="Typo.body1">@Detail.ProvinceID</MudText>
+        </MudItem>
+
+        <MudItem xs="12" sm="2">
+            <MudText Typo="Typo.subtitle1"><b>Postal Code:</b></MudText>
+        </MudItem>
+        <MudItem xs="12" sm="10">
+            <MudText Typo="Typo.body1">@Detail.PostalCode</MudText>
+        </MudItem>
+    </MudGrid>
+
+    <!-- Order Summary -->
+
+    <MudText Typo="Typo.h5" Color="Color.Primary">Order Summary</MudText>
+
+    <MudGrid Spacing="2" Class="mt-2">
+        <MudItem xs="12" sm="2">
+            <MudText Typo="Typo.subtitle1"><b>SubTotal:</b></MudText>
+        </MudItem>
+        <MudItem xs="12" sm="10">
+            <MudText Typo="Typo.body1">@Detail.VendorName</MudText>
+        </MudItem>
+
+        <MudItem xs="12" sm="2">
+            <MudText Typo="Typo.subtitle1"><b>GST:</b></MudText>
+        </MudItem>
+        <MudItem xs="12" sm="10">
+            <MudText Typo="Typo.body1">@Detail.Phone</MudText>
+        </MudItem>
+
+        <MudItem xs="12" sm="2">
+            <MudText Typo="Typo.subtitle1"><b>Total:</b></MudText>
+        </MudItem>
+        <MudItem xs="12" sm="10">
+            <MudText Typo="Typo.body1">@Detail.Address</MudText>
+        </MudItem>
+    </MudGrid>
+</MudContainer>

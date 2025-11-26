@@ -241,13 +241,13 @@ public class Library
 {
 	#region Data Context Setup
 	// The LINQPad auto-generated TypedDataContext instance used to query and manipulate data.
-	private readonly TypedDataContext _context;
+	private readonly TypedDataContext _purchasingContext;
 	// The TypedDataContext provided by LINQPad for database access.
 	// Store the injected context for use in library methods
 	// NOTE:  This constructor is simular to the constuctor in your service
 	public Library(TypedDataContext context)
 	{
-		_context = context
+		_purchasingContext = context
 					?? throw new ArgumentNullException(nameof(context));
 	}
 	#endregion
@@ -264,7 +264,7 @@ public class Library
 		
 		#endregion
 
-		var vendors = _context.Vendors
+		var vendors = _purchasingContext.Vendors
 						.Where(v => !v.RemoveFromViewFlag)
 						.Select(v => new VendorDetailsView
 						{
@@ -306,7 +306,7 @@ public class Library
 		}
 		#endregion
 
-		var detail = _context.PurchaseOrders
+		var detail = _purchasingContext.PurchaseOrders
 						.OrderBy(po => po.OrderDate.HasValue)
 						.Where(po => po.VendorID == vendorID
 									&& !po.RemoveFromViewFlag)
@@ -355,7 +355,7 @@ public class Library
 
 		var parts = new List<POLinesAndPartsView>();
 
-		var activeOrder = _context.PurchaseOrderDetails
+		var activeOrder = _purchasingContext.PurchaseOrderDetails
 									.Where(pod => pod.PurchaseOrder.VendorID == vendorID
 												&& pod.PurchaseOrder.OrderDate == null
 												&& !pod.RemoveFromViewFlag)
@@ -365,7 +365,7 @@ public class Library
 		// Creates parts list if activeOrder exists
 		if (activeOrder != null)
 		{
-			 parts = _context.PurchaseOrderDetails
+			 parts = _purchasingContext.PurchaseOrderDetails
 						.Where(pod => pod.PurchaseOrder.VendorID == vendorID
 									&& pod.PurchaseOrderID == activeOrder.PurchaseOrderID
 									&& !pod.RemoveFromViewFlag)
@@ -385,7 +385,7 @@ public class Library
 		// else new parts list is created
 		else
 		{
-			parts = _context.Parts
+			parts = _purchasingContext.Parts
 						.Where(p => p.VendorID == vendorID
 									&& ((p.ReorderLevel - (p.QuantityOnHand + p.QuantityOnOrder)) > 0)
 									&& !p.RemoveFromViewFlag)
@@ -432,9 +432,13 @@ public class Library
 		#endregion
 
 		// Selects all parts that are from the same vendor and are not a part of the order already
-		var parts = _context.Parts
+		var orderPartIDs = partsInOrder
+						.Select(p => p.PartID)
+						.ToList();
+
+		var parts = _purchasingContext.Parts
 						.Where(p => p.VendorID == vendorID
-								&& !partsInOrder.Any(x => x.PartID == p.PartID)
+								&& !orderPartIDs.Contains(p.PartID)
 								&& !p.RemoveFromViewFlag)
 						.Select(p => new POLinesAndPartsView
 						{

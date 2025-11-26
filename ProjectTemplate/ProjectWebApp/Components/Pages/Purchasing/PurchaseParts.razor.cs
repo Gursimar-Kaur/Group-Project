@@ -7,10 +7,6 @@ namespace ProjectWebApp.Components.Pages.Purchasing
     public partial class PurchaseParts
     {
         #region Fields
-        //  VendorID
-        private int vendorID = 0;
-        private int partID = 0;
-
         //  Tells us if the search has been performed
         private bool noRecords;
 
@@ -42,6 +38,9 @@ namespace ProjectWebApp.Components.Pages.Purchasing
         protected List<POLinesAndPartsView> PartsInOrder = new();
 
         protected List<POLinesAndPartsView> AvailableParts = new();
+
+        [Parameter]
+        public int vendorID { get; set; } = 0;
 
         #endregion
 

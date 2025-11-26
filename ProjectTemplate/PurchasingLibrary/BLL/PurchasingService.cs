@@ -204,9 +204,13 @@ namespace PurchasingSystem.BLL
             #endregion
 
             // Selects all parts that are from the same vendor and are not a part of the order already
+            var orderPartIDs = partsInOrder
+                        .Select(p => p.PartID)
+                        .ToList();
+
             var parts = _purchasingContext.Parts
                             .Where(p => p.VendorID == vendorID
-                                    && !partsInOrder.Any(x => x.PartID == p.PartID)
+                                    && !orderPartIDs.Contains(p.PartID)
                                     && !p.RemoveFromViewFlag)
                             .Select(p => new POLinesAndPartsView
                             {
