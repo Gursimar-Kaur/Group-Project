@@ -8,7 +8,7 @@ namespace ServicingSystem.ViewModels
 {
     public class StandardJobView
     {
-        public int StandardJobID { get; set; }
+        public int? StandardJobID { get; set; }
         public string Description { get; set; }
         public decimal StandardHours { get; set; }
         public bool RemoveFromViewFlag { get; set; }

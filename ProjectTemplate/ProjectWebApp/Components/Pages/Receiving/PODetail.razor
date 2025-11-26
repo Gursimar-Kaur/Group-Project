@@ -6,112 +6,168 @@
 
 @if (hasError)
 {
-    <MudAlert Elevation="2"
-              Severity="Severity.Error"
-              Dense="true">
-        <MudText Typo="Typo.h6">@errorMessage</MudText>
-        @foreach (var error in errorDetails)
-        {
-            <MudText Typo="Typo.body2">@error</MudText>
-        }
-    </MudAlert>
+	<MudAlert Elevation="2"
+			  Severity="Severity.Error"
+			  Dense="true">
+		<MudText Typo="Typo.h6">@errorMessage</MudText>
+		@foreach (var error in errorDetails)
+		{
+			<MudText Typo="Typo.body2">@error</MudText>
+		}
+	</MudAlert>
 }
 
 @if (hasFeedback)
 {
-    <MudAlert Elevation="2"
-              Severity="Severity.Info"
-              Dense="true">
-        <MudText Typo="Typo.body2">@feedbackMessage</MudText>
-    </MudAlert>
+	<MudAlert Elevation="2"
+			  Severity="Severity.Info"
+			  Dense="true">
+		<MudText Typo="Typo.body2">@feedbackMessage</MudText>
+	</MudAlert>
 }
+
+
 <MudForm @ref="receivingForm">
-<MudDataGrid Items="poDetail"
-             Striped="true"
-             FixedFooter="true"
-             FixedHeader="true"
-             Height="65vh">
-    <Columns>
-        <PropertyColumn Property="x => x.PartID" Title="Part ID" />
-        <PropertyColumn Property="x => x.PartDescription" Title="Description" />
-        <PropertyColumn Property="x => x.OrderQty" Title="Order Qty" />
-        <PropertyColumn Property="x => x.Outstanding" Title="Outstanding" />
-        <PropertyColumn Property="x => x.Received" Title="Received">
-            <CellTemplate>
-                <MudNumericField T="int"
-                                 Margin="Margin.Dense"
-                                 ValueChanged="@(v => { context.Item.Received = v; hasDataChanged = true; })"
-                                 Immediate="true"
-                                 HideSpinButtons="true"
-                                 Validation="@((int value) => value < 0
-                                                                ? "Received quantity cannot be negative"
-                                                            : value > context.Item.Outstanding
-                                                                ? "Received Quantity cannot be more than outstanding"
-                                                            : null)" />
-            </CellTemplate>
-        </PropertyColumn>
-        <PropertyColumn Property="x => x.Returned" Title="Returned">
-            <CellTemplate>
-                <MudNumericField T="int"
-                                 Margin="Margin.Dense"
-                                 ValueChanged="@(v => { context.Item.Returned = v; hasDataChanged = true; })"
-                                 Immediate="true"
-                                 HideSpinButtons="true"
-                                 Validation="@((int value) => value < 0
-                                                                ? "Returned quantity cannot be negative"
-                                                            : null)" />
-            </CellTemplate>
-        </PropertyColumn>
-        <PropertyColumn Property="x => x.Reason" Title="Reason">
-            <CellTemplate>
-                <MudTextField Value="context.Item.Reason"
-                              Validation="@((string value) =>  context.Item.Returned > 0 && string.IsNullOrEmpty(value)
-                                                                ? "Give a reason for return."
-                                                            : null)" 
-                              Margin="Margin.Dense"
-                              Immediate="true" />
-            </CellTemplate>
-        </PropertyColumn>
-    </Columns>
-    <PagerContent>
-        <MudDataGridPager />
-    </PagerContent>
-</MudDataGrid>
+	<MudDataGrid Items="po.PurchaseOrderDetails"
+				 Striped="true"
+				 FixedFooter="true"
+				 FixedHeader="true"
+				 Height="65vh">
+		<Columns>
+			<PropertyColumn Property="x => x.PartID" Title="Part ID" />
+			<PropertyColumn Property="x => x.PartDescription" Title="Description" />
+			<PropertyColumn Property="x => x.OrderQty" Title="Order Qty" />
+			<PropertyColumn Property="x => x.Outstanding" Title="Outstanding" />
+			<PropertyColumn Property="x => x.Received" Title="Received">
+				<CellTemplate>
+					<MudNumericField T="int"
+									 Margin="Margin.Dense"
+									 ValueChanged="@(v => { context.Item.Received = v; hasDataChanged = true; })"
+									 Immediate="true"
+									 HideSpinButtons="true"
+									 Validation="@((int value) => value < 0
+																		  ? "Received quantity cannot be negative"
+																	  : value > context.Item.Outstanding
+																		  ? "Received Quantity cannot be more than outstanding"
+																	  : null)" />
+																   				</CellTemplate>
+																   			</PropertyColumn>
+																   			<PropertyColumn Property="x => x.Returned" Title="Returned">
+																   				<CellTemplate>
+																   					<MudNumericField T="int"
+																   									 Margin="Margin.Dense"
+																   									 ValueChanged="@(v => { context.Item.Returned = v; hasDataChanged = true; })"
+																   									 Immediate="true"
+																   									 HideSpinButtons="true"
+																   									 Validation="@((int value) => value < 0
+																		  ? "Returned quantity cannot be negative"
+																	  : null)" />
+				</CellTemplate>
+			</PropertyColumn>
+			<PropertyColumn Property="x => x.Reason" Title="Reason">
+				<CellTemplate>
+					<MudTextField @bind-Value="context.Item.Reason"
+								  Margin="Margin.Dense"
+								  Immediate="true" />
+				</CellTemplate>
+			</PropertyColumn>
+		</Columns>
+		<PagerContent>
+			<MudDataGridPager />
+		</PagerContent>
+	</MudDataGrid>
 
-<MudGrid Class="mt-2">
+	<MudGrid Class="mt-2">
 
-    <!-- Row: Receive button -->
-    <MudItem xs="12" sm="4">
-        <MudButton Variant="Variant.Filled"
-                   Color="Color.Primary"
-                   OnClick="() => AddEditPO()">
-            Receive
-        </MudButton>
-    </MudItem>
+		<!-- Row: Receive button -->
+		<MudItem xs="12" sm="4">
+			<MudButton Variant="Variant.Filled"
+					   Color="Color.Primary"
+					   OnClick="() => AddEditPO()">
+				Receive
+			</MudButton>
+		</MudItem>
 
-    <MudItem xs="12" sm="4">
-        <MudButton Variant="Variant.Text"
-                   Color="Color.Secondary"
-                   OnClick="() => ResetForm()">
-            Reset
-        </MudButton>
-    </MudItem>
+		<MudItem xs="12" sm="4">
+			<MudButton Variant="Variant.Text"
+					   Color="Color.Secondary"
+					   OnClick="() => ResetForm()">
+				Reset
+			</MudButton>
+		</MudItem>
 
-    <!-- Row: Force close + Reason -->
-    
-    <MudItem xs="12" sm="4">
-        <MudButton Variant="Variant.Filled"
-                    Disabled="@(string.IsNullOrEmpty(ForceCloseReason))"
-                   Color="Color.Error"
-                   OnClick="() => ForceClose()">
-            Force Close
-        </MudButton>
-        <MudTextField @bind-Value="ForceCloseReason"
-                      Label="Reason for Force Close"
-                      Variant="Variant.Outlined"
-                      Dense="true"
-                          Style="width: 350px;" />
-     </MudItem>
-</MudGrid>
+		<!-- Row: Force close + Reason -->
+
+		<MudItem xs="12" sm="4">
+			<MudButton Variant="Variant.Filled"
+					   Disabled="@(string.IsNullOrEmpty(ForceCloseReason))"
+					   Color="Color.Error"
+					   OnClick="() => ForceClose()">
+				Force Close
+			</MudButton>
+			<MudTextField @bind-Value="ForceCloseReason"
+						  Label="Reason for Force Close"
+						  Variant="Variant.Outlined"
+						  Dense="true"
+						  Style="width: 350px;" />
+		</MudItem>
+	</MudGrid>
+
 
 </MudForm>
+
+@* Unordered Purchase Cart Items *@
+<MudContainer>
+
+	<MudPaper Elevation="4" Class="pa-4">
+		<h3>Unordered Purchase Cart Items</h3>
+
+		<MudTextField @bind-Value="UOItemDescription" Label="Enter Item Description here"
+					  Variant="Variant.Outlined" Validation="@((string value) => string.IsNullOrWhiteSpace(value)
+																		  ? "Description required" : null)">
+		</MudTextField>
+
+		<MudTextField @bind-Value="VendorPartNum" Label="Enter Vendor Part Number here"
+					  Variant="Variant.Outlined" Validation="@((string value) => string.IsNullOrWhiteSpace(value)
+																		  ? "Vendor Part Number required" : null)">
+		</MudTextField>
+
+		<MudTextField @bind-Value="quantity" Label="Enter quantity here"
+					  Variant="Variant.Outlined"
+						Validation="@((int value) => value <= 0
+																		  ? "Quantity required" : null)">
+		</MudTextField>
+		<MudButton Color="Color.Primary" OnClick="AddUnOrderedItem" Class="mt-2">
+
+			<MudIcon Icon="@Icons.Material.Filled.AddCircleOutline" />
+			Add Unordered Item
+		</MudButton>
+		<MudButton Color="Color.Primary" OnClick="ClearItems" Class="mt-2">
+
+			<MudIcon Icon="@Icons.Material.Filled.Clear" />
+			Clear
+		</MudButton>
+
+
+
+		<MudTable Items="po.UnorderedPurchaseItemCartView" Dense="true" Class="mt-4">
+			<HeaderContent>
+				<MudTh>Description</MudTh>
+				<MudTh>Vendor Part Number</MudTh>
+				<MudTh>Quantity</MudTh>
+			</HeaderContent>
+
+			<RowTemplate Context="item">
+				<MudTd>@item.Description</MudTd>
+				<MudTd>@item.VendorPartNumber</MudTd>
+				<MudTd>@item.Quantity</MudTd>
+				<MudTd>
+					<MudButton Color="Color.Error"
+							   OnClick="() => RemoveItem(item.UnorderedItemID)">
+						<MudIcon Icon="@Icons.Material.Filled.Delete" />
+					</MudButton>
+				</MudTd>
+			</RowTemplate>
+		</MudTable>
+	</MudPaper>
+</MudContainer>

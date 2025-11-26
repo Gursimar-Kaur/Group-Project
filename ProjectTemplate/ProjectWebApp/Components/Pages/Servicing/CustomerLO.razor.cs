@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyModel;
+using MudBlazor;
 using SalesReturnsSystem.BLL;
 using SalesReturnsSystem.ViewModels;
 using ServicingSystem.BLL;
@@ -28,6 +29,8 @@ namespace ProjectWebApp.Components.Pages.Servicing
         protected ServicingService ServicingService { get; set; } = default!;
         [Inject]
         protected NavigationManager NavigationManager { get; set; } = default!;
+        [Inject]
+        protected IDialogService DialogService { get; set; } = default!;
         #endregion
 
         #region Fields to hold resulting data
@@ -106,8 +109,18 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 errorMessage = ex.Message;
             }
         }
-        private void Clear()
+        private async Task Clear()
         {
+            bool? confirm = await DialogService.ShowMessageBox("Confirm Clear",
+    "Are you sure that you would like to clear? You will lose all data.",
+    yesText: "Yes", cancelText: "No");
+
+            //  true means affirmative action (e.g. "Yes")
+            //  null means the user dismissed the dialog (e.g. clicking "No" or closing the dialog)
+            if (confirm == null)
+            {
+                return;
+            }
             // clear previous error details and messages
             errorDetails.Clear();
             errorMessage = string.Empty;

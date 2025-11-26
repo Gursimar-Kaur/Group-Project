@@ -12,12 +12,14 @@ namespace ServicingSystem.BLL
 {
     public class ServicingService
     {
+        #region Setup
         private readonly eBike2025CleanContext _hogWildContext;
         public ServicingService(eBike2025CleanContext context)
         {
             _hogWildContext = context
                         ?? throw new ArgumentNullException(nameof(context));
         }
+        #endregion
         public Result<List<CustomerView>> GetCustomers(string lastName)
         {
 
@@ -58,7 +60,6 @@ namespace ServicingSystem.BLL
 
             return result.WithValue(customers);
         }
-
         public Result<List<CustomerVehicleView>> GetCustomerVehicles(int customerID)
         {
 
@@ -95,7 +96,6 @@ namespace ServicingSystem.BLL
 
             return result.WithValue(vehicles);
         }
-
         public Result<CustomerVehicleView> GetVehicle(int vehicleID)
         {
             var result = new Result<CustomerVehicleView>();
@@ -129,6 +129,40 @@ namespace ServicingSystem.BLL
 
             return result.WithValue(vehicle);
         }
+        public Result<CouponView> GetCoupon(string couponIDValue)
+        {
+            var result = new Result<CouponView>();
+
+            #region Business Rules
+
+            if (string.IsNullOrEmpty(couponIDValue))
+            {
+                return result.AddError(new Error("Missing Information", "Coupon needs needs to be provided"));
+            }
+
+            #endregion
+
+            var vehicle = _hogWildContext.Coupons
+                            .Where(c => c.CouponIDValue == couponIDValue)
+                            .Select(c => new CouponView
+                            {
+                                CouponID = c.CouponID,
+                                CouponIDValue = c.CouponIDValue,
+                                StartDate = c.StartDate,
+                                EndDate = c.EndDate,
+                                CouponDiscount = c.CouponDiscount,
+                                SalesOrService = c.SalesOrService,
+                                RemoveFromViewFlag = c.RemoveFromViewFlag
+                            })
+                            .FirstOrDefault();
+
+            if (vehicle == null)
+            {
+                return result.AddError(new Error("No Coupon", $"No coupon was found with ID: {couponIDValue}."));
+            }
+
+            return result.WithValue(vehicle);
+        }
 
         public Result<List<StandardJobView>> GetStandardJobs()
         {
@@ -153,22 +187,76 @@ namespace ServicingSystem.BLL
 
             return result.WithValue(jobs);
         }
-
-        public Result<JobView> GetJob(int jobID)
+        public Result<JobView> GetJobByID(int JobID)
         {
             var result = new Result<JobView>();
 
             #region Business Rules
 
-            if (jobID == 0)
+            if (JobID == 0)
             {
-                return result.AddError(new Error("Missing Information", "JobID must be provided"));
+                return result.AddError(new Error("Missing Information", "Vehicle must be provided"));
+            }
+
+            #endregion
+
+            var jobs = _hogWildContext.Jobs
+                        .Where(j => j.JobID == JobID
+                        && !j.RemoveFromViewFlag)
+                        .Select(x => new JobView
+                        {
+                            JobID = x.JobID,
+                            CustomerVehicleID = x.CustomerVehicleID,
+                            JobDateIn = x.JobDateIn,
+                            JobDateStarted = x.JobDateStarted,
+                            JobDateDone = x.JobDateDone,
+                            JobDateOut = x.JobDateOut,
+                            EmployeeID = x.EmployeeID,
+                            ShopRate = x.ShopRate,
+                            VehicleIdentification = x.VehicleIdentification,
+                            CouponID = x.CouponID,
+                            RemoveFromViewFlag = x.RemoveFromViewFlag,
+                            JobDetails = x.JobDetails
+                                            .Where(x => !x.RemoveFromViewFlag)
+                                            .Select(x => new JobDetailView
+                                            {
+                                                JobDetailID = x.JobDetailID,
+                                                JobID = x.JobID,
+                                                Description = x.Description,
+                                                JobHours = x.JobHours,
+                                                Comments = x.Comments,
+                                                CouponID = x.CouponID,
+                                                StatusCode = x.StatusCode,
+                                                EmployeeID = x.EmployeeID,
+                                                RemoveFromViewFlag = x.RemoveFromViewFlag
+                                            })
+                                            .ToList()
+                        })
+                        .FirstOrDefault();
+
+
+            if (jobs == null)
+            {
+                return result.AddError(new Error("No Job", $"No jobs were found with ID: {JobID}."));
+            }
+
+            return result.WithValue(jobs);
+        }
+        public Result<JobView> GetJob(string VehicleIdentification)
+        {
+            var result = new Result<JobView>();
+
+            #region Business Rules
+
+            if (string.IsNullOrEmpty(VehicleIdentification))
+            {
+                return result.AddError(new Error("Missing Information", "Vehicle must be provided"));
             }
 
             #endregion
 
             var job = _hogWildContext.Jobs
-                        .Where(j => j.JobID == jobID
+                        .Where(j => j.VehicleIdentification == VehicleIdentification
                         && !j.RemoveFromViewFlag)
                         .Select(x => new JobView
                         {
@@ -204,12 +292,11 @@ namespace ServicingSystem.BLL
 
             if (job == null)
             {
-                return result.AddError(new Error("No Job", $"No job was found with ID: {jobID}."));
+                return result.AddError(new Error("No Job", $"No jobs were found with ID: {VehicleIdentification}."));
             }
 
             return result.WithValue(job);
         }
-
         public Result<JobView> AddEditJob(JobView jobView)
         {
 
@@ -333,9 +420,8 @@ namespace ServicingSystem.BLL
 
             // SAVE CHANGES HERE
 
-            return GetJob(job.JobID);
+            return GetJobByID(job.JobID);
         }
-
         public Result<List<PartView>> GetParts()
         {
             var result = new Result<List<PartView>>();
@@ -366,6 +452,53 @@ namespace ServicingSystem.BLL
 
             return result.WithValue(parts);
         }
+        public Result<List<CategoryView>> GetPartCategories()
+        {
+            var result = new Result<List<CategoryView>>();
+
+            var categories = _hogWildContext.Categories
+                        .Where(p => !p.RemoveFromViewFlag)
+                        .Select(x => new CategoryView
+                        {
+                            CategoryID = x.CategoryID,
+                            Description = x.Description,
+                            RemoveFromViewFlag = x.RemoveFromViewFlag
+                        })
+                        .ToList();
+
+            if (categories.Count == 0)
+            {
+                return result.AddError(new Error("Database Error", "No Categories found in database"));
+            }
+
+            return result.WithValue(categories);
+        }
+        public Result<List<JobPartView>> GetJobParts()
+        {
+            var result = new Result<List<JobPartView>>();
+
+            var parts = _hogWildContext.JobParts
+                        .Where(p => !p.RemoveFromViewFlag)
+                        .Select(x => new JobPartView
+                        {
+                            JobPartID = x.JobPartID,
+                            JobID = x.JobID,
+                            PartID = x.PartID,
+                            Quantity = x.Quantity,
+                            SellingPrice = x.SellingPrice,
+                            RemoveFromViewFlag = x.RemoveFromViewFlag
+                        })
+                        .ToList();
+
+            if (parts.Count == 0)
+            {
+                return result.AddError(new Error("Database Error", "No Job Parts found in database"));
+            }
+
+            return result.WithValue(parts);
+        }
+
+
     }
 }
 

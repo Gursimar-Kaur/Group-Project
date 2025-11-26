@@ -56,9 +56,9 @@ namespace ReceivingSystem.BLL
             return result.WithValue(orders);
         }
 
-        public Result<List<PurchaseOrderDetailView>> GetOrderDetail(int orderID)
+        public Result<PurchaseOrderView> GetOrderDetail(int orderID)
         {
-            var result = new Result<List<PurchaseOrderDetailView>>();
+            var result = new Result<PurchaseOrderView>();
 
             #region Business Rules
             //	These are processing rules that need to be satisfied
@@ -72,27 +72,29 @@ namespace ReceivingSystem.BLL
 
             #endregion
 
-            var orderDetails = _hogWildContext.PurchaseOrderDetails
+            var order = _hogWildContext.PurchaseOrders
                                     .Where(o => (o.PurchaseOrderID == orderID
-                                                 && !o.RemoveFromViewFlag))
-                                    .Select(o => new PurchaseOrderDetailView
+                                                 && !o.RemoveFromViewFlag && !o.Closed))
+                                    .Select(o => new PurchaseOrderView
                                     {
-                                        PartID = o.PartID,
-                                        PartDescription = o.Part.Description,
-                                        OrderQty = o.Quantity,
-                                        Outstanding = o.Quantity - o.ReceiveOrderDetails.Sum(x => x.QuantityReceived),
-                                        //Received = o.ReceiveOrderDetails.Sum(x => x.QuantityReceived),
-                                        //Returned = o.ReturnedOrderDetails.Sum(t => t.Quantity),
-                                        //Reason = o.ReturnedOrderDetails.Select(t => t.Reason).FirstOrDefault(),
-                                    }).ToList();
+                                        PurchaseOrderID = o.PurchaseOrderID,
+                                        EmployeeID = o.EmployeeID,
+                                        PurchaseOrderDetails = o.PurchaseOrderDetails
+                                        .Select(l => new PurchaseOrderDetailView
+                                        {
+                                            PartID = l.PartID,
+                                            PartDescription = l.Part.Description,
+                                            OrderQty = l.Quantity,
+                                            Outstanding = l.Quantity - l.ReceiveOrderDetails.Sum(x => x.QuantityReceived),
+                                        }).ToList()
+                                    }).FirstOrDefault();
 
-
-            return result.WithValue(orderDetails);
+            return result.WithValue(order);
         }
 
-        public Result<List<PurchaseOrderDetailView>> AddEditOrder(PurchaseOrderView orderView, bool forceClose)
+        public Result<PurchaseOrderView> AddEditOrder(PurchaseOrderView orderView)
         {
-            var result = new Result<List<PurchaseOrderDetailView>>();
+            var result = new Result<PurchaseOrderView>();
             #region Business Rule
             //	These are processing rules that need to be satisfied for valid data
 
@@ -157,26 +159,23 @@ namespace ReceivingSystem.BLL
             var po = _hogWildContext.PurchaseOrders
                                     .FirstOrDefault(i => i.PurchaseOrderID == orderView.PurchaseOrderID
                                     && !i.RemoveFromViewFlag);
-            if (forceClose)
+            if (!string.IsNullOrEmpty(orderView.Notes))
             {
                 po.Closed = true;
                 po.Notes = orderView.Notes;
             }
             else
             {
-                foreach (PurchaseOrderDetailView purchaseOrderDetailView in orderView.PurchaseOrderDetails)
+                po.Closed = orderView.PurchaseOrderDetails.All(purchaseOrderDetailView =>
                 {
                     PurchaseOrderDetail? orderDetail = _hogWildContext.PurchaseOrderDetails
                                         .Where(i => i.PurchaseOrderID == orderView.PurchaseOrderID && i.PartID == purchaseOrderDetailView.PartID
                                                         && !i.RemoveFromViewFlag
-                                        ).Select(i => i).FirstOrDefault();
+                                        ).FirstOrDefault();
 
                     var outstanding = orderDetail.Quantity - orderDetail.ReceiveOrderDetails.Sum(r => r.QuantityReceived) - purchaseOrderDetailView.Received;
-                    if (outstanding == 0)
-                    {
-                        po.Closed = true;
-                    }
-                }
+                    return outstanding == 0;
+                });
             }
 
             if (orderView.UnorderedPurchaseItemCartView.Count() != 0)
@@ -185,39 +184,40 @@ namespace ReceivingSystem.BLL
                 {
 
                     var unorderedPurchaseItem = new UnorderedPurchaseItemCart();
-                    //unorderedPurchaseItem.ReceiveOrder = receiveOrder;
                     unorderedPurchaseItem.Description = unorderedPurchaseItemCartView.Description;
                     unorderedPurchaseItem.VendorPartNumber = unorderedPurchaseItemCartView.VendorPartNumber;
                     unorderedPurchaseItem.Quantity = unorderedPurchaseItemCartView.Quantity;
 
-                    receiveOrder.UnorderedPurchaseItemCarts.Add(unorderedPurchaseItem);//is this right ?
+                    receiveOrder.UnorderedPurchaseItemCarts.Add(unorderedPurchaseItem);
                 }
 
             }
 
-            foreach (PurchaseOrderDetailView purchaseOrderDetailView in orderView.PurchaseOrderDetails)
+            var modifiedDetails = orderView.PurchaseOrderDetails
+                               .Where(d => d.Received > 0 || d.Returned > 0)
+                               .ToList();
+            foreach (PurchaseOrderDetailView purchaseOrderDetailView in modifiedDetails)
             {
 
                 var poDetailID = _hogWildContext.PurchaseOrderDetails
                                         .FirstOrDefault(i => i.PurchaseOrderID == orderView.PurchaseOrderID
                                         && i.PartID == purchaseOrderDetailView.PartID
                                         && !i.RemoveFromViewFlag);
-
+                var part = _hogWildContext.Parts.FirstOrDefault(p => p.PartID == purchaseOrderDetailView.PartID);
                 var receiveOrderDetail = new ReceiveOrderDetail
                 {
                     PurchaseOrderDetailID = poDetailID.PurchaseOrderDetailID,
                     QuantityReceived = purchaseOrderDetailView.Received
                 };
 
-                receiveOrder.ReceiveOrderDetails.Add(receiveOrderDetail);// similarly
+                receiveOrder.ReceiveOrderDetails.Add(receiveOrderDetail);
 
                 if (purchaseOrderDetailView.Returned > 0)
                 {
                     var returnOrderDetail = new ReturnedOrderDetail
                     {
-                        //ReceiveOrder = receiveOrder,
                         PurchaseOrderDetailID = poDetailID.PurchaseOrderDetailID,
-                        ItemDescription = poDetailID.Part.Description, //itemdescription is part name & what about VendorPartNumber ?
+                        ItemDescription = part.Description, //itemdescription is part name & what about VendorPartNumber ?
                         Quantity = purchaseOrderDetailView.Returned,
                         Reason = purchaseOrderDetailView.Reason,
                     };
@@ -225,18 +225,16 @@ namespace ReceivingSystem.BLL
                     receiveOrder.ReturnedOrderDetails.Add(returnOrderDetail);
                 }
 
-                var part = _hogWildContext.Parts.FirstOrDefault(p => p.PartID == purchaseOrderDetailView.PartID);
+                
                 //partID update
                 part.QuantityOnHand = part.QuantityOnHand + purchaseOrderDetailView.Received;
                 part.QuantityOnOrder = part.QuantityOnOrder - purchaseOrderDetailView.Received;
 
-                //_hogWildContext.Parts.Update(poDetailID.Part);
             }
 
             _hogWildContext.ReceiveOrders.Add(receiveOrder);
             try
             {
-                //	NOTE: YOU CAN ONLY HAVE ONE SAVE CHANGES IN A METHOD
                 _hogWildContext.SaveChanges();
 
             }

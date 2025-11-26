@@ -15,6 +15,7 @@ namespace ServicingSystem.ViewModels
         public int QuantityOnHand { get; set; }
         public int ReorderLevel { get; set; }
         public int QuantityOnOrder { get; set; }
+        public int TempQty { get; set; } = 0;
         public int CategoryID { get; set; }
         public string Refundable { get; set; }
         public bool Discontinued { get; set; }

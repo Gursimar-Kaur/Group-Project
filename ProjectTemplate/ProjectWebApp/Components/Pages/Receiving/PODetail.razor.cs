@@ -1,9 +1,12 @@
 ﻿using BYSResults;
-using ProjectWebApp.Components;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
+using ProjectWebApp.Components;
+using ProjectWebApp.Components.Pages.Servicing;
 using ReceivingSystem.BLL;
 using ReceivingSystem.ViewModels;
+using ServicingSystem.Entities;
+using static MudBlazor.CategoryTypes;
 namespace ProjectWebApp.Components.Pages.Receiving
 {
     public partial class PODetail
@@ -18,8 +21,12 @@ namespace ProjectWebApp.Components.Pages.Receiving
         public int orderID { get; set; }
         public string ForceCloseReason { get; set; }
         private List<string> errorDetails = new List<string>();
-        public List<PurchaseOrderDetailView> poDetail = new();
+        public PurchaseOrderView po = new();
         private bool hasDataChanged = false;
+
+        private string UOItemDescription { get; set; } = string.Empty;
+        private string VendorPartNum { get; set; } = string.Empty;
+        private int quantity { get; set; } = 0;
 
 
         private MudForm receivingForm = new();
@@ -41,7 +48,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
             {
                 var result = ReceivingService.GetOrderDetail(orderID);
                 if (result.IsSuccess)
-                    poDetail = result.Value;
+                    po = result.Value;
                 else
 
                     errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
@@ -55,6 +62,11 @@ namespace ProjectWebApp.Components.Pages.Receiving
 
         public async Task AddEditPO()
         {
+            if(po.PurchaseOrderDetails.Any(i=>i.Returned > 0 && string.IsNullOrEmpty(i.Reason)))
+            {
+                errorMessage = "Any returned item must have a valid reason before submitting.";
+                return;
+            }
             if(!hasDataChanged)
             {
                 await DialogService.ShowMessageBox(
@@ -68,17 +80,14 @@ namespace ProjectWebApp.Components.Pages.Receiving
                 errorDetails.Clear();
                 errorMessage = string.Empty;
                 feedbackMessage = String.Empty;
-                var orderView = new PurchaseOrderView
-                {
-                    PurchaseOrderID = orderID,
-                    //EmployeeID = Order.e          PASS FROM PREVIOUS PAGE
-                    PurchaseOrderDetails = poDetail,
-                };
                 try
                 {
-                    var result = ReceivingService.AddEditOrder(orderView, false);
+                    var result = ReceivingService.AddEditOrder(po);
                     if (result.IsSuccess)
+                    {
                         feedbackMessage = "Data successfully saved!";
+                       
+                    }
                     else
                     {
                         errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
@@ -94,40 +103,80 @@ namespace ProjectWebApp.Components.Pages.Receiving
                 
         }
 
-        public List<PurchaseOrderDetailView> ForceClose()
+        private async Task AddUnOrderedItem()
+        {
+            if (!string.IsNullOrWhiteSpace(UOItemDescription) && !string.IsNullOrWhiteSpace(VendorPartNum) && quantity != 0)
+            {
+                int itemId = po.UnorderedPurchaseItemCartView.Any() ? po.UnorderedPurchaseItemCartView.Max(x => x.UnorderedItemID + 1) : 1;
+                po.UnorderedPurchaseItemCartView.Add(new UnorderedPurchaseItemCartView()
+                {
+                    UnorderedItemID = itemId,
+                    Description = UOItemDescription,
+                    VendorPartNumber = VendorPartNum,
+                    Quantity = quantity
+                });
+                //reset form
+                await InvokeAsync(StateHasChanged);
+                UOItemDescription = string.Empty;
+                VendorPartNum = string.Empty;
+                quantity = 0;
+            }
+            else
+            {
+                errorMessage = "One of the following is missing: Item Description, Vendor Part Number , Quantity.";
+            }
+        }
+        private void RemoveItem(int itemID)
+        {
+            var selectedItem = po.UnorderedPurchaseItemCartView.FirstOrDefault(x => x.UnorderedItemID == itemID);
+            if (selectedItem != null)
+            {
+                po.UnorderedPurchaseItemCartView.Remove(selectedItem);
+            }
+        }
+
+        private async Task ClearItems()
+        {
+            bool? result = await DialogService.ShowMessageBox(
+                    "Confirm Reset",
+                    "Are you sure you want to clear? All unsaved changes will be lost.",
+                    yesText: "Yes",
+                    cancelText: "Cancel"
+                );
+
+            if (result == true)
+            {
+                UOItemDescription = string.Empty;
+                VendorPartNum = string.Empty;
+                quantity = 0;
+            }
+        }
+
+        public void ForceClose()
         {
             errorDetails.Clear();
             errorMessage = string.Empty;
             feedbackMessage = String.Empty;
-            var orderView = new PurchaseOrderView
-            {
-                PurchaseOrderID = orderID,
-                //EmployeeID = Order.e          PASS FROM PREVIOUS PAGE
-                PurchaseOrderDetails = poDetail,
-                Notes = ForceCloseReason
-            };
+            
             try
             {
-                var result = ReceivingService.AddEditOrder(orderView, true);
+                var result = ReceivingService.AddEditOrder(po);
                 if (result.IsSuccess)
-                    return result.Value;
+                feedbackMessage = "Order has successfully been closed!";
                 else
                 {
                     errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
-                    return null;
                 }
 
             }
             catch (Exception ex)
             {
                 errorMessage = ex.Message;
-                return null;
             }
         }
 
         public async Task ResetForm()
         {
-            {
                 bool? result = await DialogService.ShowMessageBox(
                     "Confirm Reset",
                     "Are you sure you want to reset? All unsaved changes will be lost.",
@@ -140,7 +189,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
                     // Reload the page
                     NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
                 }
-            }
+            
         }
     }
 }
