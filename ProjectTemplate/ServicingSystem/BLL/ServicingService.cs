@@ -143,7 +143,7 @@ namespace ServicingSystem.BLL
             #endregion
 
             var vehicle = _hogWildContext.Coupons
-                            .Where(c => c.CouponIDValue == couponIDValue)
+                            .Where(c => c.CouponIDValue == couponIDValue && c.SalesOrService == 2)
                             .Select(c => new CouponView
                             {
                                 CouponID = c.CouponID,

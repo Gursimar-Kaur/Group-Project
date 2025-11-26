@@ -52,7 +52,7 @@
 					<RowTemplate Context="item">
 						<MudTd>@item.Description</MudTd>
 						<MudTd>@item.SellingPrice.ToString("C")</MudTd>
-						<MudTd>@item.QuantityOnHand</MudTd>
+						<MudTd>@(@item.QuantityOnHand - @item.Quantity)</MudTd>
 						<MudTd>
 							<MudNumericField T="int"
 											 Value="item.Quantity"

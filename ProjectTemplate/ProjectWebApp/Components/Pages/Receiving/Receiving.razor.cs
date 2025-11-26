@@ -57,7 +57,25 @@ namespace ProjectWebApp.Components.Pages.Receiving
 
         }
 
+        protected override async Task OnInitializedAsync()
+        {
+            await base.OnInitializedAsync();
 
+            //    clear previous error details and messages
+            errorDetails.Clear();
+            errorMessage = string.Empty;
+            feedbackMessage = string.Empty;
+
+            try
+            {
+                GetOrders();
+            }
+            catch (Exception ex)
+            {
+                //    capture any exception message for display
+                errorMessage = ex.Message;
+            }
+        }
         private void ViewOrder(int orderID)
         {
             NavigationManager.NavigateTo($"/Receiving/Receiving/{orderID}");

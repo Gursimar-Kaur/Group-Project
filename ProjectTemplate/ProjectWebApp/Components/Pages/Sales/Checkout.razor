@@ -73,7 +73,8 @@
 						   Color="Color.Success"
 						   Class="mx-3"
 						   OnClick="() => ValidateCoupon(couponCode)"
-						   StartIcon="@Icons.Material.Filled.Check">
+						   StartIcon="@Icons.Material.Filled.Check"
+						   Disabled="@saleComplete">
 					Coupon Verified
 				</MudButton>
 			}
@@ -110,7 +111,7 @@
 </MudGrid>
 
 <MudButton Variant="Variant.Filled"
-		   Color="Color.Success"
+		   Color="Color.Primary"
 		   Class="mx-3"
 		   OnClick="() => AddSale()"
 		   Disabled="@saleComplete">

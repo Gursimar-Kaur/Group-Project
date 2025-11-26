@@ -11,8 +11,14 @@ namespace SalesReturnsSystem.ViewModels
         public int SaleDetailID { get; set; }
         public int SaleID { get; set; }
         public int PartID { get; set; }
+        public string PartName { get; set; }
+        public int Returned { get; set; }
+        public string Refundable { get; set; }
         public int Quantity { get; set; }
+        public int ReturnQuantity { get; set; }
+        public string? Reason { get; set; }
         public decimal SellingPrice { get; set; }
         public bool RemoveFromViewFlag { get; set; }
+
     }
 }
