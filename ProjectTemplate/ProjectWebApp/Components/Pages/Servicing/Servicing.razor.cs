@@ -32,7 +32,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
         [Parameter]
         public string VehicleIdentification { get; set; } = default!;
 
-        private MudForm? orderEditForm;
+
         private int? selectedStandardJobId;
         public int? SelectedStandardJobId
         {
@@ -53,24 +53,29 @@ namespace ProjectWebApp.Components.Pages.Servicing
             }
         }
         private decimal Subtotal => (Job.JobParts.Sum(j => (j.Quantity * j.SellingPrice))) + (Job.JobDetails.Sum(j => (j.JobHours * 65.5M)));
-        private decimal Discount => Subtotal * (Coupon.CouponDiscount * (decimal) 0.01);
-        private decimal Gst => Subtotal * (decimal) 0.05;
+        private decimal Discount => Subtotal * (Coupon.CouponDiscount * (decimal)0.01);
+        private decimal Gst => Subtotal * (decimal)0.05;
         private decimal Total => Subtotal + Gst - Discount;
         #endregion
 
         #region Validation
-        private bool isFormValid = false;
-        private bool hasDataChanged = false;
+        private MudForm? serviceForm;
+        private MudForm? partsForm;
+        private bool isServiceFormValid = false;
+        private bool isPartsFormValid = false;
+        private bool hasServiceChanged = false;
+        private bool hasPartsChanged = false;
+        private string closeButtonText => (hasServiceChanged || hasPartsChanged) ? "Cancel" : "Close";
+        private bool CanSaveAll =>
+                     (hasServiceChanged || hasPartsChanged) &&
+                     CanSave();
         private bool CanSave()
         {
-            if (hasDataChanged)
-            {
-                return true;
-            }
-            // ADD MORE
-            return false;
+            return true;
+
+            // ADD IMPLEMENTATION
         }
-        private string closeButtonText => hasDataChanged ? "Cancel" : "Close";
+
 
         #endregion
 
@@ -84,7 +89,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
         public List<JobPartView> JobParts = default!;
         public PartView Part { get; set; } = new();
         public CouponView Coupon { get; set; } = new();
-        public List<CategoryView> PartCategories { get; set; } = new ();
+        public List<CategoryView> PartCategories { get; set; } = new();
         public StandardJobView StandardJob { get; set; } = new();
         public JobDetailView JobDetail { get; set; } = new();
         public JobView Job { get; set; } = new()
@@ -102,8 +107,8 @@ namespace ProjectWebApp.Components.Pages.Servicing
         #region Buttons
         private async Task AddService()
         {
-            await orderEditForm.Validate();
-            if (!isFormValid)
+            await serviceForm.Validate();
+            if (!isServiceFormValid)
                 return;
 
             // ensure collection is not null
@@ -116,12 +121,21 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 Comments = JobDetail.Comments
             });
 
-            hasDataChanged = true;
+            hasServiceChanged = true;
             StateHasChanged();
         }
+        private async Task OnQtyChanged(PartView item, int newValue)
+        {
+            item.TempQty = newValue;
+            await partsForm.Validate();
+            hasPartsChanged = true; // Force form state change
+            StateHasChanged(); // Ensure UI updates immediately
+        }
+
+
         private async Task Reset()
         {
-            if (hasDataChanged)
+            if (hasPartsChanged || hasServiceChanged)
             {
                 bool? result = await DialogService.ShowMessageBox("Confirm Reset",
                     "Do you wish to reset the editor?  All unsaved changes will be lost.",
@@ -167,8 +181,10 @@ namespace ProjectWebApp.Components.Pages.Servicing
                     feedbackMessage = "Data was successfully saved!";
 
                     //  reset change tracking
-                    hasDataChanged = false;
-                    orderEditForm.ResetTouched();  //  reset the touched
+                    hasServiceChanged = false;
+                    hasPartsChanged = false;
+                    partsForm.ResetTouched();
+                    serviceForm.ResetTouched();  //  reset the touched
                 }
                 else
                 {
@@ -183,7 +199,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
         }
         private async Task Cancel()
         {
-            if (hasDataChanged)
+            if (hasPartsChanged || hasServiceChanged)
             {
                 bool? result = await DialogService.ShowMessageBox("Confirm Cancel",
                     "Do you wish to close the editor?  All unsaved changes will be lost.",
@@ -210,7 +226,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 // No selection -> clear custom job
                 JobDetail = new JobDetailView();
                 StandardJob = new StandardJobView();
-                hasDataChanged = true;
+                hasServiceChanged = true;
                 return;
             }
 
@@ -222,7 +238,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 JobDetail.JobHours = selected.StandardHours;
             }
 
-            hasDataChanged = true;
+            hasServiceChanged = true;
             StateHasChanged(); // Ensure UI updates immediately
         }
         private void RemoveJobDetail(JobDetailView detail)
@@ -231,10 +247,22 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 return;
 
             Job.JobDetails.Remove(detail);
-            hasDataChanged = true;
+            hasServiceChanged = true;
 
             StateHasChanged();
         }
+        private void RemovePart(JobPartView part)
+        {
+            if (part == null)
+                return;
+
+            Parts.FirstOrDefault(x=> x.PartID == part.PartID).QuantityOnHand =+ part.Quantity;
+            Job.JobParts.Remove(part);
+            hasPartsChanged = true;
+
+            StateHasChanged();
+        }
+
         private void AddPartToJob(PartView part)
         {
             if (part.TempQty <= 0)
@@ -264,32 +292,12 @@ namespace ProjectWebApp.Components.Pages.Servicing
 
             part.TempQty = 0;
 
-            hasDataChanged = true;
+            hasPartsChanged = true;
             StateHasChanged();
         }
 
 
 
-        public void GetVehicle(int vehicleID)
-        {
-            errorDetails.Clear();
-            errorMessage = string.Empty;
-            feedbackMessage = string.Empty;
-
-            try
-            {
-                var result = ServicingService.GetVehicle(vehicleID);
-
-                if (result.IsSuccess)
-                    CustomerVehicle = result.Value;
-                else
-                    errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
-            }
-            catch (Exception ex)
-            {
-                errorMessage = ex.Message;
-            }
-        }
         public void GetStandardJobs()
         {
             errorDetails.Clear();
@@ -362,30 +370,6 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 errorMessage = ex.Message;
             }
         }
-        public void GetJobParts()
-        {
-            errorDetails.Clear();
-            errorMessage = string.Empty;
-            feedbackMessage = string.Empty;
-
-            try
-            {
-                var result = ServicingService.GetJobParts();
-
-                if (result.IsSuccess)
-                {
-                    JobParts = result.Value;
-                }
-                else
-                {
-                    errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
-                }
-            }
-            catch (Exception ex)
-            {
-                errorMessage = ex.Message;
-            }
-        }
         public void GetJob(string VIN)
         {
             errorDetails.Clear();
@@ -402,7 +386,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
                     JobDetails = Job.JobDetails;
                 }
                 else
-                { 
+                {
                     errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
                 }
             }
@@ -444,7 +428,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 _couponValid = false;
             }
 
-            if (Coupon.StartDate < DateTime.Today && DateTime.Today < Coupon.EndDate )
+            if (Coupon.StartDate < DateTime.Today && DateTime.Today < Coupon.EndDate)
             {
                 _couponValid = true;
             }

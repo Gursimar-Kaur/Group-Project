@@ -128,6 +128,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
             lastName = string.Empty;
             //  clear customer list
             Customers.Clear();
+            CustomerVehicles.Clear();
             StateHasChanged(); // ensure UI updates immediately
         }
     }
