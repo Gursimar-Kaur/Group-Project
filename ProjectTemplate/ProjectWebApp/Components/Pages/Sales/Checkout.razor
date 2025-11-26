@@ -5,9 +5,9 @@
 
 <PageTitle>Checkout | Bikes R Us</PageTitle>
 
-<NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Checkout"></NavBar>
+<NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Checkout" SaleComplete="@saleComplete"></NavBar>
 
-<MudText Typo="Typo.h3">Checkout for Customer ID: @CustomerID</MudText>
+<MudText Typo="Typo.h3" Style="text-align: center;">Checkout for Customer ID: @CustomerID</MudText>
 
 @if (hasError)
 {
@@ -66,45 +66,62 @@
 					</MudRadioGroup>
 				</MudField>
 			</MudItem>
-				<MudTextField @bind-Value="couponCode" InputType="InputType.Text" Label="Coupon Code" HelperText="Insert a coupon code. Must be verified before it can be used." Variant="Variant.Outlined" Immediate=true/>
+			<MudTextField @bind-Value="couponCode" InputType="InputType.Text" Label="Coupon Code" HelperText="Insert a coupon code. Must be verified before it can be used." Variant="Variant.Outlined" Immediate=true />
+			@if (couponFound)
+			{
+				<MudButton Variant="Variant.Filled"
+						   Color="Color.Success"
+						   Class="mx-3"
+						   OnClick="() => ValidateCoupon(couponCode)"
+						   StartIcon="@Icons.Material.Filled.Check">
+					Coupon Verified
+				</MudButton>
+			}
+			else
+			{
 				<MudButton Variant="Variant.Filled"
 						   Color="Color.Primary"
 						   Class="mx-3"
-						   OnClick="() => ValidateCoupon(couponCode)">
-					Verify Coupon
+						   OnClick="() => ValidateCoupon(couponCode)"
+						   Disabled="@saleComplete">
+					Validate Coupon
 				</MudButton>
-				<MudButton Variant="Variant.Filled"
-						   Color="Color.Secondary"
-						   Class="mx-3"
-						   OnClick="() => ClearCoupon()">
-					Clear Coupon
-				</MudButton>
+			}
+			<MudButton Variant="Variant.Filled"
+					   Color="Color.Secondary"
+					   Class="mx-3"
+					   OnClick="() => ClearCoupon()"
+					   Disabled="@saleComplete">
+				Clear Coupon
+			</MudButton>
 		</MudItem>
 	</MudGrid>
 </MudForm>
 
 <MudGrid>
-<MudItem xs="12" md="4">
-	<MudPaper Elevation="1" Class="pa-4 my-3">
+	<MudItem xs="12" md="4">
+		<MudPaper Elevation="1" Class="pa-4 my-3">
 			<MudText><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
 			<MudText><strong>Discount (@discountPercent%):</strong> @discount.ToString("C")</MudText>
 			<MudText><strong>Tax (5%):</strong> @tax.ToString("C")</MudText>
 			<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
-	</MudPaper>
-</MudItem>
+		</MudPaper>
+	</MudItem>
 </MudGrid>
 
 <MudButton Variant="Variant.Filled"
 		   Color="Color.Success"
 		   Class="mx-3"
-		   OnClick="() => GoToCart(CustomerID)">
+		   OnClick="() => AddSale()"
+		   Disabled="@saleComplete">
 	Place Order
 </MudButton>
 
 <MudButton Variant="Variant.Filled"
 		   Color="Color.Error"
 		   Class="mx-3"
-		   OnClick="() => GoToCart(CustomerID)">
+		   OnClick="() => CancelSale()"
+		   Disabled="@saleComplete">
 	Cancel
 </MudButton>
 
@@ -113,7 +130,8 @@
 	<MudButton Variant="Variant.Filled"
 			   Color="Color.Secondary"
 			   Class="mx-3"
-			   OnClick="() => GoToCart(CustomerID)">
+			   OnClick="() => GoToCart(CustomerID)"
+			   Disabled="@saleComplete">
 		Back
 	</MudButton>
 </MudItem>
@@ -155,11 +173,12 @@
 	/// </summary>
 	private List<PartSelectView> shoppingCart { get; set; } = new List<PartSelectView>();
 	private CouponView coupon { get; set; } = new();
-	private SaleView newSale { get; set; } = new();
-	private SaleDetailView saleDetails { get; set; } = new();
 
 	private string[] paymentTypes = ["M", "D", "C"];
 	private string selectedPayment = string.Empty;
+
+	public bool couponFound = false,
+				saleComplete = false;
 
 	private string couponCode = string.Empty;
 
@@ -167,8 +186,6 @@
 			tax,
 			discount,
 			total;
-
-	private string checkmark;
 
 	private int discountPercent;
 
@@ -183,6 +200,8 @@
 	protected NavigationManager NavigationManager { get; set; } = default!;
 	[Inject]
 	protected SalesReturnsService SalesReturnsService { get; set; } = default!;
+	[Inject]
+	protected IDialogService DialogService { get; set; } = default!;
 
 	[Parameter]
 	public int CustomerID { get; set; } = 0;
@@ -217,9 +236,68 @@
 
 		if (firstRender && cartEditForm is not null)
 		{
-			// Force all validators (including ValidateQuantity) to run on initial load
 			await cartEditForm.Validate();
 		}
+	}
+
+	private async Task AddSale()
+	{
+		bool? confirmation = await DialogService.ShowMessageBox("Confirm Add Sale",
+		"Are you sure you want to add this sale? No changes can be made once sale is confirmed.",
+		yesText: "Yes", cancelText: "No");
+
+		if (confirmation == null)
+		{
+			return;
+		}
+
+		ClearFeedback();
+		SaleView newSale = new();
+		// set up sale object with necessary information
+		newSale.CustomerID = CustomerID;
+		// TODO in deliverable 2: change this to actually access the employee info
+		newSale.EmployeeID = "1cb0fd7e-510a-4cb4-a23b-c20339846c68";
+		if (couponFound)
+		{
+			newSale.CouponID = coupon.CouponID;
+		}
+		newSale.PaymentType = selectedPayment;
+
+		// set up sale detail views for each part in the cart
+		foreach (var part in shoppingCart)
+		{
+			SaleDetailView saleDetailView = new();
+			saleDetailView.PartID = part.PartID;
+			saleDetailView.Quantity = part.Quantity;
+			newSale.SaleDetails.Add(saleDetailView);
+		}
+
+		try
+		{
+			var result = SalesReturnsService.AddSale(newSale);
+			if (result.IsSuccess)
+			{ 
+				newSale = result.Value;
+				feedbackMessage = $"Sale with ID {newSale.SaleID} was successfully saved!";
+				shoppingCart.Clear();
+				CartState.Cart = shoppingCart;
+				saleComplete = true;
+			}
+			else
+			{
+				// TODO: remove for deliverable 2
+				if (result.Errors.Any(e => e.Code == "Changes Saved Theoretically"))
+				{
+					saleComplete = true;
+				}
+				errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+			}
+		}
+		catch (Exception ex)
+		{
+			errorMessage = ex.Message;
+		}
+		await InvokeAsync(StateHasChanged);
 	}
 
 	private void ValidateCoupon(string couponCode)
@@ -229,14 +307,12 @@
 			var result = SalesReturnsService.GetCoupon(couponCode);
 			if (result.IsSuccess)
 			{
-				feedbackMessage = string.Empty;
-				errorMessage = string.Empty;
-				errorDetails.Clear();
+				ClearFeedback();
 				coupon = result.Value;
 				if (currentDate >= coupon.StartDate && currentDate <= coupon.EndDate)
 				{
 					feedbackMessage = $"Coupon {coupon.CouponIDValue} has been successfully verified for a discount of {coupon.CouponDiscount}%!";
-					checkmark = "@Icons.Material.Filled.CheckCircle";
+					couponFound = true;
 					discountPercent = coupon.CouponDiscount;
 					discount = subtotal * (decimal)coupon.CouponDiscount / 100;
 					total = discount > 0 ? total - discount : total;
@@ -260,11 +336,10 @@
 
 	private void ClearCoupon()
 	{
-		feedbackMessage = string.Empty;
-		errorMessage = string.Empty;
-		errorDetails.Clear();
+		ClearFeedback();
 		couponCode = string.Empty;
-		checkmark = string.Empty;
+		couponFound = false;
+		discountPercent = 0;
 		discount = 0;
 		calculateTotals();
 	}
@@ -283,25 +358,6 @@
 	// Navigation Methods
 
 	/// <summary>
-	/// Saves cart and goes to product select page.
-	/// </summary>
-	private void GoToProductSelect(int customerID)
-	{
-		CartState.Cart = shoppingCart;
-		NavigationManager.NavigateTo($"/Sales/ProductSelect/{customerID}");
-	}
-
-	/// <summary>
-	/// Saves cart and goes to checkout page.
-	/// </summary>
-	/// <param name="customerID"></param>
-	private void GoToCartCheckOut(int customerID)
-	{
-		CartState.Cart = shoppingCart;
-		NavigationManager.NavigateTo($"/Sales/Checkout/{customerID}");
-	}
-
-	/// <summary>
 	/// Saves cart state and goes to to cart page.
 	/// </summary>
 	/// <param name="customerID"></param>
@@ -312,13 +368,35 @@
 	}
 
 	/// <summary>
-	/// Deletes cart state (cancels sale) and returns to customer select.
+	/// Deletes cart state (cancels sale) and returns to customer select. Prompts user if data will be lost.
 	/// </summary>
 	/// <param name="customerID"></param>
-	private void CancelSale()
+	private async Task CancelSale()
 	{
-		CartState.Cart.Clear();
-		NavigationManager.NavigateTo($"/Sales/CustomerSearch");
+		if (shoppingCart.Count > 0)
+		{
+			bool? answer = await DialogService.ShowMessageBox("Confirm Cancel",
+				"Do you wish to cancel the sale and return to the home page?  All unsaved changes will be lost.",
+				yesText: "Yes", cancelText: "No");
+
+			if (answer == null)
+			{
+				return;
+			}
+		}
+		shoppingCart.Clear();
+		CartState.Cart = shoppingCart;
+		NavigationManager.NavigateTo($"/");
+	}
+
+	///  <summary>
+	/// Helper method to clean up code a bit by clearing all feedback.
+	/// </summary>
+	private void ClearFeedback()
+	{
+		feedbackMessage = string.Empty;
+		errorMessage = string.Empty;
+		errorDetails.Clear();
 	}
 
 	#endregion

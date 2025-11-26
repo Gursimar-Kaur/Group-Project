@@ -7,7 +7,7 @@
 
 <NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Cart"></NavBar>
 
-<MudText Typo="Typo.h3">Shopping Cart for Customer ID: @CustomerID</MudText>
+<MudText Typo="Typo.h3" Style="text-align: center;">Shopping Cart for Customer ID: @CustomerID</MudText>
 
 @if (hasError)
 {
@@ -232,16 +232,6 @@
 	{
 		CartState.Cart = shoppingCart;
 		NavigationManager.NavigateTo($"/Sales/Checkout/{customerID}");
-	}
-
-	/// <summary>
-	/// Saves cart state and goes to to cart page.
-	/// </summary>
-	/// <param name="customerID"></param>
-	private void GoToCart(int customerID)
-	{
-		CartState.Cart = shoppingCart;
-		NavigationManager.NavigateTo($"/Sales/Cart/{customerID}");
 	}
 
 	/// <summary>

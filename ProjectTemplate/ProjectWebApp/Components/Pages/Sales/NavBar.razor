@@ -6,7 +6,7 @@
 	<MudButton Variant="Variant.Text"
 			   Color="Color.Dark"
 			   Class="mx-3"
-			   OnClick="() => CancelSale()"
+			   OnClick="() => GoToCustomerSearch(CustomerID)"
 			   Disabled="@(pageName == "Customer Search")">
 		Customer Search
 	</MudButton>
@@ -14,27 +14,28 @@
 			   Color="Color.Dark"
 			   Class="mx-3"
 			   OnClick="() => GoToProductSelect(CustomerID)"
-			   Disabled="@(pageName == "Product Select" || CustomerID == 0)">
+			   Disabled="@(pageName == "Product Select" || CustomerID == 0 || SaleComplete)">
 		Product Selection
 	</MudButton>
 	<MudButton Variant="Variant.Text"
 			   Color="Color.Dark"
 			   Class="mx-3"
 			   OnClick="() => GoToCart(CustomerID)"
-			   Disabled="@(shoppingCart.Count == 0 || pageName == "Cart" || CustomerID == 0)">
+			   Disabled="@(shoppingCart.Count == 0 || pageName == "Cart" || CustomerID == 0 || SaleComplete)">
 		Shopping Cart
 	</MudButton>
 	<MudButton Variant="Variant.Text"
 			   Color="Color.Dark"
 			   Class="mx-3"
 			   OnClick="() => GoToCartCheckOut(CustomerID)"
-			   Disabled="@(shoppingCart.Count == 0 || pageName == "Checkout" || CustomerID == 0)">
+			   Disabled="@(shoppingCart.Count == 0 || pageName == "Checkout" || CustomerID == 0 || SaleComplete)">
 		Checkout
 	</MudButton>
 	<MudButton Variant="Variant.Text"
 			   Color="Color.Error"
 			   Class="mx-3"
-			   OnClick="() => CancelSale()">
+			   OnClick="() => CancelSale()"
+			   Disabled="SaleComplete">
 		Cancel Sale
 	</MudButton>
 </MudItem>
@@ -46,6 +47,8 @@
 	public int CustomerID { get; set; }
 	[Parameter]
 	public List<PartSelectView> shoppingCart { get; set; } = new();
+	[Parameter]
+	public bool SaleComplete { get; set; }
 
 	[Inject]
 	protected CartState CartState { get; set; } = default!;
@@ -57,6 +60,14 @@
 	protected IDialogService DialogService { get; set; } = default!;
 
 	// Navigation Methods
+	/// <summary>
+	/// Saves cart state and goes to to customer search.
+	/// </summary>
+	private void GoToCustomerSearch(int customerID)
+	{
+		CartState.Cart = shoppingCart;
+		NavigationManager.NavigateTo($"/Sales/CustomerSearch");
+	}
 
 	/// <summary>
 	/// Saves cart and goes to product select page.
@@ -96,7 +107,7 @@
 		if (shoppingCart.Count > 0)
 		{
 			bool? answer = await DialogService.ShowMessageBox("Confirm Cancel",
-				"Do you wish to cancel the sale and return to customer search?  All unsaved changes will be lost.",
+				"Do you wish to cancel the sale and return to the home page?  All unsaved changes will be lost.",
 				yesText: "Yes", cancelText: "No");
 
 			if (answer == null)
@@ -106,7 +117,7 @@
 		}
 		shoppingCart.Clear();
 		CartState.Cart = shoppingCart;
-		NavigationManager.NavigateTo($"/Sales/CustomerSearch");
+		NavigationManager.NavigateTo($"/");
 	}
 
 }

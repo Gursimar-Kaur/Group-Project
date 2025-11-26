@@ -12,7 +12,7 @@
 
 <NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Product Select"></NavBar>
 
-<MudText Typo="Typo.h3">ProductSelect for Customer ID: @CustomerID</MudText>
+<MudText Typo="Typo.h3" Style="text-align: center;">ProductSelect for Customer ID: @CustomerID</MudText>
 
 @if (hasError)
 {
@@ -187,6 +187,7 @@ else
 
 	private List<PartSelectView> partsList { get; set; } = new();
 	private List<PartSelectView> shoppingCart { get; set; } = new();
+
 	private int categoryID = 0;
 	#endregion
 
@@ -211,10 +212,6 @@ else
 	protected override async Task OnInitializedAsync()
 	{
 		await base.OnInitializedAsync();
-		// Clear previous error and feedback messages
-		errorDetails.Clear();
-		errorMessage = string.Empty;
-		feedbackMessage = string.Empty;
 
 		var result = SalesReturnsService.GetCategories();
 		if (result.IsSuccess)
@@ -228,7 +225,7 @@ else
 
 		try
 		{
-			// If we have a cart in the state, copy it into our local list
+			// If a cart in the state, copy it to local list
 			if (CartState.Cart != null)
 			{
 				shoppingCart = CartState.Cart.ToList();
@@ -276,9 +273,7 @@ else
 	private void GetParts()
 	{
 		// clear previous error details and messages
-		errorDetails.Clear();
-		errorMessage = string.Empty;
-		feedbackMessage = string.Empty;
+		ClearFeedback();
 
 		try
 		{
@@ -339,9 +334,7 @@ else
 				return;
 			}
 		}
-		errorDetails.Clear();
-		errorMessage = string.Empty;
-		feedbackMessage = string.Empty;
+		ClearFeedback();
 		shoppingCart.Clear();
 		existingCartItems.Clear();
 		partsList.Clear();
@@ -384,15 +377,6 @@ else
 	// Navigation Methods
 
 	/// <summary>
-	/// Saves cart and goes to product select page.
-	/// </summary>
-	private void GoToProductSelect(int customerID)
-	{
-		CartState.Cart = shoppingCart;
-		NavigationManager.NavigateTo($"/Sales/ProductSelect/{customerID}");
-	}
-
-	/// <summary>
 	/// Saves cart and goes to checkout page.
 	/// </summary>
 	/// <param name="customerID"></param>
@@ -421,6 +405,16 @@ else
 		shoppingCart.Clear();
 		CartState.Cart = shoppingCart;
 		NavigationManager.NavigateTo($"/Sales/CustomerSearch");
+	}
+
+	///  <summary>
+	/// Helper method to clean up code a bit by clearing all feedback.
+	/// </summary>
+	private void ClearFeedback()
+	{
+		feedbackMessage = string.Empty;
+		errorMessage = string.Empty;
+		errorDetails.Clear();
 	}
 
 

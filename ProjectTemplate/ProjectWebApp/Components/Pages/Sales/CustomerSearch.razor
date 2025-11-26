@@ -127,6 +127,11 @@ else
     protected SalesReturnsService SalesReturnsService { get; set; } = default!;
     [Inject]
     protected NavigationManager NavigationManager { get; set; } = default!;
+    [Inject]
+    protected IDialogService DialogService { get; set; } = default!;
+
+    [Parameter]
+    public int CustomerID { get; set; } = 0;
 
     protected List<CustomerSelectView> CustomerSelectViews { get; set; } = new();
     private List<PartSelectView> shoppingCart { get; set; } = new();
@@ -136,9 +141,7 @@ else
     private void Search()
     {
         //	clear the previous error details and messages
-        errorDetails.Clear();
-        errorMessage = string.Empty;
-        feedbackMessage = string.Empty;
+        ClearFeedback();
 
         //  clear customer list
         CustomerSelectViews.Clear();
@@ -171,9 +174,7 @@ else
     private void Clear()
     {
         // clear previous error details and messages
-        errorDetails.Clear();
-        errorMessage = string.Empty;
-        feedbackMessage = string.Empty;
+        ClearFeedback();
         noRecords = false;
         phoneNumber = string.Empty;
         name = string.Empty;
@@ -185,16 +186,33 @@ else
     }
 
     // select selected customer
-    private void SelectCustomer(int selectedCustomerID)
+    private async Task SelectCustomer(int selectedCustomerID)
     {
-        if (customerID > 0)
+        if (CustomerID > 0 && shoppingCart.Count > 0)
         {
-            // TODO: add warning dialog if changing customers as data will be erased
+                bool? answer = await DialogService.ShowMessageBox("Confirm Select Customer",
+                    "If you select a new customer, the current cart will be reset and unsaved changes will be lost. Do you wish to continue?",
+                    yesText: "Yes", cancelText: "No");
+
+                if (answer == null)
+                {
+                    return;
+                }
             shoppingCart.Clear();
             CartState.Cart = shoppingCart;
         }
         customerID = selectedCustomerID;
         NavigationManager.NavigateTo($"/Sales/ProductSelect/{customerID}");
+    }
+
+    ///  <summary>
+    /// Helper method to clean up code a bit by clearing all feedback.
+    /// </summary>
+    private void ClearFeedback()
+    {
+        feedbackMessage = string.Empty;
+        errorMessage = string.Empty;
+        errorDetails.Clear();
     }
     #endregion
 }
