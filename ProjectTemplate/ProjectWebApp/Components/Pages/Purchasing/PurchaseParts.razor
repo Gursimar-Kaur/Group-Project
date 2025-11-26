@@ -31,7 +31,7 @@
     <!-- Vendor Details -->
     <MudText Typo="Typo.h5" Color="Color.Primary">Vendor Details</MudText>
 
-    <MudGrid Spacing="2" Class="mb-2">
+    <MudGrid Spacing="2" Class="mb-3">
         <MudItem xs="12" sm="2">
             <MudText Typo="Typo.subtitle1"><b>Vendor Name:</b></MudText>
         </MudItem>
@@ -68,37 +68,126 @@
         </MudItem>
 
         <MudItem xs="12" sm="2">
-            <MudText Typo="Typo.subtitle1"><b>Postal Code:</b></MudText>
+            <MudText Typo="Typo.subtitle1"><b>PO#:</b></MudText>
         </MudItem>
         <MudItem xs="12" sm="10">
-            <MudText Typo="Typo.body1">@Detail.PostalCode</MudText>
+            <MudText Typo="Typo.body1">@(Detail.PurchaseOrderNumber != null ? @Detail.PurchaseOrderNumber.ToString() : "New")</MudText>
         </MudItem>
     </MudGrid>
 
     <!-- Order Summary -->
-
     <MudText Typo="Typo.h5" Color="Color.Primary">Order Summary</MudText>
 
-    <MudGrid Spacing="2" Class="mt-2">
+    <MudGrid Spacing="2" Class="mb-3">
         <MudItem xs="12" sm="2">
             <MudText Typo="Typo.subtitle1"><b>SubTotal:</b></MudText>
         </MudItem>
         <MudItem xs="12" sm="10">
-            <MudText Typo="Typo.body1">@Detail.VendorName</MudText>
+            <MudText Typo="Typo.body1">@SubTotal</MudText>
         </MudItem>
 
         <MudItem xs="12" sm="2">
             <MudText Typo="Typo.subtitle1"><b>GST:</b></MudText>
         </MudItem>
         <MudItem xs="12" sm="10">
-            <MudText Typo="Typo.body1">@Detail.Phone</MudText>
+            <MudText Typo="Typo.body1">@GST</MudText>
         </MudItem>
 
         <MudItem xs="12" sm="2">
             <MudText Typo="Typo.subtitle1"><b>Total:</b></MudText>
         </MudItem>
         <MudItem xs="12" sm="10">
-            <MudText Typo="Typo.body1">@Detail.Address</MudText>
+            <MudText Typo="Typo.body1">@Total</MudText>
+        </MudItem>
+    </MudGrid>
+
+    <MudGrid Class="mt-3">
+        <!-- First column: Parts In Order  -->
+        <MudItem xs="12" md="12">
+                <MudText Typo="Typo.h5" Color="Color.Primary">Parts In Order</MudText>
+
+                <!-- displays items currently in the shopping cart. -->
+                <MudTable Items="PartsInOrder" Dense="true" Striped="true">
+
+                    <HeaderContent>
+                        <MudTh></MudTh> <!-- Remove From Cart Button -->
+                        <MudTh>ID</MudTh>
+                        <MudTh>Description</MudTh>
+                        <MudTh>QOH</MudTh>
+                        <MudTh>ROL</MudTh>
+                        <MudTh>QOO</MudTh>
+                        <MudTh>QTO</MudTh>
+                        <MudTh>Price</MudTh>
+
+                    </HeaderContent>
+
+                    <RowTemplate Context="item">
+                        <MudTd>
+                            <!--
+                              Button to remove the item from the cart.
+                              Calls RemovePartFromCart passing the PartID.
+                              Uses a red (Error) color to indicate a destructive action.
+                            -->
+                            <MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)">
+                                <MudIcon Icon="@Icons.Material.Filled.Clear"></MudIcon>
+                            </MudButton>
+                        </MudTd>
+                        <!-- Display each shopping cart item -->
+                        <MudTd>@item.PartID</MudTd>
+                        <MudTd>@item.Description</MudTd>
+                        <MudTd>@item.QuantityOnHand</MudTd>
+                        <MudTd>@item.ReorderLevel</MudTd>
+                        <MudTd>@item.QuantityOnOrder</MudTd>
+                        <MudTd>
+                            <!-- Editable quantity using two-way binding -->
+                            <MudNumericField T="int"
+                                             @bind-Value="item.QuantityToOrder"
+                                             Min="0"
+                                             Max="999"
+                                             HideSpinButtons="false"
+                                             Class="w-20" />
+                        </MudTd>
+                        <MudTd>@item.PurchasePrice</MudTd>
+                    </RowTemplate>
+                </MudTable>
+        </MudItem>
+
+        <!-- Second column: Available Parts  -->
+        <MudItem xs="12" md="12">
+                <MudText Typo="Typo.h5" Color="Color.Primary">Available Parts</MudText>
+
+                <!-- First table: displays available inventory items. -->
+                <MudTable Items="AvailableParts" Dense="true" Striped="true">
+                
+                    <HeaderContent>
+                        <!-- Define the table header columns -->
+                        <MudTh>ID</MudTh>
+                        <MudTh>Description</MudTh>
+                        <MudTh>QOH</MudTh>
+                        <MudTh>ROL</MudTh>
+                        <MudTh>QOO</MudTh>
+                        <MudTh>Price</MudTh>
+                        <MudTh></MudTh> <!-- Add to Cart Button -->
+                    </HeaderContent>
+
+                    <RowTemplate Context="item">
+                        <MudTd>@item.PartID</MudTd>
+                        <MudTd>@item.Description</MudTd>
+                        <MudTd>@item.QuantityOnHand</MudTd>
+                        <MudTd>@item.ReorderLevel</MudTd>
+                        <MudTd>@item.QuantityOnOrder</MudTd>
+                        <MudTd>@item.PurchasePrice</MudTd>
+                        <MudTd>
+                            <!--
+                              Button to add an item to the shopping cart.
+                              Calls AddPartToCart and passes the PartID for that item.
+                            -->
+                            <MudButton Color="Color.Primary" OnClick="() => AddPartToCart(item.PartID)">
+                                <MudIcon Icon="@Icons.Material.Filled.Add"></MudIcon>
+                            </MudButton>
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
         </MudItem>
     </MudGrid>
 </MudContainer>

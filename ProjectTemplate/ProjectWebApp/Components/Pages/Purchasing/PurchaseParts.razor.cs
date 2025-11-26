@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
+using ProjectWebApp.Components.Pages.Receiving;
 using PurchasingSystem.BLL;
 using PurchasingSystem.ViewModels;
 
@@ -7,6 +8,10 @@ namespace ProjectWebApp.Components.Pages.Purchasing
     public partial class PurchaseParts
     {
         #region Fields
+        private decimal SubTotal => PartsInOrder.Sum(p => p.QuantityToOrder * p.PurchasePrice);
+        private decimal GST => SubTotal * (decimal)0.05;
+        private decimal Total => SubTotal + GST;
+
         //  Tells us if the search has been performed
         private bool noRecords;
 
@@ -126,6 +131,69 @@ namespace ProjectWebApp.Components.Pages.Purchasing
             {
                 errorMessage = ex.Message;
             }
+        }
+
+        private async Task AddPartToCart(int partID)
+        {
+            var part = AvailableParts.FirstOrDefault(x => x.PartID == partID);
+            if (part != null)
+            {
+                var invoiceLine = new POLinesAndPartsView();
+                invoiceLine.PartID = partID;
+                invoiceLine.Description = part.Description;
+                invoiceLine.QuantityOnHand = part.QuantityOnHand;
+                invoiceLine.ReorderLevel = part.ReorderLevel;
+                invoiceLine.QuantityOnOrder = part.QuantityOnOrder;
+                invoiceLine.QuantityToOrder = 0;
+                invoiceLine.PurchasePrice = part.PurchasePrice;
+
+                PartsInOrder.Add(invoiceLine);
+                AvailableParts.Remove(part);
+            }
+
+            await InvokeAsync(StateHasChanged);
+        }
+
+        private async Task RemovePartFromCart(int partID)
+        {
+            //// clear previous error details and messages
+            //errorDetails.Clear();
+            //errorMessage = string.Empty;
+            //feedbackMessage = String.Empty;
+
+            //// wrap the service call in a try/catch to handle unexpected exceptions
+            //try
+            //{
+            //    var result = PurchasingService.GetPart(partID);
+            //    if (result.IsSuccess)
+            //    {
+            //        var part = result.Value;
+            //        if (part != null)
+            //        {
+            //            AvailableParts.Add(part);
+            //            AvailableParts = AvailableParts.OrderBy(x => x.Description).ToList();
+
+            //            var invoiceLine = PartsInOrder.FirstOrDefault(x => x.PartID == partID);
+            //            if (invoiceLine != null)
+            //            {
+            //                PartsInOrder.Remove(invoiceLine);
+            //            }
+
+            //        }
+            //    }
+            //    else
+            //    {
+            //        errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+            //    }
+            //}
+            //catch (Exception ex)
+            //{
+            //    // capture any exception message for display
+            //    errorMessage = ex.Message;
+            //}
+            Console.WriteLine("hello");
+
+            await InvokeAsync(StateHasChanged);
         }
 
         #endregion
