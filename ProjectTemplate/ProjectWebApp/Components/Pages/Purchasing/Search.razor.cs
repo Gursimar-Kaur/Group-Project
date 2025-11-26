@@ -73,5 +73,12 @@ namespace ProjectWebApp.Components.Pages.Purchasing
                 errorMessage = ex.Message;
             }
         }
+
+        private void GoToPurchase(int vendorID)
+        {
+            NavigationManager.NavigateTo($"/Purchasing/Purchase/{vendorID}");
+        }
+        #endregion
     }
+
 }

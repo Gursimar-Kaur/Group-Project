@@ -1,5 +1,75 @@
-﻿<h3>Search</h3>
+﻿@page "/Purchasing/Search"
+﻿@using MudBlazor;
 
-@code {
+<PageTitle>Search</PageTitle>
 
+<!-- Displays warning messages if errors exists -->
+@if (hasError)
+{
+    <MudAlert Elevation="2"
+              Severity="Severity.Error"
+              Dense="true">
+        <MudText Typo="Typo.h3">@errorMessage</MudText>
+        @foreach (var error in errorDetails)
+        {
+            <MudText Typo="Typo.body2">@error</MudText>
+        }
+    </MudAlert>
 }
+
+@if (hasFeedback)
+{
+    <MudAlert Elevation="2"
+              Severity="Severity.Info"
+              Dense="true">
+        <MudText Typo="Typo.h3">@feedbackMessage</MudText>
+    </MudAlert>
+}
+
+<!-- Displays Vendor Table -->
+<MudContainer MaxWidth="MaxWidth.ExtraLarge">
+
+    @* <MudPaper Elevation="4" Class="pa-4"> *@
+
+        <MudText Typo="Typo.h3">Vendor</MudText>
+
+        <MudTable Items="Vendors" Dense="true" Class="mt-4" Striped="true">
+            <HeaderContent>
+                <!--
+                    Defines the column headers for the table.
+                -->
+                <MudTh>Action</MudTh>
+                <MudTh>Company</MudTh>
+                <MudTh>Street Address</MudTh>
+                <MudTh>City</MudTh>
+                <MudTh>Province</MudTh>
+                <MudTh>Postal Code</MudTh>
+                <MudTh>Phone</MudTh>
+            </HeaderContent>
+
+
+            <RowTemplate Context="item">
+                <!--
+                    Action column: Select button.
+                    Calls GoToPurchase with the selected vendor's ID.
+                -->
+                <MudTd>
+                    <MudButton  Variant="Variant.Filled"
+                                Color="Color.Primary"
+                                OnClick="() => GoToPurchase(item.VendorID)">
+                        Select
+                    </MudButton>
+                </MudTd>
+
+                <!-- Display customer details -->
+                <MudTd>@item.VendorName</MudTd>
+                <MudTd>@item.Address</MudTd>
+                <MudTd>@item.City</MudTd>
+                <MudTd>@item.ProvinceID</MudTd>
+                <MudTd>@item.PostalCode</MudTd>
+                <MudTd>@item.Phone</MudTd>
+
+            </RowTemplate>
+        </MudTable>
+    @* </MudPaper> *@
+</MudContainer>
