@@ -225,7 +225,7 @@ namespace ReceivingSystem.BLL
                     receiveOrder.ReturnedOrderDetails.Add(returnOrderDetail);
                 }
 
-                
+
                 //partID update
                 part.QuantityOnHand = part.QuantityOnHand + purchaseOrderDetailView.Received;
                 part.QuantityOnOrder = part.QuantityOnOrder - purchaseOrderDetailView.Received;
