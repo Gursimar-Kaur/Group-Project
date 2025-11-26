@@ -183,10 +183,10 @@
 
 	private string couponCode = string.Empty;
 
-	private decimal subtotal,
-			tax,
-			discount,
-			total;
+	private decimal subtotal => shoppingCart.Sum(x => x.ExtPrice);
+	private decimal tax => shoppingCart.Sum(x => x.ExtPrice * (decimal)0.05);
+	private decimal discount;
+	private decimal total => discount > 0 ? subtotal + tax - discount : subtotal + tax;
 
 	private int discountPercent;
 
@@ -220,7 +220,6 @@
 		if (CartState.Cart != null)
 		{
 			shoppingCart = CartState.Cart.ToList();
-			calculateTotals();
 		}
 
 		await InvokeAsync(StateHasChanged);
@@ -316,7 +315,6 @@
 					couponFound = true;
 					discountPercent = coupon.CouponDiscount;
 					discount = subtotal * (decimal)coupon.CouponDiscount / 100;
-					total = discount > 0 ? total - discount : total;
 				}
 				else
 				{
@@ -342,18 +340,6 @@
 		couponFound = false;
 		discountPercent = 0;
 		discount = 0;
-		calculateTotals();
-	}
-
-	/// <summary>
-	/// Calculates subtotal, discount, tax, and total according to the items in the shopping cart.
-	/// </summary>
-	private async void calculateTotals()
-	{
-		subtotal = shoppingCart.Sum(x => x.ExtPrice);
-		tax = shoppingCart.Sum(x => x.ExtPrice * (decimal)0.05);
-		total = subtotal + tax;
-		total = discount > 0 ? total - discount : total;
 	}
 
 	// Navigation Methods

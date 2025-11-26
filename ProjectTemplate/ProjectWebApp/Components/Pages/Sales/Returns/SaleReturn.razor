@@ -102,7 +102,7 @@
 									 Immediate="true"
 									 Class="w-20"
 									 Min="0"
-								     Max="@(context.Item.Quantity)"
+								     Max="@(context.Item.Quantity - context.Item.Returned)"
 									 Validation="@((int value) => value < 0 ? "Return Quantity must be above 0" : null)"
 									  />
 					</CellTemplate>
@@ -171,6 +171,8 @@ else
 
 	private int saleID;
 
+	private int returnedPreviously; 
+
 	private bool isReturnComplete = false;
 
 	private decimal subtotal,
@@ -190,6 +192,7 @@ else
 
 	protected SaleView SaleView { get; set; } = new();
 	protected List<SaleDetailView> SaleDetailView { get; set; } = new();
+	protected SaleRefundView SaleRefundView { get; set; } = new();
 	#endregion
 
 	#region Methods
@@ -206,6 +209,28 @@ else
 			{
 				SaleView = result.Value;
 				SaleDetailView = SaleView.SaleDetails;
+
+				// have to get old sale refunds matching current sale ID so the returned quantity can be populated 
+				var refundResult = SalesReturnsService.GetSaleRefunds(SaleView.SaleID);
+				if (refundResult.IsSuccess)
+				{
+					SaleRefundView = refundResult.Value;
+					// have to compare each line in saleDetailView to the lines in SaleRefund to check if any parts have been returned previously
+					foreach (var line in SaleDetailView)
+					{
+						foreach (var saleRefundLine in SaleRefundView.SaleRefundDetails)
+						{
+							if (line.PartID == saleRefundLine.PartID)
+							{
+								line.Returned += saleRefundLine.Quantity;
+							}
+						}
+					}
+				}
+				else
+				{
+					errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+				}
 				calculateTotals();
 			}
 			else

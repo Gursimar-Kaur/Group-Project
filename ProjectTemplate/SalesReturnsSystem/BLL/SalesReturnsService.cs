@@ -33,23 +33,13 @@ namespace SalesReturnsSystem.BLL
             // at least one field must be filled out
             if (string.IsNullOrWhiteSpace(name) && string.IsNullOrWhiteSpace(phoneNumber))
             {
-                result.AddError(new Error("Missing Information", "Phone number or name is required."));
+                result.AddError(new Error("Missing Information", "Phone number or last name is required."));
             }
 
-            // if one of the strings is empty, need to replace whitespace with a string that won't match anything
-            Guid tempGuid = Guid.NewGuid();
-            if (string.IsNullOrWhiteSpace(name))
-            {
-                name = tempGuid.ToString();
-            }
-            if (string.IsNullOrWhiteSpace(phoneNumber))
-            {
-                phoneNumber = tempGuid.ToString();
-            }
             #endregion
 
-            var customers = _eBike2025Context.Customers.Where(c => !c.RemoveFromViewFlag && c.FirstName.ToUpper().Contains(name.ToUpper()) ||
-            c.LastName.ToUpper().Contains(name.ToUpper()) || c.ContactPhone.Contains(phoneNumber))
+            var customers = _eBike2025Context.Customers.Where(c => !c.RemoveFromViewFlag &&
+            c.LastName.ToUpper().Contains(name.ToUpper()) && c.ContactPhone.Contains(phoneNumber))
             .Select(c => new CustomerSelectView
             {
                 CustomerID = c.CustomerID,
@@ -391,7 +381,6 @@ namespace SalesReturnsSystem.BLL
             return result.WithValue(sale);
         }
 
-        // IN BLAZOR: must ensure sale refund detail lines are only logged if quantity > 0, or account for that in the method
         public Result<SaleRefundView> AddSaleRefund(SaleRefundView saleRefundView)
         {
             var result = new Result<SaleRefundView>();
@@ -535,6 +524,49 @@ namespace SalesReturnsSystem.BLL
 
             return result;
 
+        }
+
+        public Result<SaleRefundView> GetSaleRefunds(int saleID)
+        {
+            var result = new Result<SaleRefundView>();
+
+            #region Business Rules
+
+            // rule: saleID must be provided
+            if (saleID == 0)
+            {
+                return result.AddError(new Error("Missing Information", "Valid Sale ID must be provided"));
+            }
+
+            #endregion
+
+            var sale = _eBike2025Context.SaleRefunds.Where(s => !s.RemoveFromViewFlag && s.SaleID == saleID)
+                                            .Select(s => new SaleRefundView
+                                            {
+                                                SaleID = s.SaleID,
+                                                EmployeeID = s.EmployeeID,
+                                                TaxAmount = s.TaxAmount,
+                                                SubTotal = s.SubTotal,
+                                                RemoveFromViewFlag = s.RemoveFromViewFlag,
+                                                SaleRefundDetails = s.SaleRefundDetails.Select(sd => new SaleRefundDetailView
+                                                {
+                                                    
+                                                    PartID = sd.PartID,
+                                                    Quantity = sd.Quantity,
+                                                    SellingPrice = sd.SellingPrice,
+                                                    Reason = sd.Reason,
+                                                    RemoveFromViewFlag = sd.RemoveFromViewFlag
+                                                })
+                                                .ToList()
+                                            }).FirstOrDefault();
+
+            if (sale == null)
+            {
+                //	need to exit because no sale was found
+                return result.AddError(new Error("No Sale Exists", "No sale was found"));
+            }
+
+            return result.WithValue(sale);
         }
         #endregion
     }

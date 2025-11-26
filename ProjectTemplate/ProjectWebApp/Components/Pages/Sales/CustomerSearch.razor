@@ -1,4 +1,4 @@
-﻿@page "/Sales/CustomerSearch"
+﻿@page "/Sales/CustomerSearch/"
 @using MudBlazor
 @using Microsoft.AspNetCore.Components;
 @using SalesReturnsSystem.BLL
@@ -6,7 +6,7 @@
 
 <PageTitle>Customer Search | Bikes R Us</PageTitle>
 
-<NavBar CustomerID="@customerID" shoppingCart="shoppingCart" pageName="Product Select"></NavBar>
+<NavBar CustomerID="@customerID" shoppingCart="shoppingCart" pageName="Customer Search"></NavBar>
 
 <MudText Typo="Typo.h3" Style="text-align: center;">Customers</MudText>
 
@@ -36,8 +36,8 @@
 <MudItem xs="12" md="10" Class="m-auto">
     <MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center">
         <MudText Typo="Typo.h5">Customer Search</MudText>
-        <MudTextField @bind-Value="name"
-                      Label="Name"
+        <MudTextField @bind-Value="lastName"
+                      Label="Last Name"
                       Variant="Variant.Outlined" />
         <MudTextField @bind-Value="phoneNumber"
                       Label="Phone Number"
@@ -94,8 +94,8 @@ else
 }
 
 @code {
-    #region Fields
-    // feedback message
+        #region Fields
+        // feedback message
     private string feedbackMessage = string.Empty;
 
     //  error message
@@ -115,7 +115,7 @@ else
     private int customerID = 0;
 
     private string phoneNumber = string.Empty,
-           name = string.Empty;
+           lastName = string.Empty;
 
     private CustomerSelectView selectedCustomer = new();
     #endregion
@@ -130,14 +130,30 @@ else
     [Inject]
     protected IDialogService DialogService { get; set; } = default!;
 
-    [Parameter]
-    public int CustomerID { get; set; } = 0;
-
     protected List<CustomerSelectView> CustomerSelectViews { get; set; } = new();
     private List<PartSelectView> shoppingCart { get; set; } = new();
     #endregion
 
     #region Methods
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        try
+        {
+            // If a cart in the state, copy it to local list
+            if (CartState.Cart != null)
+            {
+                shoppingCart = CartState.Cart.ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
     private void Search()
     {
         //	clear the previous error details and messages
@@ -149,7 +165,7 @@ else
         //	wrap the service call in a try/catch to handle unexpected exceptions
         try
         {
-            var result = SalesReturnsService.GetCustomers(name, phoneNumber);
+            var result = SalesReturnsService.GetCustomers(lastName, phoneNumber);
             if (result.IsSuccess)
             {
                 CustomerSelectViews = result.Value;
@@ -177,7 +193,7 @@ else
         ClearFeedback();
         noRecords = false;
         phoneNumber = string.Empty;
-        name = string.Empty;
+        lastName = string.Empty;
         //  clear customer list
         CustomerSelectViews.Clear();
         shoppingCart.Clear();
@@ -188,7 +204,7 @@ else
     // select selected customer
     private async Task SelectCustomer(int selectedCustomerID)
     {
-        if (CustomerID > 0 && shoppingCart.Count > 0)
+        if (shoppingCart.Count > 0)
         {
                 bool? answer = await DialogService.ShowMessageBox("Confirm Select Customer",
                     "If you select a new customer, the current cart will be reset and unsaved changes will be lost. Do you wish to continue?",

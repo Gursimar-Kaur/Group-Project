@@ -14,21 +14,21 @@
 			   Color="Color.Dark"
 			   Class="mx-3"
 			   OnClick="() => GoToProductSelect(CustomerID)"
-			   Disabled="@(pageName == "Product Select" || CustomerID == 0 || SaleComplete)">
+			   Disabled="@(pageName == "Product Select" || shoppingCart.Count == 0 || SaleComplete)">
 		Product Selection
 	</MudButton>
 	<MudButton Variant="Variant.Text"
 			   Color="Color.Dark"
 			   Class="mx-3"
 			   OnClick="() => GoToCart(CustomerID)"
-			   Disabled="@(shoppingCart.Count == 0 || pageName == "Cart" || CustomerID == 0 || SaleComplete)">
+			   Disabled="@(shoppingCart.Count == 0 || pageName == "Cart" || SaleComplete)">
 		Shopping Cart
 	</MudButton>
 	<MudButton Variant="Variant.Text"
 			   Color="Color.Dark"
 			   Class="mx-3"
 			   OnClick="() => GoToCartCheckOut(CustomerID)"
-			   Disabled="@(shoppingCart.Count == 0 || pageName == "Checkout" || CustomerID == 0 || SaleComplete)">
+			   Disabled="@(shoppingCart.Count == 0 || pageName == "Checkout" || SaleComplete)">
 		Checkout
 	</MudButton>
 	<MudButton Variant="Variant.Text"
@@ -66,7 +66,7 @@
 	private void GoToCustomerSearch(int customerID)
 	{
 		CartState.Cart = shoppingCart;
-		NavigationManager.NavigateTo($"/Sales/CustomerSearch");
+		NavigationManager.NavigateTo($"/Sales/CustomerSearch/");
 	}
 
 	/// <summary>
