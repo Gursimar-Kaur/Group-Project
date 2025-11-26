@@ -6,6 +6,8 @@
 
 <PageTitle>Sale Return | Bikes R Us</PageTitle>
 
+@* TODO: Make GetSaleReturn(s) Method to account for past returns *@
+
 <MudText Typo="Typo.h3" Style="text-align: center;">Sale Return</MudText>
 
 @if (hasError)
@@ -79,69 +81,66 @@
 
 	</table>
 
-	<MudItem lg="8">
-
-		<MudPaper Elevation="4" Class="pa-4">
-			<h3>Sale Parts</h3>
-
-			<MudTable Items="SaleDetailView" Dense="true">
-
-				<HeaderContent>
-					<MudTh>Part Name</MudTh>
-					<MudTh>Orig Qty</MudTh>
-					<MudTh>Returned</MudTh>
-					<MudTh>Price</MudTh>
-					<MudTh>Refundable</MudTh>
-					<MudTh>Qty to Return</MudTh>
-					<MudTh>Reason</MudTh>
-				</HeaderContent>
-
-				<RowTemplate Context="item">
-					<MudTd>@item.PartName</MudTd>
-					<MudTd>@item.Quantity</MudTd>
-					<MudTd>@item.Returned</MudTd>
-					<MudTd>@item.SellingPrice.ToString("C")</MudTd>
-					<MudTd>@item.Refundable</MudTd>
-					<MudTd>
-						<MudNumericField T="int"
-										 Value="@item.ReturnQuantity"
-										 Immediate="true"
-										 Class="w-20"
-										 Min="0" />
-					</MudTd>
-					<MudTd>
+	<MudForm>
+		<MudDataGrid Items="SaleDetailView"
+					 Striped="true"
+					 FixedFooter="true"
+					 FixedHeader="true"
+					 ReadOnly="false"
+					 EditMode="DataGridEditMode.Form">
+			<Columns>
+				<PropertyColumn Property="x => x.PartName" Title="PartName" Editable="false" />
+				<PropertyColumn Property="x => x.Quantity" Title="Orig Qty" Editable="false" />
+				<PropertyColumn Property="x => x.Returned" Title="Returned" Editable="false" />
+				<PropertyColumn Property="x => Decimal.Round(x.SellingPrice * x.Quantity, 2)" Title="Price" Editable="false"/>
+				<PropertyColumn Property="x => x.Refundable" Title="Refundable" Editable="false" />
+					<PropertyColumn Property="x => x.ReturnQuantity" Title="Qty to Return">
+					<CellTemplate>
+					<MudNumericField T="int"
+									 Value="context.Item.ReturnQuantity"
+									 ValueChanged="@((int newValue) => OnQtyRefundChanged(context.Item, newValue))"
+									 Immediate="true"
+									 Class="w-20"
+									 Min="0"
+								     Max="@(context.Item.Quantity)"
+									 Validation="@((int value) => value < 0 ? "Return Quantity must be above 0" : null)"
+									  />
+					</CellTemplate>
+				</PropertyColumn>
+				<PropertyColumn Property="x => x.Reason" Title="Reason">
+					<CellTemplate>
 						<MudTextField T="string"
-									  Value="@item.Reason"
+									  Value="context.Item.Reason"
+									  ValueChanged="@((string newValue) => OnReasonChanged(context.Item, newValue))"
 									  Immediate="true"
 									  Class="w-20" />
-					</MudTd>
-				</RowTemplate>
-			</MudTable>
-		</MudPaper>
-	</MudItem>
-	<MudItem>
-		<MudGrid>
-			<MudItem xs="12" md="4">
-				<MudPaper Elevation="1" Class="pa-4 my-3">
-					<MudText><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
-					<MudText><strong>Discount:</strong> @discount.ToString("C")</MudText>
-					<MudText><strong>Tax:</strong> @tax.ToString("C")</MudText>
-					<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
-				</MudPaper>
-			</MudItem>
-		</MudGrid>
-		<MudButton Variant="Variant.Filled"
-				   Color="Color.Primary"
-				   Class="mx-3">
-			Process Return
-		</MudButton>
-		<MudButton Variant="Variant.Filled"
-				   Color="Color.Error"
-				   Class="mx-3"
-		 OnClick="() => CancelSaleReturn()">
-			Cancel
-		</MudButton>
-	</MudItem>
+					</CellTemplate>
+				</PropertyColumn>
+			</Columns>
+		</MudDataGrid>
+
+		<MudItem>
+				<div class="d-flex my-3" style="gap: 1rem;">
+						<MudText><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
+						<MudText><strong>Discount:</strong> @discount.ToString("C")</MudText>
+						<MudText><strong>Tax:</strong> @tax.ToString("C")</MudText>
+						<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
+				</div>
+
+			<MudButton Variant="Variant.Filled"
+					   Color="Color.Primary"
+					   Class="mx-3"
+					   OnClick="() => AddSaleRefund()">
+				Process Return
+			</MudButton>
+			<MudButton Variant="Variant.Filled"
+					   Color="Color.Error"
+					   Class="mx-3"
+					   OnClick="() => CancelSaleRefund()">
+				Cancel
+			</MudButton>
+		</MudItem>
+	</MudForm>
 }
 else
 {
@@ -191,8 +190,6 @@ else
 
 	protected SaleView SaleView { get; set; } = new();
 	protected List<SaleDetailView> SaleDetailView { get; set; } = new();
-	protected List<PartSelectView> PartsList { get; set; } = new();
-	protected List<int> selectedParts = new();
 	#endregion
 
 	#region Methods
@@ -200,11 +197,6 @@ else
 	{
 		//	clear the previous error details and messages
 		ClearFeedback();
-		selectedParts.Clear();
-		if (PartsList != null)
-		{
-			PartsList.Clear();
-		}
 
 		//	wrap the service call in a try/catch to handle unexpected exceptions
 		try
@@ -215,23 +207,6 @@ else
 				SaleView = result.Value;
 				SaleDetailView = SaleView.SaleDetails;
 				calculateTotals();
-				// getting parts list related to sale
-				// var partResult = SalesReturnsService.GetParts(selectedParts);
-				// if (result.IsSuccess)
-				// {
-				// 	PartsList = partResult.Value;
-				// 	foreach (var part in PartsList)
-				// 	{
-				// 		if (selectedParts.Contains(part.PartID))
-				// 		{
-				// 			SaleDetailView.Part.Add(part);
-				// 		}
-				// 	}
-				// }
-				// else
-				// {
-				// 	errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
-				// }
 			}
 			else
 			{
@@ -270,7 +245,18 @@ else
 		// TODO: change this in deliverable 2
 		newSaleRefund.EmployeeID = "1cb0fd7e-510a-4cb4-a23b-c20339846c68";
 
-		List<SaleRefundView> SaleRefundView = new();
+		foreach (var line in SaleDetailView)
+		{
+			if (line.ReturnQuantity > 0)
+			{
+				SaleRefundDetailView newSaleRefundDetails = new();
+				newSaleRefundDetails.PartID = line.PartID;
+				newSaleRefundDetails.SellingPrice = line.SellingPrice;
+				newSaleRefundDetails.Quantity = line.ReturnQuantity;
+				newSaleRefundDetails.Reason = line.Reason;
+				newSaleRefund.SaleRefundDetails.Add(newSaleRefundDetails);
+			}
+		}
 
 		try
 		{
@@ -278,16 +264,16 @@ else
 			if (result.IsSuccess)
 			{
 				newSaleRefund = result.Value;
-				// feedbackMessage = $"Sale with ID {newSale.SaleID} was successfully saved!";
+				feedbackMessage = $"Sale refund was successfully processed!";
 				isReturnComplete = true;
 			}
 			else
 			{
 				// TODO: remove for deliverable 2
-				// if (result.Errors.Any(e => e.Code == "Changes Saved Theoretically"))
-				// {
-				// 	saleComplete = true;
-				// }
+				if (result.Errors.Any(e => e.Code == "Changes Saved Theoretically"))
+				{
+					isReturnComplete = true;
+				}
 				errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
 			}
 		}
@@ -302,7 +288,7 @@ else
 	/// Clears return and returns to home page.
 	/// </summary>
 	/// <param name="customerID"></param>
-	private async Task CancelSaleReturn()
+	private async Task CancelSaleRefund()
 	{
 		if (SaleView != null)
 		{
@@ -317,6 +303,26 @@ else
 		}
 		Clear();
 		NavigationManager.NavigateTo($"/");
+	}
+
+	/// <summary>
+	/// Changes QtyRefund Dynamically. Updates UI.
+	/// </summary>
+	private async Task OnQtyRefundChanged(SaleDetailView item, int newValue)
+	{
+		item.ReturnQuantity = newValue;
+		StateHasChanged(); // Ensure UI updates immediately
+	}
+
+	/// <summary>
+	/// Changes Reason for refund dynamically. Updates UI.
+	/// </summary>
+	private async Task OnReasonChanged(SaleDetailView item, string
+	newValue)
+	{
+		item.Reason = newValue;
+
+		StateHasChanged(); // Ensure UI updates immediately
 	}
 
 	/// <summary>
@@ -338,8 +344,6 @@ else
 	{
 		// clear previous error details and messages
 		ClearFeedback();
-		selectedParts.Clear();
-		PartsList.Clear();
 		SaleView = new();
 		saleID = 0;
 		noRecords = false;
@@ -361,21 +365,21 @@ else
 
 <style>
 	table.invoice {
-
 		border-collapse: collapse;
 		text-align: left;
 		font-size: 1.25rem;
-		
-		& th {
+		& th
+
+	{
 		text-align: right;
 		padding: 0.25rem;
-		}
-
-		& td,
-		th {
-		border: 1px solid #9E9E9E;
-			padding: 10px 15px;
-		}
 	}
 
+	& td,
+	th {
+		border: 1px solid #9E9E9E;
+		padding: 10px 15px;
+	}
+
+	}
 </style>

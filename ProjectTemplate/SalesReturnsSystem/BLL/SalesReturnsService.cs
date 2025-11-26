@@ -523,7 +523,8 @@ namespace SalesReturnsSystem.BLL
             // Disable Save Changes until Deliverable 2
             try
             {
-                _eBike2025Context.SaveChanges();
+                return result.AddError(new Error("Changes Saved Theoretically", "This would be a successful save if SaveChanges() wasn't commented out!"));
+                //_eBike2025Context.SaveChanges();
             }
             catch (Exception ex)
             {
