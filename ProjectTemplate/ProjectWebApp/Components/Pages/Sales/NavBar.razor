@@ -14,27 +14,28 @@
 			   Color="Color.Dark"
 			   Class="mx-3"
 			   OnClick="() => GoToProductSelect(CustomerID)"
-			   Disabled="@(pageName == "Product Select" || CustomerID == 0)">
+			   Disabled="@(pageName == "Product Select" || CustomerID == 0 || SaleComplete)">
 		Product Selection
 	</MudButton>
 	<MudButton Variant="Variant.Text"
 			   Color="Color.Dark"
 			   Class="mx-3"
 			   OnClick="() => GoToCart(CustomerID)"
-			   Disabled="@(shoppingCart.Count == 0 || pageName == "Cart" || CustomerID == 0)">
+			   Disabled="@(shoppingCart.Count == 0 || pageName == "Cart" || CustomerID == 0 || SaleComplete)">
 		Shopping Cart
 	</MudButton>
 	<MudButton Variant="Variant.Text"
 			   Color="Color.Dark"
 			   Class="mx-3"
 			   OnClick="() => GoToCartCheckOut(CustomerID)"
-			   Disabled="@(shoppingCart.Count == 0 || pageName == "Checkout" || CustomerID == 0)">
+			   Disabled="@(shoppingCart.Count == 0 || pageName == "Checkout" || CustomerID == 0 || SaleComplete)">
 		Checkout
 	</MudButton>
 	<MudButton Variant="Variant.Text"
 			   Color="Color.Error"
 			   Class="mx-3"
-			   OnClick="() => CancelSale()">
+			   OnClick="() => CancelSale()"
+			   Disabled="SaleComplete">
 		Cancel Sale
 	</MudButton>
 </MudItem>
@@ -46,6 +47,8 @@
 	public int CustomerID { get; set; }
 	[Parameter]
 	public List<PartSelectView> shoppingCart { get; set; } = new();
+	[Parameter]
+	public bool SaleComplete { get; set; }
 
 	[Inject]
 	protected CartState CartState { get; set; } = default!;

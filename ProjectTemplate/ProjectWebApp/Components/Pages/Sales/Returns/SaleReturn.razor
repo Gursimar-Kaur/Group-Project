@@ -176,9 +176,7 @@ else
 	private void Search()
 	{
 		//	clear the previous error details and messages
-		errorDetails.Clear();
-		errorMessage = string.Empty;
-		feedbackMessage = string.Empty;
+		ClearFeedback();
 
 		//	wrap the service call in a try/catch to handle unexpected exceptions
 		try
@@ -211,13 +209,21 @@ else
 	private void Clear()
 	{
 		// clear previous error details and messages
-		errorDetails.Clear();
-		errorMessage = string.Empty;
-		feedbackMessage = string.Empty;
+		ClearFeedback();
 		SaleView = new();
 		saleID = 0;
 		noRecords = false;
 		StateHasChanged(); // ensure UI updates immediately
+	}
+
+	///  <summary>
+	/// Helper method to clean up code a bit by clearing all feedback.
+	/// </summary>
+	private void ClearFeedback()
+	{
+		feedbackMessage = string.Empty;
+		errorMessage = string.Empty;
+		errorDetails.Clear();
 	}
 
 	#endregion

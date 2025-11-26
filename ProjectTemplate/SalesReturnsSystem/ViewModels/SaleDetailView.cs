@@ -14,6 +14,5 @@ namespace SalesReturnsSystem.ViewModels
         public int Quantity { get; set; }
         public decimal SellingPrice { get; set; }
         public bool RemoveFromViewFlag { get; set; }
-        public List<PartSelectView> PartDetails { get; set; } = new();
     }
 }

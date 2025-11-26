@@ -141,9 +141,7 @@ else
     private void Search()
     {
         //	clear the previous error details and messages
-        errorDetails.Clear();
-        errorMessage = string.Empty;
-        feedbackMessage = string.Empty;
+        ClearFeedback();
 
         //  clear customer list
         CustomerSelectViews.Clear();
@@ -176,9 +174,7 @@ else
     private void Clear()
     {
         // clear previous error details and messages
-        errorDetails.Clear();
-        errorMessage = string.Empty;
-        feedbackMessage = string.Empty;
+        ClearFeedback();
         noRecords = false;
         phoneNumber = string.Empty;
         name = string.Empty;
@@ -207,6 +203,16 @@ else
         }
         customerID = selectedCustomerID;
         NavigationManager.NavigateTo($"/Sales/ProductSelect/{customerID}");
+    }
+
+    ///  <summary>
+    /// Helper method to clean up code a bit by clearing all feedback.
+    /// </summary>
+    private void ClearFeedback()
+    {
+        feedbackMessage = string.Empty;
+        errorMessage = string.Empty;
+        errorDetails.Clear();
     }
     #endregion
 }

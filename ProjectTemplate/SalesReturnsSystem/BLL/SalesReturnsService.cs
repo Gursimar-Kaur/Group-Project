@@ -173,7 +173,7 @@ namespace SalesReturnsSystem.BLL
             }
 
             //	rule: CustomerID must be supplied
-            if (newSale.CustomerID == 0 && newSale.SaleID == 0)
+            if (newSale.CustomerID == 0)
             {
                 result.AddError(new Error("Missing Information", "Please provide a valid customer ID"));
             }
@@ -190,7 +190,6 @@ namespace SalesReturnsSystem.BLL
                 result.AddError(new Error("Missing Information", "Please provide a valid payment type"));
             }
 
-
             //	rule: There must be sale details included
             if (newSale.SaleDetails.Count() == 0)
             {
@@ -199,7 +198,6 @@ namespace SalesReturnsSystem.BLL
 
             // rule: foreach saleDetailLine, part ID must be valid
             // rule: foreach saleDetailLine, quantity must be more than 0
-            // rule: foreach saleDetailLine, price must be more than 0
             // rule: foreach saleDetailLine, purchase quantity cannot exceed quantity on hand
             foreach (var saleDetailLine in newSale.SaleDetails)
             {
@@ -211,11 +209,6 @@ namespace SalesReturnsSystem.BLL
                 if (saleDetailLine.PartID == 0)
                 {
                     return result.AddError(new Error("Missing Information", "Please provide a valid partID"));
-                }
-                if (saleDetailLine.SellingPrice < 0)
-                {
-
-                    result.AddError(new Error("Invalid Price", $"Part {partName} has a selling price less than zero"));
                 }
                 if (saleDetailLine.Quantity < 1)
                 {
@@ -297,16 +290,17 @@ namespace SalesReturnsSystem.BLL
 
             _eBike2025Context.Sales.Add(sale);
             // Disable Save Changes until Deliverable 2
-            //try
-            //{
-            //    _eBike2025Context.SaveChanges();
-            //}
-            //catch (Exception ex)
-            //{
-            //    //	clear change to maintain data integrity
-            //    _eBike2025Context.ChangeTracker.Clear();
-            //    return result.AddError(new Error("Error Saving Changes", ex.InnerException.Message));
-            //}
+            try
+            {
+                return result.AddError(new Error("Changes Saved Theoretically", "This would be a successful save if SaveChanges() wasn't commented out!"));
+                //_eBike2025Context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                //	clear change to maintain data integrity
+                _eBike2025Context.ChangeTracker.Clear();
+                return result.AddError(new Error("Error Saving Changes", ex.InnerException.Message));
+            }
             return GetSale(sale.SaleID);
         }
 
