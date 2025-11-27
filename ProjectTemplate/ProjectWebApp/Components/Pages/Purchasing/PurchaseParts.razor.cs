@@ -194,6 +194,48 @@ namespace ProjectWebApp.Components.Pages.Purchasing
 
             await InvokeAsync(StateHasChanged);
         }
+        private async Task ResetQTO(int partID)
+        {
+            //// clear previous error details and messages
+            //errorDetails.Clear();
+            //errorMessage = string.Empty;
+            //feedbackMessage = String.Empty;
+
+            //// wrap the service call in a try/catch to handle unexpected exceptions
+            //try
+            //{
+            //    var result = PurchasingService.GetPart(partID);
+            //    if (result.IsSuccess)
+            //    {
+            //        var part = result.Value;
+            //        if (part != null)
+            //        {
+            //            part.QuantityToOrder = (part.ReorderLevel - (part.QuantityOnHand + part.QuantityOnOrder));
+            //            result = part;
+            //            RemovePartFromCart(partID);
+            //            AddPartToCart(partID);
+            //        }
+            //    }
+            //    else
+            //    {
+            //        errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+            //    }
+            //}
+            //catch (Exception ex)
+            //{
+            //    // capture any exception message for display
+            //    errorMessage = ex.Message;
+            //}
+
+            await InvokeAsync(StateHasChanged);
+        }
+
+        // Action Buttons
+        private async Task Something()
+        {
+            Console.Write("Hello");
+            await InvokeAsync(StateHasChanged);
+        }
 
         #endregion
     }

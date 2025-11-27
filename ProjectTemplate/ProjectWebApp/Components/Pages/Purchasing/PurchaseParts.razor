@@ -29,9 +29,11 @@
 <MudContainer MaxWidth="MaxWidth.ExtraLarge">
 
     <!-- Vendor Details -->
-    <MudText Typo="Typo.h5" Color="Color.Primary">Vendor Details</MudText>
+    <MudGrid Spacing="2" Class="mt-2 mb-3">
+        <MudItem xs="12" sm="12">
+            <MudText Typo="Typo.h5" Color="Color.Primary">Vendor Details</MudText>
+        </MudItem>
 
-    <MudGrid Spacing="2" Class="mb-3">
         <MudItem xs="12" sm="2">
             <MudText Typo="Typo.subtitle1"><b>Vendor Name:</b></MudText>
         </MudItem>
@@ -75,120 +77,188 @@
         </MudItem>
     </MudGrid>
 
-    <!-- Order Summary -->
-    <MudText Typo="Typo.h5" Color="Color.Primary">Order Summary</MudText>
+    <MudDivider />
 
-    <MudGrid Spacing="2" Class="mb-3">
+    <!-- Order Summary -->
+    <MudGrid Spacing="2" Class="mt-2 mb-3">
+        <MudItem xs="12" sm="12">
+            <MudText Typo="Typo.h5" Color="Color.Primary">Order Summary</MudText>
+        </MudItem>
+
         <MudItem xs="12" sm="2">
             <MudText Typo="Typo.subtitle1"><b>SubTotal:</b></MudText>
         </MudItem>
         <MudItem xs="12" sm="10">
-            <MudText Typo="Typo.body1">@SubTotal</MudText>
+            <MudText Typo="Typo.body1">@($"{SubTotal:C}")</MudText>
         </MudItem>
 
         <MudItem xs="12" sm="2">
             <MudText Typo="Typo.subtitle1"><b>GST:</b></MudText>
         </MudItem>
         <MudItem xs="12" sm="10">
-            <MudText Typo="Typo.body1">@GST</MudText>
+            <MudText Typo="Typo.body1">@($"{GST:C}")</MudText>
         </MudItem>
 
         <MudItem xs="12" sm="2">
             <MudText Typo="Typo.subtitle1"><b>Total:</b></MudText>
         </MudItem>
         <MudItem xs="12" sm="10">
-            <MudText Typo="Typo.body1">@Total</MudText>
+            <MudText Typo="Typo.body1">@($"{Total:C}")</MudText>
         </MudItem>
     </MudGrid>
 
-    <MudGrid Class="mt-3">
+    <MudDivider />
+
+    <!-- Action Buttons -->
+    <MudGrid Spacing="2" Class="mt-2 mb-3">
+        <MudItem xs="12" sm="12">
+            <MudText Typo="Typo.h5" Color="Color.Primary">Actions</MudText>
+        </MudItem>
+
+        <MudItem>
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Surface"
+                       OnClick="() => Something()">
+                @(Detail.PurchaseOrderNumber != 0 ? "UPDATE" : "SAVE")
+            </MudButton>
+        </MudItem>
+
+        <MudItem>
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       OnClick="() => Something()">
+                PLACE
+            </MudButton>
+        </MudItem>
+
+        <MudItem>
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Error"
+                       OnClick="() => Something()">
+                DELETE
+            </MudButton>
+        </MudItem>
+
+        <MudItem>
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Secondary"
+                       OnClick="() => Something()">
+                CLEAR
+            </MudButton>
+        </MudItem>
+    </MudGrid>
+
+    <MudDivider />
+
+    <MudGrid Class="mt-2 mb-3">
         <!-- First column: Parts In Order  -->
         <MudItem xs="12" md="12">
-                <MudText Typo="Typo.h5" Color="Color.Primary">Parts In Order</MudText>
+            <MudText Typo="Typo.h5" Color="Color.Primary">Parts In Order</MudText>
 
-                <!-- displays items currently in the shopping cart. -->
-                <MudTable Items="PartsInOrder" Dense="true" Striped="true">
+            <!-- displays items currently in the shopping cart. -->
+            <MudTable Items="PartsInOrder" Dense="true" Striped="true">
 
-                    <HeaderContent>
-                        <MudTh></MudTh> <!-- Remove From Cart Button -->
-                        <MudTh>ID</MudTh>
-                        <MudTh>Description</MudTh>
-                        <MudTh>QOH</MudTh>
-                        <MudTh>ROL</MudTh>
-                        <MudTh>QOO</MudTh>
-                        <MudTh>QTO</MudTh>
-                        <MudTh>Price</MudTh>
-                    </HeaderContent>
+                <HeaderContent>
+                    <MudTh></MudTh> <!-- Remove From Cart Button -->
+                    <MudTh>ID</MudTh>
+                    <MudTh>Description</MudTh>
+                    <MudTh>QOH</MudTh>
+                    <MudTh>ROL</MudTh>
+                    <MudTh>QOO</MudTh>
+                    <MudTh>QTO</MudTh>
+                    <MudTh>Price</MudTh>
+                    <MudTh></MudTh> <!-- Reset QTO Button -->
+                </HeaderContent>
 
-                    <RowTemplate Context="item">
-                        <MudTd>
-                            <!--
-                              Button to remove the item from the cart.
-                              Calls RemovePartFromCart passing the PartID.
-                              Uses a red (Error) color to indicate a destructive action.
-                            -->
-                            <MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)">
-                                <MudIcon Icon="@Icons.Material.Filled.Clear"></MudIcon>
-                            </MudButton>
-                        </MudTd>
-                        <!-- Display each shopping cart item -->
-                        <MudTd>@item.PartID</MudTd>
-                        <MudTd>@item.Description</MudTd>
-                        <MudTd>@item.QuantityOnHand</MudTd>
-                        <MudTd>@item.ReorderLevel</MudTd>
-                        <MudTd>@item.QuantityOnOrder</MudTd>
-                        <MudTd>
-                            <!-- Editable quantity using two-way binding -->
-                            <MudNumericField T="int"
-                                             @bind-Value="item.QuantityToOrder"
-                                             Min="0"
-                                             Max="999"
-                                             HideSpinButtons="false"
-                                             Class="w-20" />
-                        </MudTd>
-                        <MudTd>@item.PurchasePrice</MudTd>
-                    </RowTemplate>
-                </MudTable>
+                <RowTemplate Context="item">
+                    <MudTd>
+                        <!--
+                            Button to remove the item from the cart.
+                            Calls RemovePartFromCart passing the PartID.
+                            Uses a red (Error) color to indicate a destructive action.
+                        -->
+                    <MudButton Variant="Variant.Filled"
+                                Color="Color.Error"
+                                Class="w-20"
+                                OnClick="() => RemovePartFromCart(item.PartID)">
+                            <MudIcon Icon="@Icons.Material.Filled.Clear"></MudIcon>
+                        </MudButton>
+                    </MudTd>
+                    <!-- Display each shopping cart item -->
+                    <MudTd>@item.PartID</MudTd>
+                    <MudTd>@item.Description</MudTd>
+                    <MudTd>@item.QuantityOnHand</MudTd>
+                    <MudTd>@item.ReorderLevel</MudTd>
+                    <MudTd>@item.QuantityOnOrder</MudTd>
+                    <MudTd>
+                        <!-- Editable quantity using two-way binding -->
+                        <MudNumericField T="int"
+                                            @bind-Value="item.QuantityToOrder"
+                                            Min="0"
+                                            Max="999"
+                                            HideSpinButtons="false"
+                                            Class="w-20" />
+                    </MudTd>
+                    <MudTd>@item.PurchasePrice</MudTd>
+                    <MudTd>
+                        <!--
+                            Button to reset the QTO value to the suggested amount.
+                            Calls ResetQTO passing the PartID.
+                        -->
+                    <MudButton Variant="Variant.Filled"
+                                    Color="Color.Primary"
+                                    Class="w-20"
+                                    OnClick="() => ResetQTO(item.PartID)">
+                            <MudIcon Icon="@Icons.Material.Filled.Sync"></MudIcon>
+                        </MudButton>
+                    </MudTd>
+                </RowTemplate>
+            </MudTable>
         </MudItem>
 
         <!-- Second column: Available Parts  -->
         <MudItem xs="12" md="12">
-                <MudText Typo="Typo.h5" Color="Color.Primary">Available Parts</MudText>
+            <MudText Typo="Typo.h5" Color="Color.Primary">Available Parts</MudText>
 
-                <!-- First table: displays available inventory items. -->
-                <MudTable Items="AvailableParts" Dense="true" Striped="true">
+            <!-- First table: displays available inventory items. -->
+            <MudTable Items="AvailableParts" Dense="true" Striped="true">
                 
-                    <HeaderContent>
-                        <!-- Define the table header columns -->
-                        <MudTh></MudTh> <!-- Add to Cart Button -->
-                        <MudTh>ID</MudTh>
-                        <MudTh>Description</MudTh>
-                        <MudTh>QOH</MudTh>
-                        <MudTh>ROL</MudTh>
-                        <MudTh>QOO</MudTh>
-                        <MudTh></MudTh> <!-- Empty Column so headers line up between the two tables-->
-                        <MudTh>Price</MudTh>
-                    </HeaderContent>
+                <HeaderContent>
+                    <!-- Define the table header columns -->
+                    <MudTh></MudTh> <!-- Add to Cart Button -->
+                    <MudTh>ID</MudTh>
+                    <MudTh>Description</MudTh>
+                    <MudTh>QOH</MudTh>
+                    <MudTh>ROL</MudTh>
+                    <MudTh>QOO</MudTh>
+                    <MudTh></MudTh> <!-- Empty Column so headers line up between the two tables-->
+                    <MudTh>Price</MudTh>
+                    <MudTh></MudTh> <!-- Empty Column so headers line up between the two tables-->
+                </HeaderContent>
 
-                    <RowTemplate Context="item">
-                        <MudTd>
-                            <!--
-                              Button to add an item to the shopping cart.
-                              Calls AddPartToCart and passes the PartID for that item.
-                            -->
-                            <MudButton Color="Color.Primary" OnClick="() => AddPartToCart(item.PartID)">
-                                <MudIcon Icon="@Icons.Material.Filled.Add"></MudIcon>
-                            </MudButton>
-                        </MudTd>
-                        <MudTd>@item.PartID</MudTd>
-                        <MudTd>@item.Description</MudTd>
-                        <MudTd>@item.QuantityOnHand</MudTd>
-                        <MudTd>@item.ReorderLevel</MudTd>
-                        <MudTd>@item.QuantityOnOrder</MudTd>
+                <RowTemplate Context="item">
+                    <MudTd>
+                        <!--
+                            Button to add an item to the shopping cart.
+                            Calls AddPartToCart and passes the PartID for that item.
+                        -->
+                        <MudButton Variant="Variant.Filled"
+                                    Color="Color.Tertiary"
+                                    Class="w-20"
+                                    OnClick="() => AddPartToCart(item.PartID)">
+                            <MudIcon Icon="@Icons.Material.Filled.Add"></MudIcon>
+                        </MudButton>
+                    </MudTd>
+                    <MudTd>@item.PartID</MudTd>
+                    <MudTd>@item.Description</MudTd>
+                    <MudTd>@item.QuantityOnHand</MudTd>
+                    <MudTd>@item.ReorderLevel</MudTd>
+                    <MudTd>@item.QuantityOnOrder</MudTd>
                     <MudTd Class="w-20"></MudTd> <!-- Empty Column so headers line up between the two tables-->
-                        <MudTd>@item.PurchasePrice</MudTd>
-                    </RowTemplate>
-                </MudTable>
+                    <MudTd>@item.PurchasePrice</MudTd>
+                    <MudTd Class="w-20"></MudTd> <!-- Empty Column so headers line up between the two tables-->
+                </RowTemplate>
+            </MudTable>
         </MudItem>
     </MudGrid>
 </MudContainer>
