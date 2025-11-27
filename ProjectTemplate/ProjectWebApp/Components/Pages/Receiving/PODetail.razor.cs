@@ -103,6 +103,12 @@ namespace ProjectWebApp.Components.Pages.Receiving
         private bool ReceiveDisabled => HasRowErrors();
         private bool HasRowErrors()
         {
+            bool hasChanged = po.PurchaseOrderDetails.All(x => x.Received == 0 && x.Returned == 0 && po.UnorderedPurchaseItemCartView.Count() == 0);
+            if (hasChanged)
+            {
+                return true;
+            }
+
             foreach (var item in po.PurchaseOrderDetails)
             {
                 // if received item is less than 0 then hasRowErrors = true
