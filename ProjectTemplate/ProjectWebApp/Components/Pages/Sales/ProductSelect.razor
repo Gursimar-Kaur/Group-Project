@@ -185,9 +185,6 @@
 	//error list
 	private List<string> errorDetails = new List<string>();
 
-	// mudform control
-	private MudForm productSelectForm = new();
-
 	private bool noRecords = false,
 				 isFormValid = false;
 
@@ -311,7 +308,6 @@
 	private async Task OnQtyChanged(PartSelectView item, int
 	newValue)
 	{
-		await productSelectForm.Validate();
 		isFormValid = shoppingCart.Any(s => s.Quantity > 0);
 		StateHasChanged(); // Ensure UI updates immediately
 	}
