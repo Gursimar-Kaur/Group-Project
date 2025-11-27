@@ -7,6 +7,7 @@
 
 <NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Cart"></NavBar>
 
+
 <MudContainer MaxWidth="MaxWidth.Large">
 <MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-5">Shopping Cart for Customer ID: @CustomerID</MudText>
 
@@ -35,6 +36,21 @@
 			</MudAlert>
 		</MudContainer>
 	}
+
+	<!-- Navigation Buttons -->
+	<MudItem Style="text-align: center;" Class="mb-5">
+		<MudButton Variant="Variant.Filled"
+				   Color="Color.Secondary"
+				   Class="mx-3"
+				   OnClick="() => GoToProductSelect(CustomerID)">
+			Return To Product Select
+		</MudButton>
+		<MudButton Variant="Variant.Filled"
+				   Color="Color.Success"
+				   OnClick="() => GoToCartCheckOut(CustomerID)">
+			Continue to Checkout
+		</MudButton>
+	</MudItem>
 
 	<MudForm @ref="cartEditForm">
 	<MudGrid>
@@ -85,22 +101,6 @@
 		</MudItem>
 	</MudGrid>
 </MudForm>
-
-<!-- Navigation Buttons -->
-<MudItem Style="text-align: center;" Class="mt-5">
-	<MudButton Variant="Variant.Filled"
-			   Color="Color.Secondary"
-			   Class="mx-3"
-			   OnClick="() => GoToProductSelect(CustomerID)">
-		Return To Product Select
-	</MudButton>
-	<MudButton Variant="Variant.Filled"
-			   Color="Color.Success"
-			   Class="mx-3"
-			   OnClick="() => GoToCartCheckOut(CustomerID)">
-		Continue to Checkout
-	</MudButton>
-</MudItem>
 </MudContainer>
 
 @code {

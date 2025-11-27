@@ -33,7 +33,7 @@
 }
 
 
-	<MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center" Justify="Justify.Center">
+	<MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center" Justify="Justify.Center" Class="mt-3">
 		<MudText Typo="Typo.h5">Sale Invoice Search</MudText>
 		<MudTextField @bind-Value="saleID"
 					  Label="Sale ID"
@@ -132,17 +132,16 @@
 
 				<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
 
-				<MudItem Style="text-align: center;">
+				<MudItem Style="text-align: right;">
 			<MudButton Variant="Variant.Filled"
 					   Color="Color.Primary"
-					   Class="mx-3"
+					   Class="mr-3"
 					   Size="Size.Large"
 					   OnClick="() => AddSaleRefund()">
 				Process Return
 			</MudButton>
 			<MudButton Variant="Variant.Filled"
 					   Color="Color.Error"
-					   Class="mx-3"
 					   Size="Size.Large"
 					   OnClick="() => CancelSaleRefund()">
 				Cancel

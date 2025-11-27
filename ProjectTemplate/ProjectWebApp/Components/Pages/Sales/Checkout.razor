@@ -81,10 +81,12 @@
 			<MudItem xs="12" md="6" lg="5">
 				<MudItem>
 					<MudField Label="Payment Type" Variant="Variant.Outlined" InnerPadding="false">
-						<MudRadioGroup T="string" @bind-Value="selectedPayment" Disabled="@saleComplete">
-							<MudRadio T="string" Value="paymentTypes[0]" Color="Color.Secondary">Cash</MudRadio>
-							<MudRadio T="string" Value="paymentTypes[1]" Color="Color.Secondary">Debit</MudRadio>
-							<MudRadio T="string" Value="paymentTypes[2]" Color="Color.Secondary">Credit</MudRadio>
+						<MudRadioGroup T="string" @bind-Value="selectedPayment" Disabled="@saleComplete" Required=true>
+							<MudStack Spacing="0">
+							<MudRadio T="string" Value="paymentTypes[0]" Color="Color.Primary">Cash</MudRadio>
+							<MudRadio T="string" Value="paymentTypes[1]" Color="Color.Primary">Debit</MudRadio>
+							<MudRadio T="string" Value="paymentTypes[2]" Color="Color.Primary">Credit</MudRadio>
+							</MudStack>
 						</MudRadioGroup>
 					</MudField>
 				</MudItem>
@@ -114,7 +116,6 @@
 					}
 					<MudButton Variant="Variant.Filled"
 							   Color="Color.Secondary"
-							   Class="mx-3"
 							   OnClick="() => ClearCoupon()"
 							   Disabled="@saleComplete">
 						Clear Coupon
