@@ -37,21 +37,6 @@
 		</MudContainer>
 	}
 
-	<!-- Navigation Buttons -->
-	<MudItem Style="text-align: center;" Class="mb-5">
-		<MudButton Variant="Variant.Filled"
-				   Color="Color.Secondary"
-				   Class="mx-3"
-				   OnClick="() => GoToProductSelect(CustomerID)">
-			Return To Product Select
-		</MudButton>
-		<MudButton Variant="Variant.Filled"
-				   Color="Color.Success"
-				   OnClick="() => GoToCartCheckOut(CustomerID)">
-			Continue to Checkout
-		</MudButton>
-	</MudItem>
-
 	<MudForm @ref="cartEditForm">
 	<MudGrid>
 			<MudItem xs="12" lg="8" Style="margin: auto;">
@@ -82,7 +67,8 @@
 											 Immediate="true"
 											 Class="w-20" 
 											 Min="1"
-											 Max="@item.QuantityOnHand"/>
+											 Max="@item.QuantityOnHand"
+											 Validation="@((int value) => value < 0 || value > item.QuantityOnHand ? "Quantity must be above 0 and below quantity on hand" : null)" />
 						</MudTd>
 						<MudTd>@item.ExtPrice.ToString("C")</MudTd>
 						<MudTd>
@@ -101,6 +87,20 @@
 		</MudItem>
 	</MudGrid>
 </MudForm>
+	<!-- Navigation Buttons -->
+	<MudItem Style="text-align: center;" Class="mt-5">
+		<MudButton Variant="Variant.Filled"
+				   Color="Color.Secondary"
+				   Class="mx-3"
+				   OnClick="() => GoToProductSelect(CustomerID)">
+			Return To Product Select
+		</MudButton>
+		<MudButton Variant="Variant.Filled"
+				   Color="Color.Success"
+				   OnClick="() => GoToCartCheckOut(CustomerID)">
+			Continue to Checkout
+		</MudButton>
+	</MudItem>
 </MudContainer>
 
 @code {

@@ -9,31 +9,7 @@
 <MudContainer MaxWidth="MaxWidth.Large">
 <MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-3">Make A Sale Return</MudText>
 
-@if (hasError)
-{
-	<MudAlert Elevation="2"
-			  Severity="Severity.Error"
-			  Dense="true"
-			  Class="m-auto">
-		<MudText Typo="Typo.h6">@errorMessage</MudText>
-		@foreach (var error in errorDetails)
-		{
-			<MudText Typo="Typo.body2">@error</MudText>
-		}
-	</MudAlert>
-}
-
-@if (hasFeedback)
-{
-	<MudAlert Elevation="2"
-			  Severity="Severity.Info"
-			  Dense="true">
-		<MudText Typo="Typo.h6">@feedbackMessage</MudText>
-	</MudAlert>
-}
-
-
-	<MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center" Justify="Justify.Center" Class="mt-3">
+	<MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center" Justify="Justify.Center" Class="ma-3">
 		<MudText Typo="Typo.h5">Sale Invoice Search</MudText>
 		<MudTextField @bind-Value="saleID"
 					  Label="Sale ID"
@@ -51,6 +27,29 @@
 			Clear
 		</MudButton>
 	</MudStack>
+
+	@if (hasError)
+	{
+		<MudAlert Elevation="2"
+				  Severity="Severity.Error"
+				  Dense="true"
+				  Class="m-auto">
+			<MudText Typo="Typo.h6">@errorMessage</MudText>
+			@foreach (var error in errorDetails)
+			{
+				<MudText Typo="Typo.body2">@error</MudText>
+			}
+		</MudAlert>
+	}
+
+	@if (hasFeedback)
+	{
+		<MudAlert Elevation="2"
+				  Severity="Severity.Info"
+				  Dense="true">
+			<MudText Typo="Typo.h6">@feedbackMessage</MudText>
+		</MudAlert>
+	}
 
 
 @if (SaleView.SaleID != 0)
@@ -105,6 +104,7 @@
 									 Class="w-20"
 									 Min="0"
 								     Max="@(context.Item.Quantity - context.Item.Returned)"
+									 Disabled="@(@context.Item.Refundable == "N")"
 									 Validation="@((int value) => value < 0 ? "Return Quantity must be above 0" : null)"
 									  />
 					</CellTemplate>
@@ -115,7 +115,8 @@
 									  Value="context.Item.Reason"
 									  ValueChanged="@((string newValue) => OnReasonChanged(context.Item, newValue))"
 									  Immediate="true"
-									  Class="w-20" 
+									  Class="w-20"
+									  Disabled="@(@context.Item.Refundable == "N")"
 									  Required="@(context.Item.ReturnQuantity > 0)"/>
 					</CellTemplate>
 				</PropertyColumn>
@@ -130,20 +131,22 @@
 						<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
 				</div>
 
-				<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
+				<MudDivider DividerType="DividerType.Middle" Class="my-10"></MudDivider>
 
 				<MudItem Style="text-align: right;">
 			<MudButton Variant="Variant.Filled"
 					   Color="Color.Primary"
 					   Class="mr-3"
 					   Size="Size.Large"
-					   OnClick="() => AddSaleRefund()">
+					   OnClick="() => AddSaleRefund()"
+					   Disabled="@isReturnComplete">
 				Process Return
 			</MudButton>
 			<MudButton Variant="Variant.Filled"
 					   Color="Color.Error"
 					   Size="Size.Large"
-					   OnClick="() => CancelSaleRefund()">
+					   OnClick="() => CancelSaleRefund()"
+					   Disabled="@isReturnComplete">
 				Cancel
 			</MudButton>
 				</MudItem>
@@ -218,12 +221,12 @@ else
 				SaleView = result.Value;
 				SaleDetailView = SaleView.SaleDetails;
 
-				// have to get old sale refunds matching current sale ID so the returned quantity can be populated 
+				// get old sale refunds matching current sale ID so the returned quantity can be populated 
 				var refundResult = SalesReturnsService.GetSaleRefunds(SaleView.SaleID);
 				if (refundResult.IsSuccess)
 				{
 					SaleRefundView = refundResult.Value;
-					// have to compare each line in saleDetailView to the lines in SaleRefund to check if any parts have been returned previously
+					// compare each line in saleDetailView to the lines in SaleRefund to check if any parts have been returned previously
 					foreach (var line in SaleDetailView)
 					{
 						foreach (var saleRefundLine in SaleRefundView.SaleRefundDetails)
