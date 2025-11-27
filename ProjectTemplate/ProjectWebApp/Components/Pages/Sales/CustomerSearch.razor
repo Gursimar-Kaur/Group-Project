@@ -44,10 +44,11 @@
 						  Variant="Variant.Outlined" />
 			<MudTextField @bind-Value="phoneNumber"
 						  Label="Phone Number"
-						  Variant="Variant.Outlined" />
+						  Variant="Variant.Outlined"/>
 			<MudButton Variant="Variant.Filled"
 					   Color="Color.Primary"
-					   OnClick="Search">
+					   OnClick="Search"
+					   Disabled="@(lastName.Length == 0 && phoneNumber.Length == 0)">
 				Search
 			</MudButton>
 

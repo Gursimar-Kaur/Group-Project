@@ -14,7 +14,9 @@
 		<MudTextField @bind-Value="saleID"
 					  Label="Sale ID"
 					  Variant="Variant.Outlined"
-					  Class="flex-grow-0" />
+					  Class="flex-grow-0" 
+					  Required=true
+					  RequiredError="Please enter a saleID to search"/>
 		<MudButton Variant="Variant.Filled"
 				   Color="Color.Primary"
 				   OnClick="Search">
