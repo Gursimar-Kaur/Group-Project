@@ -145,15 +145,7 @@
 								<!-- Display each shopping cart item -->
 								<MudTd>@item.Description (@(@item.QuantityOnHand - @item.Quantity))</MudTd>
 								<MudTd>@item.ExtPrice.ToString("C")</MudTd>
-								<MudTd>
-									<MudNumericField T="int"
-													 @bind-Value="item.Quantity"
-													 Immediate=true
-													 Min="1"
-													 Validation="@((int value) => value < 0 || value > item.QuantityOnHand ? "Quantity must be above 0 and below quantity on hand" : null)"
-													 HideSpinButtons="false"
-													 Class="w-20" />
-								</MudTd>
+								<MudTd>@item.Quantity</MudTd>
 								<MudTd>
 									<MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)">
 										<MudIcon Icon="@Icons.Material.Filled.RemoveShoppingCart"></MudIcon>
@@ -299,16 +291,6 @@
 			errorMessage = ex.Message;
 		}
 
-		StateHasChanged(); // Ensure UI updates immediately
-	}
-
-	/// <summary>
-	/// Changes QtyPicked dynamically. Updates UI.
-	/// </summary>
-	private async Task OnQtyChanged(PartSelectView item, int
-	newValue)
-	{
-		isFormValid = shoppingCart.Any(s => s.Quantity > 0);
 		StateHasChanged(); // Ensure UI updates immediately
 	}
 

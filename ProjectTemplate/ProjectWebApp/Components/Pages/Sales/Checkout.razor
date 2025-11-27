@@ -123,27 +123,24 @@
 				</MudItem>
 			</MudItem>
 		</MudGrid>
-	</MudContainer>
+		<MudContainer Class="mb-5" Style="text-align: right;">
+			<MudButton Variant="Variant.Filled"
+					   Color="Color.Primary"
+					   Class="mr-3"
+					   Size="Size.Large"
+					   OnClick="() => AddSale()"
+					   Disabled="@(@saleComplete || selectedPayment == string.Empty || shoppingCart.Count == 0)">
+				Place Order
+			</MudButton>
 
-	<MudDivider DividerType="DividerType.Middle" Class="my-10"></MudDivider>
-
-	<MudContainer Class="ma-5" Style="text-align: right;">
-		<MudButton Variant="Variant.Filled"
-				   Color="Color.Primary"
-				   Class="mr-3"
-				   Size="Size.Large"
-				   OnClick="() => AddSale()"
-				   Disabled="@(@saleComplete || selectedPayment == string.Empty)">
-			Place Order
-		</MudButton>
-
-		<MudButton Variant="Variant.Filled"
-				   Color="Color.Error"
-				   Size="Size.Large"
-				   OnClick="() => CancelSale()"
-				   Disabled="@saleComplete">
-			Cancel
-		</MudButton>
+			<MudButton Variant="Variant.Filled"
+					   Color="Color.Error"
+					   Size="Size.Large"
+					   OnClick="() => CancelSale()"
+					   Disabled="@saleComplete">
+				Cancel
+			</MudButton>
+		</MudContainer>
 	</MudContainer>
 </MudContainer>
 

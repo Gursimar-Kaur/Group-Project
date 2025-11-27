@@ -73,7 +73,7 @@
 				</tr>
 				<tr>
 					<th>Coupon Discount:</th>
-					<td>@(@SaleView.CouponDiscount != null ? $"{SaleView.CouponDiscount}%" : "0%")</td>
+					<td>@(@SaleView.CouponDiscount != null ? $"{SaleView.CouponDiscount}%" : "None")</td>
 				</tr>
 				<tr>
 					<th>Payment Method:</th>
@@ -92,7 +92,7 @@
 						 @bind-IsTouched="hasDataChanged"
 						 EditMode="DataGridEditMode.Form">
 				<Columns>
-					<PropertyColumn Property="x => x.PartName" Title="PartName" Editable="false" />
+					<PropertyColumn Property="x => x.PartName" Title="Part Name" Editable="false" />
 					<PropertyColumn Property="x => x.Quantity" Title="Orig Qty" Editable="false" />
 					<PropertyColumn Property="x => x.Returned" Title="Returned" Editable="false" />
 					<PropertyColumn Property="x => Decimal.Round(x.SellingPrice * x.Quantity, 2)" Title="Price" Editable="false" />
@@ -182,8 +182,8 @@
 	private MudDataGrid<SaleDetailView> grid = new();
 
 	private bool noRecords = false,
-				 isValid = false,
-				 hasDataChanged = false;
+					isValid = false,
+					hasDataChanged = false;
 
 	private int saleID;
 
@@ -205,6 +205,8 @@
 	protected NavigationManager NavigationManager { get; set; } = default!;
 	[Inject]
 	protected IDialogService DialogService { get; set; } = default!;
+	[Inject]
+	protected CartState CartState { get; set; }
 
 	protected SaleView SaleView { get; set; } = new();
 	protected List<SaleDetailView> SaleDetailView { get; set; } = new();
@@ -212,6 +214,16 @@
 	#endregion
 
 	#region Methods
+
+	protected override async Task OnInitializedAsync()
+	{
+		if (CartState.Cart != null)
+		{
+			CartState.Cart.Clear();
+		}
+		await InvokeAsync(StateHasChanged);
+	}
+
 	private void Search()
 	{
 		//	clear the previous error details and messages
