@@ -27,6 +27,21 @@
 }
 
 
+<MudStack Class="mt-4">
+
+    <MudItem xs="12" sm="12">
+        <MudText><b>Selected PO#:</b> @orderID</MudText>
+    </MudItem>
+
+    <MudItem xs="12" sm="12">
+        <MudText><b>Vendor:</b> @po.VendorName</MudText>
+    </MudItem>
+
+    <MudItem xs="12" sm="12">
+        <MudText><b>Phone:</b> @po.Phone</MudText>
+    </MudItem>
+</MudStack>
+
 <MudForm @ref="receivingForm">
 	<MudDataGrid Items="po.PurchaseOrderDetails"
 				 Striped="true"
@@ -142,7 +157,7 @@
 					  Validation="@((int value) => value <= 0
 																				 	   ? "Quantity required" : null)">
 		</MudTextField>
-		<MudButton Color="Color.Primary" OnClick="AddUnOrderedItem" Class="mt-2">
+		<MudButton Color="Color.Primary" OnClick="AddUnOrderedItem"  Class="mt-2">
 
 			<MudIcon Icon="@Icons.Material.Filled.AddCircleOutline" />
 			Add Unordered Item

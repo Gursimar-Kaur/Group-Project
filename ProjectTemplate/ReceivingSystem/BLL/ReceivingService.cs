@@ -12,13 +12,13 @@ namespace ReceivingSystem.BLL
 {
     public class ReceivingService
     {
-        private readonly eBike_2025CleanContext _hogWildContext;
+        private readonly eBike_2025CleanContext receivingContext;
 
         //  constructor for the WorkingVersionsService class.
         internal ReceivingService(eBike_2025CleanContext hogWildContext)
         {
-            //  Initialize the _hogWildContext field with the provided HogWildContext instance.
-            _hogWildContext = hogWildContext;
+            //  Initialize the receivingContext field with the provided HogWildContext instance.
+            receivingContext = hogWildContext;
         }
 
         public Result<List<PurchaseOrderView>> GetPurchaseOrders()
@@ -27,13 +27,10 @@ namespace ReceivingSystem.BLL
 
             #region Business Logic and Parameter Exceptions
             //	Business Rules
-            // 	These are processing rules that need to be satisfied
-            //		for valid data
-            //		Rule:  Orders that have already been closed should not be displayed.
+            //		Rule:  Orders that have already been closed or not yet ordered should not be displayed.
             #endregion
 
-            //  artist that meet our criteria
-            var orders = _hogWildContext.PurchaseOrders
+            var orders = receivingContext.PurchaseOrders
                         .Where(x => x.OrderDate != null && x.Closed == false)
                         .Select(po => new PurchaseOrderView
                         {
@@ -48,8 +45,6 @@ namespace ReceivingSystem.BLL
             if (orders.Count() == 0)
             {
                 result.AddError(new BYSResults.Error("No Order", $"There is no order to display"));
-                //	need to exit because we will not be able to add a null artist
-                //	to the result if there are any errors
                 return result;
             }
             //	return the result
@@ -61,24 +56,24 @@ namespace ReceivingSystem.BLL
             var result = new Result<PurchaseOrderView>();
 
             #region Business Rules
-            //	These are processing rules that need to be satisfied
-            //		rule:	orderID must be valid ///we are passing it so do we need to check?
+            //		rule:	orderID must be valid 
             if (orderID == 0)
             {
                 return result.AddError(new BYSResults.Error("Missing Information",
                                 "Please provide a invoice id."));
             }
-            //		rule: 	removeFromViewFlag must be false
 
             #endregion
 
-            var order = _hogWildContext.PurchaseOrders
+            var order = receivingContext.PurchaseOrders
                                     .Where(o => (o.PurchaseOrderID == orderID
                                                  && !o.RemoveFromViewFlag && !o.Closed))
                                     .Select(o => new PurchaseOrderView
                                     {
                                         PurchaseOrderID = o.PurchaseOrderID,
+                                        VendorName = o.Vendor.VendorName,
                                         EmployeeID = o.EmployeeID,
+                                        Phone = o.Vendor.Phone,
                                         PurchaseOrderDetails = o.PurchaseOrderDetails
                                         .Select(l => new PurchaseOrderDetailView
                                         {
@@ -96,7 +91,6 @@ namespace ReceivingSystem.BLL
         {
             var result = new Result<PurchaseOrderView>();
             #region Business Rule
-            //	These are processing rules that need to be satisfied for valid data
 
             foreach (PurchaseOrderDetailView purchaseOrderDetailView in orderView.PurchaseOrderDetails)
             {
@@ -106,7 +100,7 @@ namespace ReceivingSystem.BLL
                     return result.AddError(new BYSResults.Error("Invalid Information", "Any returned item must have a valid reason before submitting."));
                 }
 
-                PurchaseOrderDetail orderDetail = _hogWildContext.PurchaseOrderDetails
+                PurchaseOrderDetail? orderDetail = receivingContext.PurchaseOrderDetails
                                 .Where(i => i.PurchaseOrderID == orderView.PurchaseOrderID && i.PartID == purchaseOrderDetailView.PartID
                                                 && !i.RemoveFromViewFlag
                                 ).Select(i => i).FirstOrDefault();
@@ -142,12 +136,12 @@ namespace ReceivingSystem.BLL
                 }
 
             }
+            #endregion
 
             if (result.IsFailure)
             {
                 return result;
             }
-            #endregion
 
             var receiveOrder = new ReceiveOrder
             {
@@ -155,10 +149,10 @@ namespace ReceivingSystem.BLL
                 ReceiveDate = DateTime.Now,
                 EmployeeID = orderView.EmployeeID
             };
-            //if all qty are received close the order or forceClosed
-            var po = _hogWildContext.PurchaseOrders
+            var po = receivingContext.PurchaseOrders
                                     .FirstOrDefault(i => i.PurchaseOrderID == orderView.PurchaseOrderID
                                     && !i.RemoveFromViewFlag);
+            //if there is a note force close the order
             if (!string.IsNullOrEmpty(orderView.Notes))
             {
                 po.Closed = true;
@@ -166,9 +160,10 @@ namespace ReceivingSystem.BLL
             }
             else
             {
+                //if all qty are received close the order or forceClosed
                 po.Closed = orderView.PurchaseOrderDetails.All(purchaseOrderDetailView =>
                 {
-                    PurchaseOrderDetail? orderDetail = _hogWildContext.PurchaseOrderDetails
+                    PurchaseOrderDetail? orderDetail = receivingContext.PurchaseOrderDetails
                                         .Where(i => i.PurchaseOrderID == orderView.PurchaseOrderID && i.PartID == purchaseOrderDetailView.PartID
                                                         && !i.RemoveFromViewFlag
                                         ).FirstOrDefault();
@@ -178,6 +173,7 @@ namespace ReceivingSystem.BLL
                 });
             }
 
+            //if there are UnorderedPurchaseItemCartView then save it to the receive order
             if (orderView.UnorderedPurchaseItemCartView.Count() != 0)
             {
                 foreach (UnorderedPurchaseItemCartView unorderedPurchaseItemCartView in orderView.UnorderedPurchaseItemCartView)
@@ -196,14 +192,16 @@ namespace ReceivingSystem.BLL
             var modifiedDetails = orderView.PurchaseOrderDetails
                                .Where(d => d.Received > 0 || d.Returned > 0)
                                .ToList();
+
+            //only add modified purchaseOrderDetailView to the received order
             foreach (PurchaseOrderDetailView purchaseOrderDetailView in modifiedDetails)
             {
 
-                var poDetailID = _hogWildContext.PurchaseOrderDetails
+                var poDetailID = receivingContext.PurchaseOrderDetails
                                         .FirstOrDefault(i => i.PurchaseOrderID == orderView.PurchaseOrderID
                                         && i.PartID == purchaseOrderDetailView.PartID
                                         && !i.RemoveFromViewFlag);
-                var part = _hogWildContext.Parts.FirstOrDefault(p => p.PartID == purchaseOrderDetailView.PartID);
+                var part = receivingContext.Parts.FirstOrDefault(p => p.PartID == purchaseOrderDetailView.PartID);
                 var receiveOrderDetail = new ReceiveOrderDetail
                 {
                     PurchaseOrderDetailID = poDetailID.PurchaseOrderDetailID,
@@ -231,17 +229,17 @@ namespace ReceivingSystem.BLL
                 part.QuantityOnOrder = part.QuantityOnOrder - purchaseOrderDetailView.Received;
 
             }
-
-            _hogWildContext.ReceiveOrders.Add(receiveOrder);
+            //save to the d
+            receivingContext.ReceiveOrders.Add(receiveOrder);
             try
             {
-                _hogWildContext.SaveChanges();
+                receivingContext.SaveChanges();
 
             }
             catch (Exception ex)
             {
                 //	clear change to maintain data integrity
-                _hogWildContext.ChangeTracker.Clear();
+                receivingContext.ChangeTracker.Clear();
                 //	we  do not have to throw an exception, just need to log the erro message
                 return result.AddError(new BYSResults.Error("Error Saving Changes", ex.InnerException.Message));
             }

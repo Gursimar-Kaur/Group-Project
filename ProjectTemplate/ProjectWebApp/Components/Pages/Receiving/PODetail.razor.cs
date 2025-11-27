@@ -11,12 +11,14 @@ namespace ProjectWebApp.Components.Pages.Receiving
 {
     public partial class PODetail
     {
-        #region Fiels
+        #region Validation
         private string feedbackMessage = string.Empty;
         private string errorMessage = string.Empty;
         private bool hasFeedback => !string.IsNullOrWhiteSpace(feedbackMessage);
         private bool hasError => !string.IsNullOrWhiteSpace(errorMessage) || errorDetails.Count() > 0;
+        #endregion
 
+        #region Fields
         [Parameter]
         public int orderID { get; set; }
         private List<string> errorDetails = new List<string>();
@@ -43,6 +45,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
             feedbackMessage = string.Empty;
             try
             {
+                //get all order details
                 var result = ReceivingService.GetOrderDetail(orderID);
                 if (result.IsSuccess)
                     po = result.Value;
@@ -59,11 +62,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
 
         public async Task AddEditPO()
         { 
-            if(po.PurchaseOrderDetails.Any(i=>i.Returned > 0 && string.IsNullOrEmpty(i.Reason)))
-            {
-                errorMessage = "Any returned item must have a valid reason before submitting.";
-                return;
-            }
+            //if nothing change throw a dialogue box
             if(!hasDataChanged)
             {
                 await DialogService.ShowMessageBox(
@@ -100,20 +99,25 @@ namespace ProjectWebApp.Components.Pages.Receiving
             }
                 
         }
+        //if all business rules met then enable receive btn
         private bool ReceiveDisabled => HasRowErrors();
         private bool HasRowErrors()
         {
             foreach (var item in po.PurchaseOrderDetails)
             {
+                // if received item is less than 0 then hasRowErrors = true
                 if (item.Received < 0)
                     return true;
 
+                // if received item is more than outstanding then hasRowErrors = true
                 if (item.Received > item.Outstanding)
                     return true;
 
+                // if returned item is less than 0 then hasRowErrors = true
                 if (item.Returned < 0)
                     return true;
 
+                // if there is a  returned item but no reason given then hasRowErrors = true
                 if (item.Returned > 0 && string.IsNullOrWhiteSpace(item.Reason))
                     return true;
             }
@@ -122,6 +126,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
 
         private async Task AddUnOrderedItem()
         {
+            // add the unordered purchase item to po but will only be saved when receive btn is clicked
             if (!string.IsNullOrWhiteSpace(UOItemDescription) && !string.IsNullOrWhiteSpace(VendorPartNum) && quantity != 0)
             {
                 int itemId = po.UnorderedPurchaseItemCartView.Any() ? po.UnorderedPurchaseItemCartView.Max(x => x.UnorderedItemID + 1) : 1;
@@ -134,9 +139,11 @@ namespace ProjectWebApp.Components.Pages.Receiving
                 });
                 //reset form
                 await InvokeAsync(StateHasChanged);
+                //reset values
                 UOItemDescription = string.Empty;
                 VendorPartNum = string.Empty;
                 quantity = 0;
+                hasDataChanged = true;
             }
             else
             {
@@ -145,6 +152,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
         }
         private void RemoveItem(int itemID)
         {
+           // remove items from the list
             var selectedItem = po.UnorderedPurchaseItemCartView.FirstOrDefault(x => x.UnorderedItemID == itemID);
             if (selectedItem != null)
             {
@@ -195,6 +203,8 @@ namespace ProjectWebApp.Components.Pages.Receiving
 
         public async Task ResetForm()
         {
+            if (hasDataChanged)
+            {
                 bool? result = await DialogService.ShowMessageBox(
                     "Confirm Reset",
                     "Are you sure you want to reset? All unsaved changes will be lost.",
@@ -207,7 +217,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
                     // Reload the page
                     NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
                 }
-            
+            }
         }
     }
 }
