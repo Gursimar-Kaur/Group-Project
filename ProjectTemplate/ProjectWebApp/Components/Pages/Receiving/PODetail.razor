@@ -144,13 +144,13 @@
 
 		<MudTextField @bind-Value="UOItemDescription" Label="Enter Item Description here"
 					  Variant="Variant.Outlined" Validation="@((string value) => string.IsNullOrWhiteSpace(value)
-																																			  ? "Description required" : null)">
-																																					</MudTextField>
+																								? "Description required" : null)">
+																									</MudTextField>
 
 		<MudTextField @bind-Value="VendorPartNum" Label="Enter Vendor Part Number here"
 					  Variant="Variant.Outlined" Validation="@((string value) => string.IsNullOrWhiteSpace(value)
-																																			  ? "Vendor Part Number required" : null)">
-																																				   		</MudTextField>
+																									? "Vendor Part Number required" : null)">
+																											</MudTextField>
 
 		<MudTextField @bind-Value="quantity" Label="Enter quantity here"
 					  Variant="Variant.Outlined"
