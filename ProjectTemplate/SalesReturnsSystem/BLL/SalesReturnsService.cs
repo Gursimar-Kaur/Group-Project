@@ -526,9 +526,9 @@ namespace SalesReturnsSystem.BLL
 
         }
 
-        public Result<SaleRefundView> GetSaleRefunds(int saleID)
+        public Result<List<SaleRefundView>> GetSaleRefunds(int saleID)
         {
-            var result = new Result<SaleRefundView>();
+            var result = new Result<List<SaleRefundView>>();
 
             #region Business Rules
 
@@ -558,7 +558,7 @@ namespace SalesReturnsSystem.BLL
                                                     RemoveFromViewFlag = sd.RemoveFromViewFlag
                                                 })
                                                 .ToList()
-                                            }).FirstOrDefault();
+                                            }).ToList();
 
             if (sale == null)
             {

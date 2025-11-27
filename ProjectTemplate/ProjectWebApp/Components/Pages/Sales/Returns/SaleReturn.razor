@@ -7,38 +7,14 @@
 <PageTitle>Sale Return | Bikes R Us</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.Large">
-<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-3">Make A Sale Return</MudText>
+	<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-3">Make A Sale Return</MudText>
 
-@if (hasError)
-{
-	<MudAlert Elevation="2"
-			  Severity="Severity.Error"
-			  Dense="true"
-			  Class="m-auto">
-		<MudText Typo="Typo.h6">@errorMessage</MudText>
-		@foreach (var error in errorDetails)
-		{
-			<MudText Typo="Typo.body2">@error</MudText>
-		}
-	</MudAlert>
-}
-
-@if (hasFeedback)
-{
-	<MudAlert Elevation="2"
-			  Severity="Severity.Info"
-			  Dense="true">
-		<MudText Typo="Typo.h6">@feedbackMessage</MudText>
-	</MudAlert>
-}
-
-
-	<MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center" Justify="Justify.Center" Class="mt-3">
+	<MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center" Justify="Justify.Center" Class="ma-3">
 		<MudText Typo="Typo.h5">Sale Invoice Search</MudText>
 		<MudTextField @bind-Value="saleID"
 					  Label="Sale ID"
-					  Variant="Variant.Outlined" 
-					  Class="flex-grow-0"/>
+					  Variant="Variant.Outlined"
+					  Class="flex-grow-0" />
 		<MudButton Variant="Variant.Filled"
 				   Color="Color.Primary"
 				   OnClick="Search">
@@ -52,111 +28,139 @@
 		</MudButton>
 	</MudStack>
 
+	@if (hasError)
+	{
+		<MudAlert Elevation="2"
+				  Severity="Severity.Error"
+				  Dense="true"
+				  Class="m-auto">
+			<MudText Typo="Typo.h6">@errorMessage</MudText>
+			@foreach (var error in errorDetails)
+			{
+				<MudText Typo="Typo.body2">@error</MudText>
+			}
+		</MudAlert>
+	}
 
-@if (SaleView.SaleID != 0)
-{
+	@if (hasFeedback)
+	{
+		<MudAlert Elevation="2"
+				  Severity="Severity.Info"
+				  Dense="true">
+			<MudText Typo="Typo.h6">@feedbackMessage</MudText>
+		</MudAlert>
+	}
+
+
+	@if (SaleView.SaleID != 0)
+	{
 		<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
 
-	<MudContainer Style="text-align: center;" MaxWidth="MaxWidth.Small">
-	<h3 class="mb-3">Invoice Information for SaleID: @SaleView.SaleID</h3>
-	<table class="invoice" style="margin: auto;">
-		<tr>
-			<th>Sale ID:</th>
-			<td>@SaleView.SaleID</td>
-		</tr>
-		<tr>
-			<th>Customer Name:</th>
-			<td>@SaleView.CustomerName</td>
-		</tr>
-		<tr>
-			<th>Sale Date:</th>
-			<td>@SaleView.SaleDate.ToShortDateString()</td>
-		</tr>
-		<tr>
-			<th>Coupon Discount:</th>
-			<td>@(@SaleView.CouponDiscount != null ? $"{SaleView.CouponDiscount}%" : "0%")</td>
-		</tr>
-		<tr>
-			<th>Payment Method:</th>
-			<td>@(@SaleView.PaymentType == "C" ? "Credit" : @SaleView.PaymentType == "D" ? "Debit" : "Cash")</td>
-		</tr>
-	</table>
+		<MudContainer Style="text-align: center;" MaxWidth="MaxWidth.Small">
+			<h3 class="mb-3">Invoice Information for SaleID: @SaleView.SaleID</h3>
+			<table class="invoice" style="margin: auto;">
+				<tr>
+					<th>Sale ID:</th>
+					<td>@SaleView.SaleID</td>
+				</tr>
+				<tr>
+					<th>Customer Name:</th>
+					<td>@SaleView.CustomerName</td>
+				</tr>
+				<tr>
+					<th>Sale Date:</th>
+					<td>@SaleView.SaleDate.ToShortDateString()</td>
+				</tr>
+				<tr>
+					<th>Coupon Discount:</th>
+					<td>@(@SaleView.CouponDiscount != null ? $"{SaleView.CouponDiscount}%" : "0%")</td>
+				</tr>
+				<tr>
+					<th>Payment Method:</th>
+					<td>@(@SaleView.PaymentType == "C" ? "Credit" : @SaleView.PaymentType == "D" ? "Debit" : "Cash")</td>
+				</tr>
+			</table>
 		</MudContainer>
 
-	<MudForm Class="my-4">
-		<MudDataGrid Items="SaleDetailView"
-					 Striped="true"
-					 FixedFooter="true"
-					 FixedHeader="true"
-					 ReadOnly="false"
-					 EditMode="DataGridEditMode.Form">
-			<Columns>
-				<PropertyColumn Property="x => x.PartName" Title="PartName" Editable="false" />
-				<PropertyColumn Property="x => x.Quantity" Title="Orig Qty" Editable="false" />
-				<PropertyColumn Property="x => x.Returned" Title="Returned" Editable="false" />
-				<PropertyColumn Property="x => Decimal.Round(x.SellingPrice * x.Quantity, 2)" Title="Price" Editable="false"/>
-				<PropertyColumn Property="x => x.Refundable" Title="Refundable" Editable="false" />
+			<MudDataGrid Items="SaleDetailView"
+						 Striped="true"
+						 FixedFooter="true"
+						 FixedHeader="true"
+						 ReadOnly="false"
+						 Class="my-4"
+						 @bind-IsValid="isValid"
+						 @bind-IsTouched="hasDataChanged"
+						 EditMode="DataGridEditMode.Form">
+				<Columns>
+					<PropertyColumn Property="x => x.PartName" Title="PartName" Editable="false" />
+					<PropertyColumn Property="x => x.Quantity" Title="Orig Qty" Editable="false" />
+					<PropertyColumn Property="x => x.Returned" Title="Returned" Editable="false" />
+					<PropertyColumn Property="x => Decimal.Round(x.SellingPrice * x.Quantity, 2)" Title="Price" Editable="false" />
+					<PropertyColumn Property="x => x.Refundable" Title="Refundable" Editable="false" />
 					<PropertyColumn Property="x => x.ReturnQuantity" Title="Qty to Return">
-					<CellTemplate>
-					<MudNumericField T="int"
-									 Value="context.Item.ReturnQuantity"
-									 ValueChanged="@((int newValue) => OnQtyRefundChanged(context.Item, newValue))"
-									 Immediate="true"
-									 Class="w-20"
-									 Min="0"
-								     Max="@(context.Item.Quantity - context.Item.Returned)"
-									 Validation="@((int value) => value < 0 ? "Return Quantity must be above 0" : null)"
-									  />
-					</CellTemplate>
-				</PropertyColumn>
-				<PropertyColumn Property="x => x.Reason" Title="Reason">
-					<CellTemplate>
-						<MudTextField T="string"
-									  Value="context.Item.Reason"
-									  ValueChanged="@((string newValue) => OnReasonChanged(context.Item, newValue))"
-									  Immediate="true"
-									  Class="w-20" 
-									  Required="@(context.Item.ReturnQuantity > 0)"/>
-					</CellTemplate>
-				</PropertyColumn>
-			</Columns>
-		</MudDataGrid>
+						<CellTemplate>
+							<MudNumericField T="int"
+											 Value="context.Item.ReturnQuantity"
+											 ValueChanged="@((int newValue) => OnQtyRefundChanged(context.Item, newValue))"
+											 Immediate="true"
+											 Class="w-20"
+											 Min="0"
+											 Max="@(context.Item.Quantity - context.Item.Returned)"
+											 Disabled="@(@context.Item.Refundable == "N")"
+											 Validation="@((int value) => value < 0 || value > context.Item.Quantity - context.Item.Returned ? "Return quantity must be above 0 and you can't return more than remaining quantity" : null)" />
+						</CellTemplate>
+					</PropertyColumn>
+					<PropertyColumn Property="x => x.Reason" Title="Reason">
+						<CellTemplate>
+							<MudTextField T="string"
+										  Value="context.Item.Reason"
+										  ValueChanged="@((string newValue) => OnReasonChanged(context.Item, newValue))"
+										  Immediate="true"
+										  Class="w-20"
+										  Disabled="@(@context.Item.Refundable == "N")"
+										  Required="@(@context.Item.ReturnQuantity > 0)"
+										  RequiredError="Reason is required"/>
+						</CellTemplate>
+					</PropertyColumn>
+				</Columns>
+			</MudDataGrid>
 
-		<MudItem>
+			<MudItem>
 				<div class="d-flex mt-4 ml-3 justify-center" style="gap: 1rem;">
-						<MudText><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
-						<MudText><strong>Discount:</strong> @discount.ToString("C")</MudText>
-						<MudText><strong>Tax:</strong> @tax.ToString("C")</MudText>
-						<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
+					<MudText><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
+					<MudText><strong>Discount:</strong> @discount.ToString("C")</MudText>
+					<MudText><strong>Tax:</strong> @tax.ToString("C")</MudText>
+					<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
 				</div>
 
-				<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
+				<MudDivider DividerType="DividerType.Middle" Class="my-10"></MudDivider>
 
 				<MudItem Style="text-align: right;">
-			<MudButton Variant="Variant.Filled"
-					   Color="Color.Primary"
-					   Class="mr-3"
-					   Size="Size.Large"
-					   OnClick="() => AddSaleRefund()">
-				Process Return
-			</MudButton>
-			<MudButton Variant="Variant.Filled"
-					   Color="Color.Error"
-					   Size="Size.Large"
-					   OnClick="() => CancelSaleRefund()">
-				Cancel
-			</MudButton>
+					<MudButton Variant="Variant.Filled"
+							   Color="Color.Primary"
+							   Class="mr-3"
+							   Size="Size.Large"
+							   OnClick="() => AddSaleRefund()"
+						   Disabled="@(@isReturnComplete || SaleDetailView.Where(x => x.ReturnQuantity > 0).All(x => x.Reason == null ||x.Reason == string.Empty))">
+						Process Return
+					</MudButton>
+					<MudButton Variant="Variant.Filled"
+							   Color="Color.Error"
+							   Size="Size.Large"
+							   OnClick="() => CancelSaleRefund()"
+							   Disabled="@isReturnComplete">
+						Cancel
+					</MudButton>
 				</MudItem>
-		</MudItem>
-	</MudForm>
-}
-else
-{
-	<MudText Typo="Typo.h6" Style="text-align: center; color:darkslategray;">
-		@((noRecords ? "No sale found."
-			: "Please search for a sale."))
-</MudText>
-}
+			</MudItem>
+	}
+	else
+	{
+		<MudText Typo="Typo.h6" Class="mt-3" Style="text-align: center; color:dimgrey;">
+			@((noRecords ? "No sale found."
+					: "Please search for a sale."))
+	</MudText>
+		}
 </MudContainer>
 @code {
 	#region Fields
@@ -175,11 +179,15 @@ else
 	//error list
 	private List<string> errorDetails = new List<string>();
 
-	private bool noRecords = false;
+	private MudDataGrid<SaleDetailView> grid = new();
+
+	private bool noRecords = false,
+				 isValid = false,
+				 hasDataChanged = false;
 
 	private int saleID;
 
-	private int returnedPreviously; 
+	private int returnedPreviously;
 
 	private bool isReturnComplete = false;
 
@@ -200,7 +208,7 @@ else
 
 	protected SaleView SaleView { get; set; } = new();
 	protected List<SaleDetailView> SaleDetailView { get; set; } = new();
-	protected SaleRefundView SaleRefundView { get; set; } = new();
+	protected List<SaleRefundView> SaleRefundView { get; set; } = new();
 	#endregion
 
 	#region Methods
@@ -218,20 +226,28 @@ else
 				SaleView = result.Value;
 				SaleDetailView = SaleView.SaleDetails;
 
-				// have to get old sale refunds matching current sale ID so the returned quantity can be populated 
+				// get old sale refunds matching current sale ID so the returned quantity can be populated
 				var refundResult = SalesReturnsService.GetSaleRefunds(SaleView.SaleID);
 				if (refundResult.IsSuccess)
 				{
 					SaleRefundView = refundResult.Value;
-					// have to compare each line in saleDetailView to the lines in SaleRefund to check if any parts have been returned previously
+
+					// need to go through each line in current sale in order to check previous refund amounts
 					foreach (var line in SaleDetailView)
 					{
-						foreach (var saleRefundLine in SaleRefundView.SaleRefundDetails)
+						// for each loop to go through every sale refund that matches the saleID
+						foreach (var saleRefundInvoice in SaleRefundView)
 						{
-							if (line.PartID == saleRefundLine.PartID)
+							// for each sale refund, compares each detail line to the lines in new sale refund
+							// if the parts match, add to the quantity of previously returned parts
+							foreach (var saleRefundLine in saleRefundInvoice.SaleRefundDetails)
 							{
-								line.Returned += saleRefundLine.Quantity;
+								if (line.PartID == saleRefundLine.PartID)
+								{
+									line.Returned += saleRefundLine.Quantity;
+								}
 							}
+
 						}
 					}
 				}
@@ -342,6 +358,7 @@ else
 	/// </summary>
 	private async Task OnQtyRefundChanged(SaleDetailView item, int newValue)
 	{
+		hasDataChanged = true;
 		item.ReturnQuantity = newValue;
 		StateHasChanged(); // Ensure UI updates immediately
 	}
@@ -352,8 +369,8 @@ else
 	private async Task OnReasonChanged(SaleDetailView item, string
 	newValue)
 	{
+		hasDataChanged = true;
 		item.Reason = newValue;
-
 		StateHasChanged(); // Ensure UI updates immediately
 	}
 
@@ -386,8 +403,8 @@ else
 		text-align: left;
 		font-size: 1.25rem;
 		width: 100%;
-		
 		& th
+
 	{
 		text-align: right;
 		padding: 0.25rem;
@@ -399,5 +416,6 @@ else
 		border: 1px solid #9E9E9E;
 		padding: 10px 15px;
 	}
+
 	}
 </style>

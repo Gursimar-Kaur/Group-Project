@@ -83,14 +83,13 @@
 
 	@if (partsList.Count > 0 || shoppingCart.Count > 0)
 	{
-		
 		<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
 			<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
 			<MudGrid Class="justify-center">
 				<!-- =============================================== -->
 				<!-- Second column: Part display -->
 				<!-- =============================================== -->
-				<MudItem xs="12" md="6" lg="5">
+				<MudItem xs="12" lg="6" xl="5">
 					<MudPaper Elevation="4" Class="pa-4">
 						<MudItem Class="mb-3 d-flex align-center" Style="height: 36px;">
 							<h3>Available Parts</h3>
@@ -116,7 +115,7 @@
 				<!-- Second column: Shopping Cart display -->
 				<!-- =============================================== -->
 
-				<MudItem xs="12" md="6" lg="5">
+				<MudItem xs="12" lg="6" xl="5">
 					<MudPaper Elevation="4" Class="pa-4">
 						<MudItem Class="d-flex justify-space-between align-center mb-3">
 							<h3>Add Parts to Shopping Cart</h3>
@@ -149,8 +148,9 @@
 								<MudTd>
 									<MudNumericField T="int"
 													 @bind-Value="item.Quantity"
+													 Immediate=true
 													 Min="1"
-													 Max="@item.QuantityOnHand"
+													 Validation="@((int value) => value < 0 || value > item.QuantityOnHand ? "Quantity must be above 0 and below quantity on hand" : null)"
 													 HideSpinButtons="false"
 													 Class="w-20" />
 								</MudTd>
@@ -167,6 +167,7 @@
 		</MudContainer>
 	}
 </MudContainer>
+
 @code {
 	#region Fields
 	// feedback message
@@ -184,7 +185,8 @@
 	//error list
 	private List<string> errorDetails = new List<string>();
 
-	private bool noRecords = false;
+	private bool noRecords = false,
+				 isFormValid = false;
 
 	private string phoneNumber = string.Empty,
 					name = string.Empty;
@@ -297,6 +299,16 @@
 			errorMessage = ex.Message;
 		}
 
+		StateHasChanged(); // Ensure UI updates immediately
+	}
+
+	/// <summary>
+	/// Changes QtyPicked dynamically. Updates UI.
+	/// </summary>
+	private async Task OnQtyChanged(PartSelectView item, int
+	newValue)
+	{
+		isFormValid = shoppingCart.Any(s => s.Quantity > 0);
 		StateHasChanged(); // Ensure UI updates immediately
 	}
 

@@ -81,17 +81,17 @@
 			<MudItem xs="12" md="6" lg="5">
 				<MudItem>
 					<MudField Label="Payment Type" Variant="Variant.Outlined" InnerPadding="false">
-						<MudRadioGroup T="string" @bind-Value="selectedPayment" Disabled="@saleComplete" Required=true>
+						<MudRadioGroup T="string" @bind-Value="selectedPayment" Disabled="@saleComplete" Required=true ErrorText="Payment Type is required" RequiredError="Payment Type is required" Validation="@((string value) => paymentTypes.Contains(value))">
 							<MudStack Spacing="0">
-							<MudRadio T="string" Value="paymentTypes[0]" Color="Color.Primary">Cash</MudRadio>
-							<MudRadio T="string" Value="paymentTypes[1]" Color="Color.Primary">Debit</MudRadio>
-							<MudRadio T="string" Value="paymentTypes[2]" Color="Color.Primary">Credit</MudRadio>
+								<MudRadio T="string" Value="paymentTypes[0]" Color="Color.Primary">Cash</MudRadio>
+								<MudRadio T="string" Value="paymentTypes[1]" Color="Color.Primary">Debit</MudRadio>
+								<MudRadio T="string" Value="paymentTypes[2]" Color="Color.Primary">Credit</MudRadio>
 							</MudStack>
 						</MudRadioGroup>
 					</MudField>
 				</MudItem>
 				<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
-				<MudTextField @bind-Value="couponCode" InputType="InputType.Text" Label="Coupon Code" HelperText="Insert a coupon code. Must be verified before it can be applied." Variant="Variant.Outlined" Immediate=true />
+				<MudTextField @bind-Value="couponCode" InputType="InputType.Text" Label="Coupon Code" HelperText="Insert a coupon code. Must be validated before it can be applied." Variant="Variant.Outlined" Immediate=true />
 				<MudItem Class="mt-2">
 					@if (couponFound)
 					{
@@ -125,15 +125,15 @@
 		</MudGrid>
 	</MudContainer>
 
-	<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
+	<MudDivider DividerType="DividerType.Middle" Class="my-10"></MudDivider>
 
-	<MudContainer Class="mt-5" Style="text-align: center;">
+	<MudContainer Class="ma-5" Style="text-align: right;">
 		<MudButton Variant="Variant.Filled"
 				   Color="Color.Primary"
 				   Class="mr-3"
 				   Size="Size.Large"
 				   OnClick="() => AddSale()"
-				   Disabled="@saleComplete">
+				   Disabled="@(@saleComplete || selectedPayment == string.Empty)">
 			Place Order
 		</MudButton>
 
@@ -189,7 +189,8 @@
 	private string selectedPayment = string.Empty;
 
 	public bool couponFound = false,
-				saleComplete = false;
+				saleComplete = false,
+				isFormValid = false;
 
 	private string couponCode = string.Empty;
 
