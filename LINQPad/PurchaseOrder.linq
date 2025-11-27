@@ -455,6 +455,7 @@ public class Library
 		//		for valid data
 		//		rule:	VendorID must be valid
 		//		rule:	Part may not exist in partsInOrder
+		//		rule: 	The vendor must have at least one part
 		//		rule:	RemoveFromViewFlag must be false
 
 		if (vendorID == 0)
@@ -484,9 +485,9 @@ public class Library
 							RemoveFromViewFlag = p.RemoveFromViewFlag
 						}).ToList();
 						
-		if (parts == null || parts.Count() == 0)
+		if ((parts == null || parts.Count() == 0) && partsInOrder.Count() == 0)
 		{
-			return result.AddError(new Error("No Parts Found", "No available parts could be found for the provided Vendor, or all parts are already in the order"));
+			return result.AddError(new Error("No Parts Found", "No parts could be found for the provided Vendor."));
 		}
 
 		// return the result

@@ -169,7 +169,6 @@
                     <MudTh>QOO</MudTh>
                     <MudTh>QTO</MudTh>
                     <MudTh>Price</MudTh>
-                    <MudTh></MudTh> <!-- Reset QTO Button -->
                 </HeaderContent>
 
                 <RowTemplate Context="item">
@@ -208,18 +207,6 @@
                                          Min="0"
                                          HideSpinButtons="false"
                                          Class="w-20" />
-                    </MudTd>
-                    <MudTd>
-                        <!--
-                            Button to reset the QTO value to the suggested amount.
-                            Calls ResetQTO passing the PartID.
-                        -->
-                    <MudButton Variant="Variant.Filled"
-                                    Color="Color.Primary"
-                                    Class="w-20"
-                                    OnClick="() => ResetQTO(item.PartID)">
-                            <MudIcon Icon="@Icons.Material.Filled.Sync"></MudIcon>
-                        </MudButton>
                     </MudTd>
                 </RowTemplate>
             </MudTable>
