@@ -6,9 +6,8 @@
 
 <PageTitle>Sale Return | Bikes R Us</PageTitle>
 
-@* TODO: Make GetSaleReturn(s) Method to account for past returns *@
-
-<MudText Typo="Typo.h3" Style="text-align: center;">Sale Return</MudText>
+<MudContainer MaxWidth="MaxWidth.Large">
+<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-3">Make A Sale Return</MudText>
 
 @if (hasError)
 {
@@ -33,12 +32,13 @@
 	</MudAlert>
 }
 
-<MudItem xs="12" md="10" Class="m-auto">
-	<MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center">
-		<MudText Typo="Typo.h5">Search for a Sale</MudText>
+
+	<MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center" Justify="Justify.Center">
+		<MudText Typo="Typo.h5">Sale Invoice Search</MudText>
 		<MudTextField @bind-Value="saleID"
 					  Label="Sale ID"
-					  Variant="Variant.Outlined" />
+					  Variant="Variant.Outlined" 
+					  Class="flex-grow-0"/>
 		<MudButton Variant="Variant.Filled"
 				   Color="Color.Primary"
 				   OnClick="Search">
@@ -51,13 +51,15 @@
 			Clear
 		</MudButton>
 	</MudStack>
-</MudItem>
 
 
 @if (SaleView.SaleID != 0)
 {
-	<h3>Invoice Information for SaleID: @SaleView.SaleID</h3>
-	<table class="invoice">
+		<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
+
+	<MudContainer Style="text-align: center;" MaxWidth="MaxWidth.Small">
+	<h3 class="mb-3">Invoice Information for SaleID: @SaleView.SaleID</h3>
+	<table class="invoice" style="margin: auto;">
 		<tr>
 			<th>Sale ID:</th>
 			<td>@SaleView.SaleID</td>
@@ -78,10 +80,10 @@
 			<th>Payment Method:</th>
 			<td>@(@SaleView.PaymentType == "C" ? "Credit" : @SaleView.PaymentType == "D" ? "Debit" : "Cash")</td>
 		</tr>
-
 	</table>
+		</MudContainer>
 
-	<MudForm>
+	<MudForm Class="my-4">
 		<MudDataGrid Items="SaleDetailView"
 					 Striped="true"
 					 FixedFooter="true"
@@ -113,32 +115,39 @@
 									  Value="context.Item.Reason"
 									  ValueChanged="@((string newValue) => OnReasonChanged(context.Item, newValue))"
 									  Immediate="true"
-									  Class="w-20" />
+									  Class="w-20" 
+									  Required="@(context.Item.ReturnQuantity > 0)"/>
 					</CellTemplate>
 				</PropertyColumn>
 			</Columns>
 		</MudDataGrid>
 
 		<MudItem>
-				<div class="d-flex my-3" style="gap: 1rem;">
+				<div class="d-flex mt-4 ml-3 justify-center" style="gap: 1rem;">
 						<MudText><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
 						<MudText><strong>Discount:</strong> @discount.ToString("C")</MudText>
 						<MudText><strong>Tax:</strong> @tax.ToString("C")</MudText>
 						<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
 				</div>
 
+				<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
+
+				<MudItem Style="text-align: center;">
 			<MudButton Variant="Variant.Filled"
 					   Color="Color.Primary"
 					   Class="mx-3"
+					   Size="Size.Large"
 					   OnClick="() => AddSaleRefund()">
 				Process Return
 			</MudButton>
 			<MudButton Variant="Variant.Filled"
 					   Color="Color.Error"
 					   Class="mx-3"
+					   Size="Size.Large"
 					   OnClick="() => CancelSaleRefund()">
 				Cancel
 			</MudButton>
+				</MudItem>
 		</MudItem>
 	</MudForm>
 }
@@ -149,7 +158,7 @@ else
 			: "Please search for a sale."))
 </MudText>
 }
-
+</MudContainer>
 @code {
 	#region Fields
 	// feedback message
@@ -175,10 +184,10 @@ else
 
 	private bool isReturnComplete = false;
 
-	private decimal subtotal,
-		tax,
-		discount,
-		total;
+	private decimal subtotal => SaleDetailView.Sum(x => x.SellingPrice * x.Quantity);
+	private decimal tax => SaleDetailView.Sum(x => x.SellingPrice * x.Quantity * (decimal)0.05);
+	private decimal discount => SaleView.CouponID > 0 ? subtotal * ((decimal)SaleView.CouponDiscount / 100) : 0;
+	private decimal total => discount > 0 ? subtotal + tax - discount : subtotal + tax;
 
 	#endregion
 
@@ -231,7 +240,6 @@ else
 				{
 					errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
 				}
-				calculateTotals();
 			}
 			else
 			{
@@ -350,21 +358,6 @@ else
 		StateHasChanged(); // Ensure UI updates immediately
 	}
 
-	/// <summary>
-	/// Calculates subtotal, discount, tax, and total according to the items in the shopping cart.
-	/// </summary>
-	private async void calculateTotals()
-	{
-		subtotal = SaleDetailView.Sum(x => x.SellingPrice * x.Quantity);
-		tax = SaleDetailView.Sum(x => x.SellingPrice * x.Quantity * (decimal)0.05);
-		if (SaleView.CouponID > 0)
-		{
-			discount = subtotal * ((decimal)SaleView.CouponDiscount / 100);
-		}
-		total = subtotal + tax;
-		total = discount > 0 ? total - discount : total;
-	}
-
 	private void Clear()
 	{
 		// clear previous error details and messages
@@ -393,11 +386,13 @@ else
 		border-collapse: collapse;
 		text-align: left;
 		font-size: 1.25rem;
+		width: 100%;
+		
 		& th
-
 	{
 		text-align: right;
 		padding: 0.25rem;
+		width: 40%;
 	}
 
 	& td,
@@ -405,6 +400,5 @@ else
 		border: 1px solid #9E9E9E;
 		padding: 10px 15px;
 	}
-
 	}
 </style>

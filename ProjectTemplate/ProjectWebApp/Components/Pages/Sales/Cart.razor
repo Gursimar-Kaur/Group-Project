@@ -7,38 +7,43 @@
 
 <NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Cart"></NavBar>
 
-<MudText Typo="Typo.h3" Style="text-align: center;">Shopping Cart for Customer ID: @CustomerID</MudText>
+<MudContainer MaxWidth="MaxWidth.Large">
+<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-5">Shopping Cart for Customer ID: @CustomerID</MudText>
 
-@if (hasError)
-{
-	<MudAlert Elevation="2"
-			  Severity="Severity.Error"
-			  Dense="true">
-		<MudText Typo="Typo.h6">@errorMessage</MudText>
-		@foreach (var error in errorDetails)
-		{
-			<MudText Typo="Typo.body2">@error</MudText>
-		}
-	</MudAlert>
-}
+	@if (hasError)
+	{
+		<MudContainer MaxWidth="MaxWidth.Medium">
+			<MudAlert Elevation="2"
+					  Severity="Severity.Error"
+					  Dense="true">
+				<MudText>@errorMessage</MudText>
+				@foreach (var error in errorDetails)
+				{
+					<MudText Typo="Typo.body2">@error</MudText>
+				}
+			</MudAlert>
+		</MudContainer>
+	}
 
-@if (hasFeedback)
-{
-	<MudAlert Elevation="2"
-			  Severity="Severity.Info"
-			  Dense="true">
-		<MudText Typo="Typo.h6">@feedbackMessage</MudText>
-	</MudAlert>
-}
+	@if (hasFeedback)
+	{
+		<MudContainer MaxWidth="MaxWidth.Medium">
+			<MudAlert Elevation="2"
+					  Severity="Severity.Info"
+					  Dense="true">
+				<MudText>@feedbackMessage</MudText>
+			</MudAlert>
+		</MudContainer>
+	}
 
-<MudForm @ref="cartEditForm">
+	<MudForm @ref="cartEditForm">
 	<MudGrid>
-		<MudItem lg="8">
+			<MudItem xs="12" lg="8" Style="margin: auto;">
 
 			<MudPaper Elevation="4" Class="pa-4">
-				<h3>Edit Shopping Cart</h3>
+				<h3 class="mb-3" style="text-align: center;">Edit Shopping Cart</h3>
 
-				<MudTable Items="shoppingCart" Dense="true">
+				<MudTable Items="shoppingCart" Dense="true" Height="60vh">
 
 					<HeaderContent>
 						<MudTh>Part</MudTh>
@@ -46,7 +51,7 @@
 						<MudTh>QOH</MudTh>
 						<MudTh>Quantity</MudTh>
 						<MudTh>Ext Price</MudTh>
-						<MudTh>Action</MudTh>
+						<MudTh></MudTh>
 					</HeaderContent>
 
 					<RowTemplate Context="item">
@@ -71,24 +76,23 @@
 						</MudTd>
 					</RowTemplate>
 				</MudTable>
+					<MudItem Class="d-flex gap-3 mt-4 justify-center">
+						<MudText Typo="Typo.subtitle1"><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
+						<MudText Typo="Typo.subtitle1"><strong>Tax (5%):</strong> @tax.ToString("C")</MudText>
+						<MudText Typo="Typo.subtitle1"><strong>Total:</strong> @total.ToString("C")</MudText>
+					</MudItem>
 			</MudPaper>
 		</MudItem>
 	</MudGrid>
 </MudForm>
 
-<MudItem Class="d-flex gap-3 my-3 ml-3">
-	<MudText Typo="Typo.subtitle1"><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
-	<MudText Typo="Typo.subtitle1"><strong>Tax (5%):</strong> @tax.ToString("C")</MudText>
-	<MudText Typo="Typo.subtitle1"><strong>Total:</strong> @total.ToString("C")</MudText>
-</MudItem>
-
 <!-- Navigation Buttons -->
-<MudItem>
+<MudItem Style="text-align: center;" Class="mt-5">
 	<MudButton Variant="Variant.Filled"
 			   Color="Color.Secondary"
 			   Class="mx-3"
 			   OnClick="() => GoToProductSelect(CustomerID)">
-		Back
+		Return To Product Select
 	</MudButton>
 	<MudButton Variant="Variant.Filled"
 			   Color="Color.Success"
@@ -97,6 +101,7 @@
 		Continue to Checkout
 	</MudButton>
 </MudItem>
+</MudContainer>
 
 @code {
 	#region Fields
