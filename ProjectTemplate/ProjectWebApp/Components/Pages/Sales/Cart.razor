@@ -9,7 +9,7 @@
 
 
 <MudContainer MaxWidth="MaxWidth.Large">
-<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-5">Shopping Cart for Customer ID: @CustomerID</MudText>
+	<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-5">Shopping Cart for Customer ID: @CustomerID</MudText>
 
 	@if (hasError)
 	{
@@ -38,55 +38,55 @@
 	}
 
 	<MudForm @ref="cartEditForm">
-	<MudGrid>
+		<MudGrid>
 			<MudItem xs="12" lg="8" Style="margin: auto;">
 
-			<MudPaper Elevation="4" Class="pa-4">
-				<h3 class="mb-3" style="text-align: center;">Edit Shopping Cart</h3>
+				<MudPaper Elevation="4" Class="pa-4">
+					<h3 class="mb-3" style="text-align: center;">Edit Shopping Cart</h3>
 
-				<MudTable Items="shoppingCart" Dense="true" Height="60vh">
+					<MudTable Items="shoppingCart" Dense="true" Height="60vh">
 
-					<HeaderContent>
-						<MudTh>Part</MudTh>
-						<MudTh>Price</MudTh>
-						<MudTh>QOH</MudTh>
-						<MudTh>Quantity</MudTh>
-						<MudTh>Ext Price</MudTh>
-						<MudTh></MudTh>
-					</HeaderContent>
+						<HeaderContent>
+							<MudTh>Part</MudTh>
+							<MudTh>Price</MudTh>
+							<MudTh>QOH</MudTh>
+							<MudTh>Quantity</MudTh>
+							<MudTh>Ext Price</MudTh>
+							<MudTh></MudTh>
+						</HeaderContent>
 
-					<RowTemplate Context="item">
-						<MudTd>@item.Description</MudTd>
-						<MudTd>@item.SellingPrice.ToString("C")</MudTd>
-						<MudTd>@(@item.QuantityOnHand - @item.Quantity)</MudTd>
-						<MudTd>
-							<MudNumericField T="int"
-											 Value="item.Quantity"
-											 ValueChanged="@((int newValue) => OnQtyPickedChanged(item, newValue))"
-											 For="@(() => item.Quantity)"
-											 Immediate="true"
-											 Class="w-20" 
-											 Min="1"
-											 Max="@item.QuantityOnHand"
-											 Validation="@((int value) => value < 0 || value > item.QuantityOnHand ? "Quantity must be above 0 and below quantity on hand" : null)" />
-						</MudTd>
-						<MudTd>@item.ExtPrice.ToString("C")</MudTd>
-						<MudTd>
-							<MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)">
-								<MudIcon Icon="@Icons.Material.Filled.RemoveShoppingCart"></MudIcon>
-							</MudButton>
-						</MudTd>
-					</RowTemplate>
-				</MudTable>
+						<RowTemplate Context="item">
+							<MudTd>@item.Description</MudTd>
+							<MudTd>@item.SellingPrice.ToString("C")</MudTd>
+							<MudTd>@(@item.QuantityOnHand - @item.Quantity)</MudTd>
+							<MudTd>
+								<MudNumericField T="int"
+												 Value="item.Quantity"
+												 ValueChanged="@((int newValue) => OnQtyPickedChanged(item, newValue))"
+												 For="@(() => item.Quantity)"
+												 Immediate="true"
+												 Class="w-20"
+												 Min="1"
+												 Max="@item.QuantityOnHand"
+												 Validation="@((int value) => value < 0 || value > item.QuantityOnHand ? "Quantity must be above 0 and below quantity on hand" : null)" />
+							</MudTd>
+							<MudTd>@item.ExtPrice.ToString("C")</MudTd>
+							<MudTd>
+								<MudButton Color="Color.Error" OnClick="() => RemovePartFromCart(item.PartID)">
+									<MudIcon Icon="@Icons.Material.Filled.RemoveShoppingCart"></MudIcon>
+								</MudButton>
+							</MudTd>
+						</RowTemplate>
+					</MudTable>
 					<MudItem Class="d-flex gap-3 mt-4 justify-center">
 						<MudText Typo="Typo.subtitle1"><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
 						<MudText Typo="Typo.subtitle1"><strong>Tax (5%):</strong> @tax.ToString("C")</MudText>
 						<MudText Typo="Typo.subtitle1"><strong>Total:</strong> @total.ToString("C")</MudText>
 					</MudItem>
-			</MudPaper>
-		</MudItem>
-	</MudGrid>
-</MudForm>
+				</MudPaper>
+			</MudItem>
+		</MudGrid>
+	</MudForm>
 	<!-- Navigation Buttons -->
 	<MudItem Style="text-align: center;" Class="mt-5">
 		<MudButton Variant="Variant.Filled"
@@ -102,152 +102,3 @@
 		</MudButton>
 	</MudItem>
 </MudContainer>
-
-@code {
-	#region Fields
-
-	// feedback message
-	private string feedbackMessage = string.Empty;
-
-	//  error message
-	private string errorMessage = string.Empty;
-
-	// has feedback
-	private bool hasFeedback => !string.IsNullOrWhiteSpace(feedbackMessage);
-
-	//  has error
-	private bool hasError => !string.IsNullOrWhiteSpace(errorMessage) || errorDetails.Count() > 0;
-
-	//error list
-	private List<string> errorDetails = new List<string>();
-
-	/// <summary>
-	/// Reference to the MudForm.
-	/// </summary>
-	private MudForm? cartEditForm;
-
-	/// <summary>
-	/// True if all cart lines have a quantity greater than zero.
-	/// Used to enable/disable the "Go to Cart Check Out" button.
-	/// </summary>
-	private bool isCartValid => shoppingCart.All(c => c.Quantity > 0);
-
-	/// <summary>
-	/// The list of items currently being edited in the cart.
-	/// This is loaded from CartState on initialization.
-	/// </summary>
-	private List<PartSelectView> shoppingCart { get; set; } = new List<PartSelectView>();
-	#endregion
-
-	#region Properties
-	[Inject]
-	protected CartState CartState { get; set; } = default!;
-	[Inject]
-	protected NavigationManager NavigationManager { get; set; } = default!;
-
-	[Parameter]
-	public int CustomerID { get; set; } = 0;
-
-	private decimal subtotal,
-				tax,
-				total;
-
-	#endregion
-
-	#region Methods
-	/// <summary>
-	/// Loads the current cart from CartState into the local shoppingCart list.
-	/// </summary>
-	protected override async Task OnInitializedAsync()
-	{
-		await base.OnInitializedAsync();
-
-		if (CartState.Cart != null)
-		{
-			shoppingCart = CartState.Cart.ToList();
-			calculateTotals();
-		}
-
-		await InvokeAsync(StateHasChanged);
-	}
-
-	/// <summary>
-	/// After the component has rendered for the first time, force validation
-	/// to run so that any invalid quantities (e.g., 0) are immediately marked
-	/// as invalid and display their error messages.
-	/// </summary>
-	protected override async Task OnAfterRenderAsync(bool firstRender)
-	{
-		await base.OnAfterRenderAsync(firstRender);
-
-		if (firstRender && cartEditForm is not null)
-		{
-			// Force all validators (including ValidateQuantity) to run on initial load
-			await cartEditForm.Validate();
-		}
-	}
-
-	private async void calculateTotals()
-	{
-		subtotal = shoppingCart.Sum(x => x.ExtPrice);
-		tax = shoppingCart.Sum(x => x.ExtPrice * (decimal)0.05);
-		total = subtotal + tax;
-	}
-
-	/// <summary>
-	/// Removes the selected part from the cart.
-	/// </summary>
-	/// <param name="partID">The ID of the part to remove.</param>
-	private async Task RemovePartFromCart(int partID)
-	{
-		var part = shoppingCart.FirstOrDefault(x => x.PartID == partID);
-		if (part != null)
-		{
-			part.Quantity = 0;
-			shoppingCart.Remove(part);
-			calculateTotals();
-		}
-		await InvokeAsync(StateHasChanged);
-	}
-
-	private async Task OnQtyPickedChanged(PartSelectView item, int newValue)
-	{
-		item.Quantity = newValue;
-		await cartEditForm.Validate();
-		calculateTotals();
-		StateHasChanged(); // Ensure UI updates immediately
-	}
-
-	// Navigation Methods
-
-	/// <summary>
-	/// Saves cart and goes to product select page.
-	/// </summary>
-	private void GoToProductSelect(int customerID)
-	{
-		CartState.Cart = shoppingCart;
-		NavigationManager.NavigateTo($"/Sales/ProductSelect/{customerID}");
-	}
-
-	/// <summary>
-	/// Saves cart and goes to checkout page.
-	/// </summary>
-	/// <param name="customerID"></param>
-	private void GoToCartCheckOut(int customerID)
-	{
-		CartState.Cart = shoppingCart;
-		NavigationManager.NavigateTo($"/Sales/Checkout/{customerID}");
-	}
-
-	/// <summary>
-	/// Deletes cart state (cancels sale) and returns to customer select.
-	/// </summary>
-	/// <param name="customerID"></param>
-	private void CancelSale()
-	{
-		CartState.Cart.Clear();
-		NavigationManager.NavigateTo($"/Sales/CustomerSearch");
-	}
-
-	#endregion
-}
