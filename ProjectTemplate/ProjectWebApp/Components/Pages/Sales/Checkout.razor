@@ -8,64 +8,63 @@
 <NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Checkout" SaleComplete="@saleComplete"></NavBar>
 
 <MudContainer MaxWidth="MaxWidth.Large">
-<MudText Typo="Typo.h3" Class="mb-3" Style="text-align: center;">Checkout for Customer ID: @CustomerID</MudText>
+	<MudText Typo="Typo.h3" Class="mb-3" Style="text-align: center;">Checkout for Customer ID: @CustomerID</MudText>
 
-@if (hasError)
-{
-	<MudContainer MaxWidth="MaxWidth.Medium">
-		<MudAlert Elevation="2"
-				  Severity="Severity.Error"
-				  Dense="true">
-			<MudText>@errorMessage</MudText>
-			@foreach (var error in errorDetails)
-			{
-				<MudText Typo="Typo.body2">@error</MudText>
-			}
-		</MudAlert>
-	</MudContainer>
-}
+	@if (hasError)
+	{
+		<MudContainer MaxWidth="MaxWidth.Medium">
+			<MudAlert Elevation="2"
+					  Severity="Severity.Error"
+					  Dense="true">
+				<MudText>@errorMessage</MudText>
+				@foreach (var error in errorDetails)
+				{
+					<MudText Typo="Typo.body2">@error</MudText>
+				}
+			</MudAlert>
+		</MudContainer>
+	}
 
-@if (hasFeedback)
-{
-	<MudContainer MaxWidth="MaxWidth.Medium">
-		<MudAlert Elevation="2"
-				  Severity="Severity.Info"
-				  Dense="true"
-				 >
+	@if (hasFeedback)
+	{
+		<MudContainer MaxWidth="MaxWidth.Medium">
+			<MudAlert Elevation="2"
+					  Severity="Severity.Info"
+					  Dense="true">
 				<MudText>@feedbackMessage</MudText>
-		</MudAlert>
-	</MudContainer>
-}
+			</MudAlert>
+		</MudContainer>
+	}
 
-<MudContainer Class="mt-5">
-	<MudGrid>
-		<MudItem xs="12" lg="6">
+	<MudContainer Class="mt-5">
+		<MudGrid>
+			<MudItem xs="12" lg="6">
 
-			<MudPaper Elevation="4" Class="pa-4">
-				<h3 class="mb-3">Review Sale Items</h3>
+				<MudPaper Elevation="4" Class="pa-4">
+					<h3 class="mb-3">Review Sale Items</h3>
 
-				<MudTable Items="shoppingCart" Dense="true">
+					<MudTable Items="shoppingCart" Dense="true" Height="50vh" FixedHeader="true">
 
-					<HeaderContent>
-						<MudTh>Part</MudTh>
-						<MudTh>Quantity</MudTh>
-						<MudTh>Price</MudTh>
-						<MudTh>Total</MudTh>
-					</HeaderContent>
+						<HeaderContent>
+							<MudTh>Part</MudTh>
+							<MudTh>Quantity</MudTh>
+							<MudTh>Price</MudTh>
+							<MudTh>Total</MudTh>
+						</HeaderContent>
 
-					<RowTemplate Context="item">
-						<MudTd>@item.Description</MudTd>
-						<MudTd>@item.Quantity</MudTd>
-						<MudTd>@item.SellingPrice.ToString("C")</MudTd>
-						<MudTd>@item.ExtPrice.ToString("C")</MudTd>
-					</RowTemplate>
-				</MudTable>
+						<RowTemplate Context="item">
+							<MudTd>@item.Description</MudTd>
+							<MudTd>@item.Quantity</MudTd>
+							<MudTd>@item.SellingPrice.ToString("C")</MudTd>
+							<MudTd>@item.ExtPrice.ToString("C")</MudTd>
+						</RowTemplate>
+					</MudTable>
 					<MudGrid Class="justify-space-between align-end">
 						<MudItem Class="mt-3 ml-2">
-								<MudText><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
-								<MudText><strong>Discount@(discount > 0 ? $" ({discountPercent}%)" : ""):</strong> @discount.ToString("C")</MudText>
-								<MudText><strong>Tax (5%):</strong> @tax.ToString("C")</MudText>
-								<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
+							<MudText><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
+							<MudText><strong>Discount@(discount > 0 ? $" ({discountPercent}%)" : ""):</strong> @discount.ToString("C")</MudText>
+							<MudText><strong>Tax (5%):</strong> @tax.ToString("C")</MudText>
+							<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
 						</MudItem>
 						<MudItem Class="mt-3">
 							<MudButton Variant="Variant.Filled"
@@ -77,73 +76,73 @@
 							</MudButton>
 						</MudItem>
 					</MudGrid>
-			</MudPaper>
-		</MudItem>
-		<MudItem xs="12" md="6" lg="5">
-			<MudItem>
-				<MudField Label="Payment Type" Variant="Variant.Outlined" InnerPadding="false">
-					<MudRadioGroup T="string" @bind-Value="selectedPayment" Disabled="@saleComplete">
-						<MudRadio T="string" Value="paymentTypes[0]" Color="Color.Secondary">Cash</MudRadio>
-						<MudRadio T="string" Value="paymentTypes[1]" Color="Color.Secondary">Debit</MudRadio>
-						<MudRadio T="string" Value="paymentTypes[2]" Color="Color.Secondary">Credit</MudRadio>
-					</MudRadioGroup>
-				</MudField>
+				</MudPaper>
 			</MudItem>
-				<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
-			<MudTextField @bind-Value="couponCode" InputType="InputType.Text" Label="Coupon Code" HelperText="Insert a coupon code. Must be verified before it can be applied." Variant="Variant.Outlined" Immediate=true />
-			<MudItem Class="mt-2">
-			@if (couponFound)
-			{
-				<MudButton Variant="Variant.Filled"
-						   Color="Color.Success"
-						   Class="mx-3"
-						   OnClick="() => ValidateCoupon(couponCode)"
-						   StartIcon="@Icons.Material.Filled.Check"
-						   Disabled="@saleComplete">
-					Coupon Verified
-				</MudButton>
-			}
-			else
-			{
-				<MudButton Variant="Variant.Filled"
-						   Color="Color.Primary"
-						   Class="mx-3"
-						   OnClick="() => ValidateCoupon(couponCode)"
-						   Disabled="@saleComplete">
-					Validate Coupon
-				</MudButton>
-			}
-			<MudButton Variant="Variant.Filled"
-					   Color="Color.Secondary"
-					   Class="mx-3"
-					   OnClick="() => ClearCoupon()"
-					   Disabled="@saleComplete">
-				Clear Coupon
-			</MudButton>
+			<MudItem xs="12" md="6" lg="5">
+				<MudItem>
+					<MudField Label="Payment Type" Variant="Variant.Outlined" InnerPadding="false">
+						<MudRadioGroup T="string" @bind-Value="selectedPayment" Disabled="@saleComplete">
+							<MudRadio T="string" Value="paymentTypes[0]" Color="Color.Secondary">Cash</MudRadio>
+							<MudRadio T="string" Value="paymentTypes[1]" Color="Color.Secondary">Debit</MudRadio>
+							<MudRadio T="string" Value="paymentTypes[2]" Color="Color.Secondary">Credit</MudRadio>
+						</MudRadioGroup>
+					</MudField>
 				</MudItem>
-		</MudItem>
-	</MudGrid>
+				<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
+				<MudTextField @bind-Value="couponCode" InputType="InputType.Text" Label="Coupon Code" HelperText="Insert a coupon code. Must be verified before it can be applied." Variant="Variant.Outlined" Immediate=true />
+				<MudItem Class="mt-2">
+					@if (couponFound)
+					{
+						<MudButton Variant="Variant.Filled"
+								   Color="Color.Success"
+								   Class="mx-3"
+								   OnClick="() => ValidateCoupon(couponCode)"
+								   StartIcon="@Icons.Material.Filled.Check"
+								   Disabled="@saleComplete">
+							Coupon Verified
+						</MudButton>
+					}
+					else
+					{
+						<MudButton Variant="Variant.Filled"
+								   Color="Color.Primary"
+								   Class="mx-3"
+								   OnClick="() => ValidateCoupon(couponCode)"
+								   Disabled="@saleComplete">
+							Validate Coupon
+						</MudButton>
+					}
+					<MudButton Variant="Variant.Filled"
+							   Color="Color.Secondary"
+							   Class="mx-3"
+							   OnClick="() => ClearCoupon()"
+							   Disabled="@saleComplete">
+						Clear Coupon
+					</MudButton>
+				</MudItem>
+			</MudItem>
+		</MudGrid>
 	</MudContainer>
 
 	<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
 
-<MudContainer Class="mt-5" Style="text-align: center;">
-<MudButton Variant="Variant.Filled"
-		   Color="Color.Primary"
-		   Class="mr-3"
-		   Size="Size.Large"
-		   OnClick="() => AddSale()"
-		   Disabled="@saleComplete">
-	Place Order
-</MudButton>
+	<MudContainer Class="mt-5" Style="text-align: center;">
+		<MudButton Variant="Variant.Filled"
+				   Color="Color.Primary"
+				   Class="mr-3"
+				   Size="Size.Large"
+				   OnClick="() => AddSale()"
+				   Disabled="@saleComplete">
+			Place Order
+		</MudButton>
 
-<MudButton Variant="Variant.Filled"
-		   Color="Color.Error"
-		   Size="Size.Large"
-		   OnClick="() => CancelSale()"
-		   Disabled="@saleComplete">
-	Cancel
-</MudButton>
+		<MudButton Variant="Variant.Filled"
+				   Color="Color.Error"
+				   Size="Size.Large"
+				   OnClick="() => CancelSale()"
+				   Disabled="@saleComplete">
+			Cancel
+		</MudButton>
 	</MudContainer>
 </MudContainer>
 

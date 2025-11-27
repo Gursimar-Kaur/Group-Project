@@ -9,7 +9,7 @@
 <NavBar CustomerID="@customerID" shoppingCart="shoppingCart" pageName="Customer Search"></NavBar>
 
  <MudContainer MaxWidth="MaxWidth.Large">
-<MudText Typo="Typo.h3" Style="text-align: center;">Search For Customers</MudText>
+<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-3">Search For Customers</MudText>
 
     @if (hasError)
     {
@@ -33,31 +33,6 @@
                       Severity="Severity.Info"
                       Dense="true">
                 <MudText>@feedbackMessage</MudText>
-            </MudAlert>
-        </MudContainer>
-    }
-    @if (hasError)
-    {
-        <MudContainer MaxWidth="MaxWidth.Medium" Class="pt-2">
-            <MudAlert Elevation="2"
-                      Severity="Severity.Error"
-                      Dense="true">
-                <MudText Typo="Typo.h6">@errorMessage</MudText>
-                @foreach (var error in errorDetails)
-                {
-                    <MudText Typo="Typo.body2">@error</MudText>
-                }
-            </MudAlert>
-        </MudContainer>
-    }
-
-    @if (hasFeedback)
-    {
-        <MudContainer MaxWidth="MaxWidth.Medium">
-            <MudAlert Elevation="2"
-                      Severity="Severity.Info"
-                      Dense="true">
-                <MudText Typo="Typo.h6">@feedbackMessage</MudText>
             </MudAlert>
         </MudContainer>
     }
@@ -187,10 +162,8 @@ else
     {
         //	clear the previous error details and messages
         ClearFeedback();
-
         //  clear customer list
         CustomerSelectViews.Clear();
-
         //	wrap the service call in a try/catch to handle unexpected exceptions
         try
         {

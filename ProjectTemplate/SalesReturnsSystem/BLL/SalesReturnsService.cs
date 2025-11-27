@@ -33,7 +33,7 @@ namespace SalesReturnsSystem.BLL
             // at least one field must be filled out
             if (string.IsNullOrWhiteSpace(name) && string.IsNullOrWhiteSpace(phoneNumber))
             {
-                result.AddError(new Error("Missing Information", "Phone number or last name is required."));
+                return result.AddError(new Error("Missing Information", "Phone number or last name is required."));
             }
 
             #endregion

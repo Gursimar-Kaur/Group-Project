@@ -10,7 +10,7 @@
 
 <MudContainer MaxWidth="MaxWidth.ExtraLarge">
 
-	<MudText Typo="Typo.h3" Style="text-align: center;">Product Select for Customer ID: @CustomerID</MudText>
+	<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-3">Product Select for Customer ID: @CustomerID</MudText>
 
 	@if (Categories?.Count() > 0)
 	{
@@ -81,20 +81,11 @@
 		</MudContainer>
 	}
 
-	@if (hasFeedback)
-	{
-		<MudContainer MaxWidth="MaxWidth.Medium">
-			<MudAlert Elevation="2"
-					  Severity="Severity.Info"
-					  Dense="true">
-				<MudText Typo="Typo.h6">@feedbackMessage</MudText>
-			</MudAlert>
-		</MudContainer>
-	}
-
 	@if (partsList.Count > 0 || shoppingCart.Count > 0)
 	{
+		
 		<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
+			<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
 			<MudGrid Class="justify-center">
 				<!-- =============================================== -->
 				<!-- Second column: Part display -->
