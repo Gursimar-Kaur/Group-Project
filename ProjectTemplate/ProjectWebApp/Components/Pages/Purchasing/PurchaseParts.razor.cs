@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using ProjectWebApp.Components.Pages.Receiving;
 using PurchasingSystem.BLL;
 using PurchasingSystem.ViewModels;
@@ -35,6 +36,8 @@ namespace ProjectWebApp.Components.Pages.Purchasing
         [Inject]
         protected NavigationManager NavigationManager { get; set; } = default!;
 
+        [Inject] protected IDialogService DialogService { get; set; } = default!;
+
         [Inject]
         protected PurchasingService PurchasingService { get; set; } = default!;
 
@@ -54,9 +57,12 @@ namespace ProjectWebApp.Components.Pages.Purchasing
         {
             await base.OnInitializedAsync();
 
-            GetVendorDetails(vendorID);
-            GetPartsInOrder(vendorID);
-            GetAvailableParts(vendorID, PartsInOrder);
+            if (vendorID != 0)
+            {
+                GetVendorDetails(vendorID);
+                GetPartsInOrder(vendorID);
+                GetAvailableParts(vendorID, PartsInOrder);
+            }
 
             await InvokeAsync(StateHasChanged);
         }
@@ -231,10 +237,114 @@ namespace ProjectWebApp.Components.Pages.Purchasing
         }
 
         // Action Buttons
+        // Placeholder method - Something
         private async Task Something()
         {
             Console.Write("Hello");
             await InvokeAsync(StateHasChanged);
+        }
+
+        //  Save (Needs to be implemented)
+        private async Task SaveUpdate()
+        {
+            // Do the saving HERE
+            await InvokeAsync(StateHasChanged);
+
+        }
+
+        //  Place (Needs to be implemented)
+        private async Task Place()
+        {
+            // Check that everything is valid HERE (done before prompting confirmation followed by actually placing)
+
+            bool? result = await DialogService.ShowMessageBox(
+                "Confirm Order",
+                "Are you sure you want to place this purchase order?",
+                yesText: "Yes", cancelText: "No");
+
+            //  true means affirmative action (e.g. "Yes")
+            //  null means the user dismissed the dialog (e.g. clicking "No" or closing the dialog)
+            if (result == null)
+            {
+                return;
+            }
+
+            if (result == true)
+            {
+                //  Clear vendor details and both tables
+                Detail = new();
+                PartsInOrder.Clear();
+                AvailableParts.Clear();
+
+                await InvokeAsync(StateHasChanged);
+                NavigationManager.NavigateTo($"/Purchasing/Search");
+            }
+        }
+
+        //  Delete (Needs to be implemented)
+        private async Task Delete()
+        {
+            bool? result;
+            if (Detail.PurchaseOrderNumber == 0 || Detail == null)
+            {
+                result = await DialogService.ShowMessageBox(
+                    "Action Incomplete",
+                    "Purchase Order must be saved before it can be delete.",
+                    yesText: null, cancelText: "OK");
+            }
+            else
+            {
+                result = await DialogService.ShowMessageBox(
+                    "Confirm Delete",
+                    "Are you sure you want to delete purchase order?  This purchase order will be deleted permanently.",
+                    yesText: "Yes", cancelText: "No");
+            }
+                
+
+            //  true means affirmative action (e.g. "Yes")
+            //  null means the user dismissed the dialog (e.g. clicking "No" or closing the dialog)
+            if (result == null)
+            {
+                return;
+            }
+
+            if (result == true)
+            {
+                //  Clear vendor details and both tables
+                Detail = new();
+                PartsInOrder.Clear();
+                AvailableParts.Clear();
+
+                await InvokeAsync(StateHasChanged);
+                NavigationManager.NavigateTo($"/Purchasing/Search");
+            }
+        }
+
+        //  Clear
+        private async Task Clear()
+        {
+            bool? result = await DialogService.ShowMessageBox(
+                "Confirm Clear",
+                "Are you sure you want to clear purchase order?  All unsaved changes will be lost.",
+                yesText: "Yes", cancelText: "No");
+
+            //  true means affirmative action (e.g. "Yes")
+            //  null means the user dismissed the dialog (e.g. clicking "No" or closing the dialog)
+            if (result == null)
+            {
+                return;
+            }
+
+            if (result == true)
+            {
+                //  Clear vendor details and both tables
+                Detail = new();
+                PartsInOrder.Clear();
+                AvailableParts.Clear();
+
+                await InvokeAsync(StateHasChanged);
+                NavigationManager.NavigateTo($"/Purchasing/Search");
+            }
         }
 
         #endregion

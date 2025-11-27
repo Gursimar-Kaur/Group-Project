@@ -73,7 +73,7 @@
             <MudText Typo="Typo.subtitle1"><b>PO#:</b></MudText>
         </MudItem>
         <MudItem xs="12" sm="10">
-            <MudText Typo="Typo.body1">@(Detail.PurchaseOrderNumber != 0 ? @Detail.PurchaseOrderNumber.ToString() : "New")</MudText>
+            <MudText Typo="Typo.body1">@(Detail.PurchaseOrderNumber != 0 ? @Detail.PurchaseOrderNumber.ToString() : "New Order")</MudText>
         </MudItem>
     </MudGrid>
 
@@ -117,8 +117,8 @@
 
         <MudItem>
             <MudButton Variant="Variant.Filled"
-                       Color="Color.Surface"
-                       OnClick="() => Something()">
+                       Color="Color.Tertiary"
+                       OnClick="() => SaveUpdate()">
                 @(Detail.PurchaseOrderNumber != 0 ? "UPDATE" : "SAVE")
             </MudButton>
         </MudItem>
@@ -126,7 +126,7 @@
         <MudItem>
             <MudButton Variant="Variant.Filled"
                        Color="Color.Primary"
-                       OnClick="() => Something()">
+                       OnClick="() => Place()">
                 PLACE
             </MudButton>
         </MudItem>
@@ -134,15 +134,15 @@
         <MudItem>
             <MudButton Variant="Variant.Filled"
                        Color="Color.Error"
-                       OnClick="() => Something()">
+                       OnClick="() => Delete()">
                 DELETE
             </MudButton>
         </MudItem>
 
         <MudItem>
             <MudButton Variant="Variant.Filled"
-                       Color="Color.Secondary"
-                       OnClick="() => Something()">
+                       Color="Color.Dark"
+                       OnClick="() => Clear()">
                 CLEAR
             </MudButton>
         </MudItem>
@@ -191,7 +191,7 @@
                     <MudTd>@item.ReorderLevel</MudTd>
                     <MudTd>@item.QuantityOnOrder</MudTd>
                     <MudTd>
-                        <!-- Editable quantity using two-way binding -->
+                        <!-- Editable qto using two-way binding -->
                         <MudNumericField T="int"
                                             @bind-Value="item.QuantityToOrder"
                                             Min="0"
@@ -199,7 +199,16 @@
                                             HideSpinButtons="false"
                                             Class="w-20" />
                     </MudTd>
-                    <MudTd>@item.PurchasePrice</MudTd>
+                    <MudTd>
+                        <!-- Editable price using two-way binding -->
+                        <MudNumericField T="decimal"
+                                         @bind-Value="item.PurchasePrice"
+                                         Format="C"
+                                         Min="0"
+                                         Max="999"
+                                         HideSpinButtons="false"
+                                         Class="w-20" />
+                    </MudTd>
                     <MudTd>
                         <!--
                             Button to reset the QTO value to the suggested amount.
@@ -243,7 +252,7 @@
                             Calls AddPartToCart and passes the PartID for that item.
                         -->
                         <MudButton Variant="Variant.Filled"
-                                    Color="Color.Tertiary"
+                                    Color="Color.Success"
                                     Class="w-20"
                                     OnClick="() => AddPartToCart(item.PartID)">
                             <MudIcon Icon="@Icons.Material.Filled.Add"></MudIcon>
@@ -255,7 +264,7 @@
                     <MudTd>@item.ReorderLevel</MudTd>
                     <MudTd>@item.QuantityOnOrder</MudTd>
                     <MudTd Class="w-20"></MudTd> <!-- Empty Column so headers line up between the two tables-->
-                    <MudTd>@item.PurchasePrice</MudTd>
+                    <MudTd>@($"{item.PurchasePrice:C}")</MudTd>
                     <MudTd Class="w-20"></MudTd> <!-- Empty Column so headers line up between the two tables-->
                 </RowTemplate>
             </MudTable>
