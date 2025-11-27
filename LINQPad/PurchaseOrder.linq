@@ -99,6 +99,17 @@ void Main()
 	codeBehind.GetAvailableParts(1, codeBehind.PartsInOrder);
 	codeBehind.AvailableParts.Dump("Pass2 - New Order, suggested list created");
 	#endregion
+	
+	#region GetPart
+	//	Fail
+	//	Rule: part Id must be valid
+	codeBehind.GetPart(0);
+	codeBehind.ErrorDetails.Dump("Invalid part id");
+
+	//	Pass: part exists
+	codeBehind.GetPart(1);
+	codeBehind.Part.Dump("Pass - Existing part");
+	#endregion
 
 }
 
@@ -133,6 +144,8 @@ public class CodeBehind(TypedDataContext context)
 	public List<POLinesAndPartsView> PartsInOrder = default!;
 	
 	public List<POLinesAndPartsView> AvailableParts = default!;
+
+	public POLinesAndPartsView Part = default!;
 
 
 	public void GetVendors()
@@ -231,6 +244,30 @@ public class CodeBehind(TypedDataContext context)
 		}
 	}
 
+	public void GetPart(int partID)
+	{
+		errorDetails.Clear();
+		errorMessage = string.Empty;
+		feedbackMessage = string.Empty;
+
+		try
+		{
+			var result = YourService.GetPart(partID);
+			if (result.IsSuccess)
+			{
+				Part = result.Value;
+			}
+			else
+			{
+				errorDetails = GetErrorMessages(result.Errors.ToList());
+			}
+		}
+		catch (Exception ex)
+		{
+			errorMessage = ex.Message;
+		}
+	}
+
 }
 #endregion
 
@@ -241,13 +278,13 @@ public class Library
 {
 	#region Data Context Setup
 	// The LINQPad auto-generated TypedDataContext instance used to query and manipulate data.
-	private readonly TypedDataContext _context;
+	private readonly TypedDataContext _purchasingContext;
 	// The TypedDataContext provided by LINQPad for database access.
 	// Store the injected context for use in library methods
 	// NOTE:  This constructor is simular to the constuctor in your service
 	public Library(TypedDataContext context)
 	{
-		_context = context
+		_purchasingContext = context
 					?? throw new ArgumentNullException(nameof(context));
 	}
 	#endregion
@@ -264,7 +301,7 @@ public class Library
 		
 		#endregion
 
-		var vendors = _context.Vendors
+		var vendors = _purchasingContext.Vendors
 						.Where(v => !v.RemoveFromViewFlag)
 						.Select(v => new VendorDetailsView
 						{
@@ -306,23 +343,23 @@ public class Library
 		}
 		#endregion
 
-		var detail = _context.PurchaseOrders
-						.OrderBy(po => po.OrderDate.HasValue)
-						.Where(po => po.VendorID == vendorID
-									&& !po.RemoveFromViewFlag)
-						.Select(po => new VendorDetailsView
+		var detail = _purchasingContext.Vendors
+						.Where(v => v.VendorID == vendorID
+									&& !v.RemoveFromViewFlag)
+						.Select(v => new VendorDetailsView
 						{
-							VendorID = po.VendorID,
-							VendorName = po.Vendor.VendorName,
-							Phone = po.Vendor.Phone,
-							Address = po.Vendor.Address,
-							City = po.Vendor.City,
-							ProvinceID = po.Vendor.ProvinceID,
-							PostalCode = po.Vendor.PostalCode,
-							PurchaseOrderNumber = po.OrderDate == null // indicates existing active order
-													? po.PurchaseOrderNumber // if exists, then PO# created previously
-													: null, // if not exist then leave PO# blank until saved
-							RemoveFromViewFlag = po.RemoveFromViewFlag
+							VendorID = v.VendorID,
+							VendorName = v.VendorName,
+							Phone = v.Phone,
+							Address = v.Address,
+							City = v.City,
+							ProvinceID = v.ProvinceID,
+							PostalCode = v.PostalCode,
+							PurchaseOrderNumber = v.PurchaseOrders
+													.Where(po => po.OrderDate == null && !po.RemoveFromViewFlag)
+													.Select(po => po.PurchaseOrderNumber) // PO# == 0 if new
+													.FirstOrDefault(),
+							RemoveFromViewFlag = v.RemoveFromViewFlag
 						}).FirstOrDefault();
 
 		//  If no vendors were found
@@ -355,7 +392,7 @@ public class Library
 
 		var parts = new List<POLinesAndPartsView>();
 
-		var activeOrder = _context.PurchaseOrderDetails
+		var activeOrder = _purchasingContext.PurchaseOrderDetails
 									.Where(pod => pod.PurchaseOrder.VendorID == vendorID
 												&& pod.PurchaseOrder.OrderDate == null
 												&& !pod.RemoveFromViewFlag)
@@ -365,7 +402,7 @@ public class Library
 		// Creates parts list if activeOrder exists
 		if (activeOrder != null)
 		{
-			 parts = _context.PurchaseOrderDetails
+			 parts = _purchasingContext.PurchaseOrderDetails
 						.Where(pod => pod.PurchaseOrder.VendorID == vendorID
 									&& pod.PurchaseOrderID == activeOrder.PurchaseOrderID
 									&& !pod.RemoveFromViewFlag)
@@ -385,7 +422,7 @@ public class Library
 		// else new parts list is created
 		else
 		{
-			parts = _context.Parts
+			parts = _purchasingContext.Parts
 						.Where(p => p.VendorID == vendorID
 									&& ((p.ReorderLevel - (p.QuantityOnHand + p.QuantityOnOrder)) > 0)
 									&& !p.RemoveFromViewFlag)
@@ -432,9 +469,13 @@ public class Library
 		#endregion
 
 		// Selects all parts that are from the same vendor and are not a part of the order already
-		var parts = _context.Parts
+		var orderPartIDs = partsInOrder
+						.Select(p => p.PartID)
+						.ToList();
+
+		var parts = _purchasingContext.Parts
 						.Where(p => p.VendorID == vendorID
-								&& !partsInOrder.Any(x => x.PartID == p.PartID)
+								&& !orderPartIDs.Contains(p.PartID)
 								&& !p.RemoveFromViewFlag)
 						.Select(p => new POLinesAndPartsView
 						{
@@ -455,9 +496,51 @@ public class Library
 		// return the result
 		return result.WithValue(parts);
 	}
-	
+
+	// GetPart
+	public Result<POLinesAndPartsView> GetPart(int partID)
+	{
+		var result = new Result<POLinesAndPartsView>();
+
+		#region Business Rules
+		//	These are processing rules that need to be satisfied
+		//		for valid data
+		//		rule:	partID must be valid
+		//		rule:	RemoveFromViewFlag must be false
+
+		if (partID == 0)
+		{
+			return result.AddError(new Error("Missing Information",
+				"Please provide a valid part id."));
+		}
+		#endregion
+
+		var part = _purchasingContext.Parts
+						.Where(p => p.PartID == partID
+								&& !p.RemoveFromViewFlag)
+						.Select(p => new POLinesAndPartsView
+						{
+							PartID = p.PartID,
+							Description = p.Description,
+							QuantityOnHand = p.QuantityOnHand,
+							ReorderLevel = p.ReorderLevel,
+							QuantityOnOrder = p.QuantityOnOrder,
+							PurchasePrice = p.PurchasePrice,
+							RemoveFromViewFlag = p.RemoveFromViewFlag
+						}).FirstOrDefault();
+
+		//  If no vendors were found
+		if (part == null)
+		{
+			return result.AddError(new Error("Part Not Found", "No part could be found for the provided ID"));
+		}
+
+		//	return the result
+		return result.WithValue(part);
+	}
+
 	// AddEditPurchaseOrder
-	
+
 
 }
 #endregion

@@ -24,7 +24,6 @@
         <MudText Typo="Typo.body2">@feedbackMessage</MudText>
     </MudAlert>
 }
-<MudButton Variant="Variant.Filled" Color="Color.Secondary" Class="mt-3" OnClick="() => GetOrders()">View Purchase Orders</MudButton>
 @if (Orders?.Count() > 0)
 {
     <MudDataGrid Items="Orders"

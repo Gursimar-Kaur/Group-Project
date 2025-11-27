@@ -42,28 +42,30 @@
 				<CellTemplate>
 					<MudNumericField T="int"
 									 Margin="Margin.Dense"
-									 ValueChanged="@(v => { context.Item.Received = v; hasDataChanged = true; })"
+									 ValueChanged="@(v => { context.Item.Received = v ;hasDataChanged =true ;})"
 									 Immediate="true"
 									 HideSpinButtons="true"
 									 Validation="@((int value) => value < 0
-																		  ? "Received quantity cannot be negative"
-																	  : value > context.Item.Outstanding
-																		  ? "Received Quantity cannot be more than outstanding"
-																	  : null)" />
-																   				</CellTemplate>
-																   			</PropertyColumn>
-																   			<PropertyColumn Property="x => x.Returned" Title="Returned">
-																   				<CellTemplate>
-																   					<MudNumericField T="int"
-																   									 Margin="Margin.Dense"
-																   									 ValueChanged="@(v => { context.Item.Returned = v; hasDataChanged = true; })"
-																   									 Immediate="true"
-																   									 HideSpinButtons="true"
-																   									 Validation="@((int value) => value < 0
-																		  ? "Returned quantity cannot be negative"
-																	  : null)" />
+																							  ? "Received quantity cannot be negative"
+																			  		  : value > context.Item.Outstanding
+																				  		  ? "Received Quantity cannot be more than outstanding"
+																			  		  : null)" />
 				</CellTemplate>
 			</PropertyColumn>
+
+			<PropertyColumn Property="x => x.Returned" Title="Returned">
+				<CellTemplate>
+					<MudNumericField T="int"
+									 Margin="Margin.Dense"
+									 ValueChanged="@(v => { context.Item.Returned = v; hasDataChanged =true; })"
+									 Immediate="true"
+									 HideSpinButtons="true"
+									 Validation="@((int value) => value < 0
+																							  ? "Returned quantity cannot be negative"
+																			  		  : null)" />
+				</CellTemplate>
+			</PropertyColumn>
+
 			<PropertyColumn Property="x => x.Reason" Title="Reason">
 				<CellTemplate>
 					<MudTextField @bind-Value="context.Item.Reason"
@@ -71,6 +73,7 @@
 								  Immediate="true" />
 				</CellTemplate>
 			</PropertyColumn>
+
 		</Columns>
 		<PagerContent>
 			<MudDataGridPager />
@@ -83,6 +86,7 @@
 		<MudItem xs="12" sm="4">
 			<MudButton Variant="Variant.Filled"
 					   Color="Color.Primary"
+					   Disabled="@(ReceiveDisabled || !hasDataChanged)"
 					   OnClick="() => AddEditPO()">
 				Receive
 			</MudButton>
@@ -100,12 +104,13 @@
 
 		<MudItem xs="12" sm="4">
 			<MudButton Variant="Variant.Filled"
-					   Disabled="@(string.IsNullOrEmpty(ForceCloseReason))"
+					   Disabled="@(string.IsNullOrEmpty(po.Notes))"
 					   Color="Color.Error"
 					   OnClick="() => ForceClose()">
 				Force Close
 			</MudButton>
-			<MudTextField @bind-Value="ForceCloseReason"
+			<MudTextField @bind-Value="po.Notes
+"
 						  Label="Reason for Force Close"
 						  Variant="Variant.Outlined"
 						  Dense="true"
@@ -124,18 +129,18 @@
 
 		<MudTextField @bind-Value="UOItemDescription" Label="Enter Item Description here"
 					  Variant="Variant.Outlined" Validation="@((string value) => string.IsNullOrWhiteSpace(value)
-																		  ? "Description required" : null)">
-		</MudTextField>
+																																			  ? "Description required" : null)">
+																																					</MudTextField>
 
 		<MudTextField @bind-Value="VendorPartNum" Label="Enter Vendor Part Number here"
 					  Variant="Variant.Outlined" Validation="@((string value) => string.IsNullOrWhiteSpace(value)
-																		  ? "Vendor Part Number required" : null)">
-		</MudTextField>
+																																			  ? "Vendor Part Number required" : null)">
+																																				   		</MudTextField>
 
 		<MudTextField @bind-Value="quantity" Label="Enter quantity here"
 					  Variant="Variant.Outlined"
-						Validation="@((int value) => value <= 0
-																		  ? "Quantity required" : null)">
+					  Validation="@((int value) => value <= 0
+																				 	   ? "Quantity required" : null)">
 		</MudTextField>
 		<MudButton Color="Color.Primary" OnClick="AddUnOrderedItem" Class="mt-2">
 

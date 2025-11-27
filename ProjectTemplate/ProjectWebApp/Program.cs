@@ -10,6 +10,7 @@ using ProjectWebApp.Data;
 using ReceivingSystem;
 using SalesReturnsSystem;
 using ServicingSystem;
+using PurchasingSystem;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,7 +43,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // Purchase Order dependencies
-//builder.Services.PurchaseDependencies(options => options.UseSqlServer(connectionStringEBike));
+builder.Services.PurchaseDependencies(options => options.UseSqlServer(connectionStringEBike));
 
 // Receiving dependencies
 builder.Services.AddReceivingDependencies(options => options.UseSqlServer(connectionStringEBike));

@@ -19,7 +19,6 @@ namespace ProjectWebApp.Components.Pages.Receiving
 
         [Parameter]
         public int orderID { get; set; }
-        public string ForceCloseReason { get; set; }
         private List<string> errorDetails = new List<string>();
         public PurchaseOrderView po = new();
         private bool hasDataChanged = false;
@@ -27,7 +26,6 @@ namespace ProjectWebApp.Components.Pages.Receiving
         private string UOItemDescription { get; set; } = string.Empty;
         private string VendorPartNum { get; set; } = string.Empty;
         private int quantity { get; set; } = 0;
-
 
         private MudForm receivingForm = new();
         [Inject]
@@ -43,7 +41,6 @@ namespace ProjectWebApp.Components.Pages.Receiving
             errorDetails.Clear();
             errorMessage = string.Empty;
             feedbackMessage = string.Empty;
-
             try
             {
                 var result = ReceivingService.GetOrderDetail(orderID);
@@ -61,7 +58,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
         
 
         public async Task AddEditPO()
-        {
+        { 
             if(po.PurchaseOrderDetails.Any(i=>i.Returned > 0 && string.IsNullOrEmpty(i.Reason)))
             {
                 errorMessage = "Any returned item must have a valid reason before submitting.";
@@ -82,6 +79,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
                 feedbackMessage = String.Empty;
                 try
                 {
+                    return;
                     var result = ReceivingService.AddEditOrder(po);
                     if (result.IsSuccess)
                     {
@@ -101,6 +99,25 @@ namespace ProjectWebApp.Components.Pages.Receiving
                 }
             }
                 
+        }
+        private bool ReceiveDisabled => HasRowErrors();
+        private bool HasRowErrors()
+        {
+            foreach (var item in po.PurchaseOrderDetails)
+            {
+                if (item.Received < 0)
+                    return true;
+
+                if (item.Received > item.Outstanding)
+                    return true;
+
+                if (item.Returned < 0)
+                    return true;
+
+                if (item.Returned > 0 && string.IsNullOrWhiteSpace(item.Reason))
+                    return true;
+            }
+            return false;
         }
 
         private async Task AddUnOrderedItem()
@@ -160,6 +177,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
             
             try
             {
+                return;
                 var result = ReceivingService.AddEditOrder(po);
                 if (result.IsSuccess)
                 feedbackMessage = "Order has successfully been closed!";

@@ -1,4 +1,4 @@
-﻿@page "/Sales/CustomerSearch"
+﻿@page "/Sales/CustomerSearch/"
 @using MudBlazor
 @using Microsoft.AspNetCore.Components;
 @using SalesReturnsSystem.BLL
@@ -6,38 +6,41 @@
 
 <PageTitle>Customer Search | Bikes R Us</PageTitle>
 
-<NavBar CustomerID="@customerID" shoppingCart="shoppingCart" pageName="Product Select"></NavBar>
+<NavBar CustomerID="@customerID" shoppingCart="shoppingCart" pageName="Customer Search"></NavBar>
 
-<MudText Typo="Typo.h3" Style="text-align: center;">Customers</MudText>
+ <MudContainer MaxWidth="MaxWidth.Large">
+<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-3">Search For Customers</MudText>
 
-@if (hasError)
-{
-    <MudAlert Elevation="2"
-              Severity="Severity.Error"
-              Dense="true"
-              Class="m-auto">
-        <MudText Typo="Typo.h6">@errorMessage</MudText>
-        @foreach (var error in errorDetails)
-        {
-            <MudText Typo="Typo.body2">@error</MudText>
-        }
-    </MudAlert>
-}
+    @if (hasError)
+    {
+        <MudContainer MaxWidth="MaxWidth.Medium">
+            <MudAlert Elevation="2"
+                      Severity="Severity.Error"
+                      Dense="true">
+                <MudText>@errorMessage</MudText>
+                @foreach (var error in errorDetails)
+                {
+                    <MudText Typo="Typo.body2">@error</MudText>
+                }
+            </MudAlert>
+        </MudContainer>
+    }
 
-@if (hasFeedback)
-{
-    <MudAlert Elevation="2"
-              Severity="Severity.Info"
-              Dense="true">
-        <MudText Typo="Typo.h6">@feedbackMessage</MudText>
-    </MudAlert>
-}
+    @if (hasFeedback)
+    {
+        <MudContainer MaxWidth="MaxWidth.Medium">
+            <MudAlert Elevation="2"
+                      Severity="Severity.Info"
+                      Dense="true">
+                <MudText>@feedbackMessage</MudText>
+            </MudAlert>
+        </MudContainer>
+    }
 
-<MudItem xs="12" md="10" Class="m-auto">
+<MudItem xs="12" md="10" Class="m-auto my-3">
     <MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center">
-        <MudText Typo="Typo.h5">Customer Search</MudText>
-        <MudTextField @bind-Value="name"
-                      Label="Name"
+        <MudTextField @bind-Value="lastName"
+                      Label="Last Name"
                       Variant="Variant.Outlined" />
         <MudTextField @bind-Value="phoneNumber"
                       Label="Phone Number"
@@ -49,7 +52,7 @@
         </MudButton>
 
         <MudButton Variant="Variant.Filled"
-                   Color="Color.Secondary"
+                   Color="Color.Error"
                    OnClick="Clear">
             Clear
         </MudButton>
@@ -69,7 +72,7 @@
                     Actions
                 </HeaderTemplate>
                 <CellTemplate>
-                    <MudButton Variant="Variant.Filled"
+                    <MudButton Variant="Variant.Outlined"
                                Color="Color.Primary"
                                OnClick="() => SelectCustomer(context.Item.CustomerID)">
                         Select
@@ -87,15 +90,16 @@
 }
 else
 {
-    <MudText Typo="Typo.h6" Style="text-align: center; color:darkslategray;">
+        <MudText Typo="Typo.h6" Class="mt-3" Style="text-align: center; color:dimgrey;">
         @((noRecords ? "No customers found."
             : "Please search for customers."))
 </MudText>
 }
+ </MudContainer>
 
 @code {
-    #region Fields
-    // feedback message
+        #region Fields
+        // feedback message
     private string feedbackMessage = string.Empty;
 
     //  error message
@@ -115,7 +119,7 @@ else
     private int customerID = 0;
 
     private string phoneNumber = string.Empty,
-           name = string.Empty;
+           lastName = string.Empty;
 
     private CustomerSelectView selectedCustomer = new();
     #endregion
@@ -130,26 +134,40 @@ else
     [Inject]
     protected IDialogService DialogService { get; set; } = default!;
 
-    [Parameter]
-    public int CustomerID { get; set; } = 0;
-
     protected List<CustomerSelectView> CustomerSelectViews { get; set; } = new();
     private List<PartSelectView> shoppingCart { get; set; } = new();
     #endregion
 
     #region Methods
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        try
+        {
+            // If a cart in the state, copy it to local list
+            if (CartState.Cart != null)
+            {
+                shoppingCart = CartState.Cart.ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
     private void Search()
     {
         //	clear the previous error details and messages
         ClearFeedback();
-
         //  clear customer list
         CustomerSelectViews.Clear();
-
         //	wrap the service call in a try/catch to handle unexpected exceptions
         try
         {
-            var result = SalesReturnsService.GetCustomers(name, phoneNumber);
+            var result = SalesReturnsService.GetCustomers(lastName, phoneNumber);
             if (result.IsSuccess)
             {
                 CustomerSelectViews = result.Value;
@@ -177,7 +195,7 @@ else
         ClearFeedback();
         noRecords = false;
         phoneNumber = string.Empty;
-        name = string.Empty;
+        lastName = string.Empty;
         //  clear customer list
         CustomerSelectViews.Clear();
         shoppingCart.Clear();
@@ -188,7 +206,7 @@ else
     // select selected customer
     private async Task SelectCustomer(int selectedCustomerID)
     {
-        if (CustomerID > 0 && shoppingCart.Count > 0)
+        if (shoppingCart.Count > 0)
         {
                 bool? answer = await DialogService.ShowMessageBox("Confirm Select Customer",
                     "If you select a new customer, the current cart will be reset and unsaved changes will be lost. Do you wish to continue?",
