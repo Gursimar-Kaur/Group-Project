@@ -118,6 +118,7 @@
         <MudItem>
             <MudButton Variant="Variant.Filled"
                        Color="Color.Tertiary"
+                       Disabled="isOrderValid == false"
                        OnClick="() => SaveUpdate()">
                 @(Detail.PurchaseOrderNumber != 0 ? "UPDATE" : "SAVE")
             </MudButton>
@@ -126,6 +127,7 @@
         <MudItem>
             <MudButton Variant="Variant.Filled"
                        Color="Color.Primary"
+                       Disabled="isOrderValid == false"
                        OnClick="() => Place()">
                 PLACE
             </MudButton>
@@ -195,7 +197,6 @@
                         <MudNumericField T="int"
                                             @bind-Value="item.QuantityToOrder"
                                             Min="0"
-                                            Max="999"
                                             HideSpinButtons="false"
                                             Class="w-20" />
                     </MudTd>
@@ -205,7 +206,6 @@
                                          @bind-Value="item.PurchasePrice"
                                          Format="C"
                                          Min="0"
-                                         Max="999"
                                          HideSpinButtons="false"
                                          Class="w-20" />
                     </MudTd>

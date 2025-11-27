@@ -35,82 +35,78 @@ void Main()
 	// NOTE: This class functions as the code-behind for your Blazor pages
 
 	CodeBehind codeBehind = new CodeBehind(this); // “this” is LINQPad’s auto Context
-	
-	#region GetVendors
-	//	Fail
-	//	Rule: No vendors found
-	codeBehind.GetVendors();
-	codeBehind.ErrorDetails.Dump("No vendors were found.");
-	
-	//	Pass
-	codeBehind.GetVendors();
-	codeBehind.Vendors.Dump("Pass");
+	#region Tests
+//	#region GetVendors
+//	//	Fail
+//	//	Rule: No vendors found
+//	codeBehind.GetVendors();
+//	codeBehind.ErrorDetails.Dump("No vendors were found.");
+//	
+//	//	Pass
+//	codeBehind.GetVendors();
+//	codeBehind.Vendors.Dump("Pass");
+//	#endregion
+//	
+//	#region GetVendorDetails
+//	//	Fail
+//	//	Rule: Vendor Id must be valid
+//	codeBehind.GetVendorDetails(0);
+//	codeBehind.ErrorDetails.Dump("Invalid vendor id");
+//	
+//	//	Pass: existing active order
+//	codeBehind.GetVendorDetails(2);
+//	codeBehind.Detail.Dump("Pass - Existing order");
+//
+//	//	Pass: new order (leave PO# blank)
+//	codeBehind.GetVendorDetails(1);
+//	codeBehind.Detail.Dump("Pass - New order");
+//	#endregion
+//	
+//	#region GetPartsInOrder
+//	//	Fail
+//	//	Rule: VendoID must be valid
+//	codeBehind.GetPartsInOrder(0);
+//	codeBehind.ErrorDetails.Dump("Invalid  vendor id");
+//
+//	//	Pass: active order exists
+//	codeBehind.GetPartsInOrder(2);
+//	codeBehind.PartsInOrder.Dump("Pass - Existing order");
+//
+//	//	Pass: new order, suggested list created
+//	codeBehind.GetPartsInOrder(1);
+//	codeBehind.PartsInOrder.Dump("Pass - New Order, suggested list created");
+//	#endregion
+//
+//	#region GetAvailableParts
+//	//	Fail
+//	//	Rule: VendoID must be valid
+//	codeBehind.GetAvailableParts(0, new List<POLinesAndPartsView>());
+//	codeBehind.ErrorDetails.Dump("Invalid  vendor id");
+//
+//	//	Pass: active order exists
+//	codeBehind.GetPartsInOrder(2);
+//	codeBehind.GetAvailableParts(2, codeBehind.PartsInOrder);
+//	codeBehind.AvailableParts.Dump("Pass2 - Existing order");
+//
+//	//	Pass: new order, suggested list created
+//	codeBehind.GetPartsInOrder(1);
+//	codeBehind.GetAvailableParts(1, codeBehind.PartsInOrder);
+//	codeBehind.AvailableParts.Dump("Pass2 - New Order, suggested list created");
+//	#endregion
+//	
+//	#region GetPart
+//	//	Fail
+//	//	Rule: part Id must be valid
+//	codeBehind.GetPart(0);
+//	codeBehind.ErrorDetails.Dump("Invalid part id");
+//
+//	//	Pass: part exists
+//	codeBehind.GetPart(1);
+//	codeBehind.Part.Dump("Pass - Existing part");
+//	#endregion
 	#endregion
 	
-	#region GetVendorDetails
-	//	Fail
-	//	Rule: Vendor Id must be valid
-	codeBehind.GetVendorDetails(0);
-	codeBehind.ErrorDetails.Dump("Invalid vendor id");
 	
-	//	Pass: existing active order
-	codeBehind.GetVendorDetails(2);
-	codeBehind.Detail.Dump("Pass - Existing order");
-
-	//	Pass: new order (leave PO# blank)
-	codeBehind.GetVendorDetails(1);
-	codeBehind.Detail.Dump("Pass - New order");
-	#endregion
-	
-	//Vendors.Take(100)
-	//PurchaseOrders.Take(100)
-	// vendor id: 2
-	// po ID: 10
-	// po num: 1000010
-	
-	#region GetPartsInOrder
-	//	Fail
-	//	Rule: VendoID must be valid
-	codeBehind.GetPartsInOrder(0);
-	codeBehind.ErrorDetails.Dump("Invalid  vendor id");
-
-	//	Pass: active order exists
-	codeBehind.GetPartsInOrder(2);
-	codeBehind.PartsInOrder.Dump("Pass - Existing order");
-
-	//	Pass: new order, suggested list created
-	codeBehind.GetPartsInOrder(1);
-	codeBehind.PartsInOrder.Dump("Pass - New Order, suggested list created");
-	#endregion
-
-	#region GetAvailableParts
-	//	Fail
-	//	Rule: VendoID must be valid
-	codeBehind.GetAvailableParts(0, new List<POLinesAndPartsView>());
-	codeBehind.ErrorDetails.Dump("Invalid  vendor id");
-
-	//	Pass: active order exists
-	codeBehind.GetPartsInOrder(2);
-	codeBehind.GetAvailableParts(2, codeBehind.PartsInOrder);
-	codeBehind.AvailableParts.Dump("Pass2 - Existing order");
-
-	//	Pass: new order, suggested list created
-	codeBehind.GetPartsInOrder(1);
-	codeBehind.GetAvailableParts(1, codeBehind.PartsInOrder);
-	codeBehind.AvailableParts.Dump("Pass2 - New Order, suggested list created");
-	#endregion
-	
-	#region GetPart
-	//	Fail
-	//	Rule: part Id must be valid
-	codeBehind.GetPart(0);
-	codeBehind.ErrorDetails.Dump("Invalid part id");
-
-	//	Pass: part exists
-	codeBehind.GetPart(1);
-	codeBehind.Part.Dump("Pass - Existing part");
-	#endregion
-
 }
 
 
@@ -540,6 +536,184 @@ public class Library
 	}
 
 	// AddEditPurchaseOrder
+	public Result<PurchaseOrderView> AddEditInvoice(PurchaseOrderView poView)
+	{
+		//	Create a result container that will hold either a 
+		//		PurchaseOrderView object on success or any accumulated errors on failure
+		var result = new Result<PurchaseOrderView>();
+
+		#region Business Rule
+		//	These are processing rules that need to be satisfied
+		//		for valid data
+		//	Rule:	poView cannot be null
+		if (poView == null)
+		{
+			//	need to exit because we have no invoice object
+			return result.AddError(new Error("Missing Purchase Order", "No purchase order was supplied"));
+		}
+
+		//	rule:	CustomerID must be supply
+		if (invoiceView.CustomerID == 0 && invoiceView.InvoiceID == 0)
+		{
+			return result.AddError(new Error("Missing Information", "Please provide a valid customer ID"));
+		}
+
+		//	rule:	EmployeeID must be supply
+		if (invoiceView.EmployeeID == 0)
+		{
+			return result.AddError(new Error("Missing Information", "Please provide a valid employee ID"));
+		}
+
+		//	rule:	there must be invoice lines provides
+		//			Make sure that your InvoiceLines have been initialize (xxx = new List<InvoiceLine>();
+		if (invoiceView.InvoiceLines.Count() == 0)
+		{
+			return result.AddError(new Error("Missing Information", "Invoice details are required"));
+		}
+
+		//	rule:	foreac each invoice line, there must be a part ID
+		//	rule:	foreac each invoice line, price cannot be less than zero
+		//	rule:	foreac each invoice line, quantity cannot be less than 1
+		foreach (var invoiceLIne in invoiceView.InvoiceLines)
+		{
+			if (invoiceLIne.PartID == 0)
+			{
+				//	need to exit because we have no part information to process
+				return result.AddError(new Error("Missing Information", "Missing part ID"));
+			}
+			if (invoiceLIne.Price < 0)
+			{
+				string partName = _purchasingContext.Parts
+									.Where(p => p.PartID == invoiceLIne.PartID)
+									.Select(p => p.Description).FirstOrDefault();
+				result.AddError(new Error("Invalid Price", $"Part {partName} has a price less than zero"));
+			}
+			if (invoiceLIne.Quantity < 1)
+			{
+				string partName = _purchasingContext.Parts
+									.Where(p => p.PartID == invoiceLIne.PartID)
+									.Select(p => p.Description).FirstOrDefault();
+				result.AddError(new Error("Invalid Quanity", $"Part {partName} has a quantity less than one"));
+			}
+
+			// rule:    parts cannot be duplicated on more than one line.
+			List<string> duplicatedParts = invoiceView.InvoiceLines
+											.GroupBy(x => new { x.PartID })
+											.Where(gb => gb.Count() > 1)
+											.OrderBy(gb => gb.Key.PartID)
+											.Select(gb => _purchasingContext.Parts
+															.Where(p => p.PartID == gb.Key.PartID)
+															.Select(p => p.Description)
+															.FirstOrDefault()
+											).ToList();
+			if (duplicatedParts.Count > 0)
+			{
+				foreach (var partName in duplicatedParts)
+				{
+					result.AddError(new Error("Duplicate Invoice Line Items",
+							$"Part {partName} can only be added to the invoice lines once."));
+				}
+			}
+		}
+
+		//	exit if we have any outstanding errors
+		if (result.IsFailure)
+		{
+			return result;
+		}
+		#endregion
+
+		//	retrieve the invoice from the database or create a new record/entity if it does not exist
+		Invoice invoice = _purchasingContext.Invoices
+							.Where(i => i.InvoiceID == invoiceView.InvoiceID
+											&& !i.RemoveFromViewFlag
+							).Select(i => i).FirstOrDefault();
+
+		//	if the invoice doesn't exist, initizlize it
+		if (invoice == null)
+		{
+			invoice = new Invoice();
+			//	set the current date for the new invoice
+			invoice.InvoiceDate = DateOnly.FromDateTime(DateTime.Now);
+			invoice.CustomerID = invoiceView.CustomerID;
+		}
+		//	update invoice properties (fields) from the view model
+		invoice.EmployeeID = invoiceView.EmployeeID;
+		invoice.RemoveFromViewFlag = invoiceView.RemoveFromViewFlag;
+		//	reset the subtotal & tax as this will be updated from the invoice lines
+		invoice.SubTotal = 0;
+		invoice.Tax = 0;
+
+		//	process each line item in the the provided view model
+		foreach (InvoiceLineView invoiceLineView in invoiceView.InvoiceLines)
+		{
+			// record/entiry
+			InvoiceLine invoiceLine = _purchasingContext.InvoiceLines
+										.Where(il => il.InvoiceLineID == invoiceLineView.InvoiceLineID)
+										.Select(il => il).FirstOrDefault();
+			//	if the line item does not exist, initialize it
+			if (invoiceLine == null)
+			{
+				invoiceLine = new InvoiceLine();  //  record/entity
+				invoiceLine.PartID = invoiceLineView.PartID;
+			}
+
+			//	update the invoice line properties/field from the view model
+			invoiceLine.Quantity = invoiceLineView.Quantity;
+			invoiceLine.Price = invoiceLineView.Price;
+			invoiceLine.RemoveFromViewFlag = invoiceLineView.RemoveFromViewFlag;
+
+			//	handle new or existing line items
+			if (invoiceLine.InvoiceLineID == 0)
+			{
+				//	add new line item to the invoice entity
+				invoice.InvoiceLines.Add(invoiceLine);
+			}
+			else
+			{
+				//	update the database record with the existing line item
+				_purchasingContext.InvoiceLines.Update(invoiceLine);
+			}
+
+			//	need to update sub total and tax if the invoice line item 
+			//		is not set to be removed from view
+			if (!invoiceLine.RemoveFromViewFlag)
+			{
+				invoice.SubTotal = invoiceLineView.Price * invoiceLineView.Quantity;
+				bool isTaxable = _purchasingContext.Parts
+									.Where(p => p.PartID == invoiceLineView.PartID)
+									.Select(p => p.Taxable).FirstOrDefault();
+				// invoice.Tax = isTaxable ? invoice.Tax  + invoiceLine.Quantity * invoiceLine.Price * 0.05m 
+				//								: invoice.Tax;
+				invoice.Tax += isTaxable ? invoiceLine.Quantity * invoiceLine.Price * 0.05m : 0;
+			}
+		}
+		//	if it is a new invoice, add it to the collection
+		if (invoice.InvoiceID == 0)
+		{
+			//  add the invoice to the invoice table
+			_purchasingContext.Invoices.Add(invoice);
+		}
+		else
+		{
+			//	update the invoice in the invoice table
+			_purchasingContext.Invoices.Update(invoice);
+		}
+
+		try
+		{
+			//	NOTE: YOU CAN ONLY HAVE ONE SAVE CHANGES IN A METHOD
+			_purchasingContext.SaveChanges();
+		}
+		catch (Exception ex)
+		{
+			//	clear change to maintain data integrity
+			_purchasingContext.ChangeTracker.Clear();
+			//	we  do not have to throw an exception, just need to log the erro message
+			return result.AddError(new Error("Error Saving Changes", ex.InnerException.Message));
+		}
+		return GetInvoice(invoice.InvoiceID, invoice.CustomerID, invoice.EmployeeID);
+	}
 
 
 }

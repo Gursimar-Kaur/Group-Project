@@ -3,6 +3,7 @@ using MudBlazor;
 using ProjectWebApp.Components.Pages.Receiving;
 using PurchasingSystem.BLL;
 using PurchasingSystem.ViewModels;
+using ServicingSystem.Entities;
 
 namespace ProjectWebApp.Components.Pages.Purchasing
 {
@@ -28,8 +29,11 @@ namespace ProjectWebApp.Components.Pages.Purchasing
         //  has error
         private bool hasError => !string.IsNullOrWhiteSpace(errorMessage) || errorDetails.Count() > 0;
 
-        //error list
+        //  error list
         private List<string> errorDetails = new List<string>();
+
+        //  affects whether certain buttons are enabled or disabled
+        bool isOrderValid => SavePlaceValidation();
         #endregion
 
         #region Properties
@@ -53,6 +57,7 @@ namespace ProjectWebApp.Components.Pages.Purchasing
         #endregion
 
         #region Methods
+        #region Setup
         protected override async Task OnInitializedAsync()
         {
             await base.OnInitializedAsync();
@@ -138,7 +143,10 @@ namespace ProjectWebApp.Components.Pages.Purchasing
                 errorMessage = ex.Message;
             }
         }
+        #endregion
 
+
+        #region Table Action Buttons
         private async Task AddPartToCart(int partID)
         {
             var part = AvailableParts.FirstOrDefault(x => x.PartID == partID);
@@ -184,7 +192,6 @@ namespace ProjectWebApp.Components.Pages.Purchasing
                         {
                             PartsInOrder.Remove(invoiceLine);
                         }
-
                     }
                 }
                 else
@@ -235,12 +242,13 @@ namespace ProjectWebApp.Components.Pages.Purchasing
 
             await InvokeAsync(StateHasChanged);
         }
+        #endregion
 
-        // Action Buttons
+
+        #region Main Action Buttons
         // Placeholder method - Something
         private async Task Something()
         {
-            Console.Write("Hello");
             await InvokeAsync(StateHasChanged);
         }
 
@@ -249,17 +257,14 @@ namespace ProjectWebApp.Components.Pages.Purchasing
         {
             // Do the saving HERE
             await InvokeAsync(StateHasChanged);
-
         }
 
         //  Place (Needs to be implemented)
         private async Task Place()
         {
-            // Check that everything is valid HERE (done before prompting confirmation followed by actually placing)
-
             bool? result = await DialogService.ShowMessageBox(
                 "Confirm Order",
-                "Are you sure you want to place this purchase order?",
+                "Are you sure you want to place this purchase order? Once an order is placed it cannot be deleted or modified.",
                 yesText: "Yes", cancelText: "No");
 
             //  true means affirmative action (e.g. "Yes")
@@ -284,22 +289,10 @@ namespace ProjectWebApp.Components.Pages.Purchasing
         //  Delete (Needs to be implemented)
         private async Task Delete()
         {
-            bool? result;
-            if (Detail.PurchaseOrderNumber == 0 || Detail == null)
-            {
-                result = await DialogService.ShowMessageBox(
-                    "Action Incomplete",
-                    "Purchase Order must be saved before it can be delete.",
-                    yesText: null, cancelText: "OK");
-            }
-            else
-            {
-                result = await DialogService.ShowMessageBox(
-                    "Confirm Delete",
-                    "Are you sure you want to delete purchase order?  This purchase order will be deleted permanently.",
-                    yesText: "Yes", cancelText: "No");
-            }
-                
+            bool? result = await DialogService.ShowMessageBox(
+                "Confirm Delete",
+                "Are you sure you want to delete purchase order?  This purchase order will be deleted permanently.",
+                yesText: "Yes", cancelText: "No");
 
             //  true means affirmative action (e.g. "Yes")
             //  null means the user dismissed the dialog (e.g. clicking "No" or closing the dialog)
@@ -346,7 +339,31 @@ namespace ProjectWebApp.Components.Pages.Purchasing
                 NavigationManager.NavigateTo($"/Purchasing/Search");
             }
         }
+        #endregion
 
+
+        #region Validation
+        private bool SavePlaceValidation()
+        {
+            //  Checks validation for disabling Save/Update and Place buttons
+            bool isValid = true;
+
+            if (vendorID == 0 || PartsInOrder.Count == 0)
+            {
+                isValid = false;
+            }
+
+            foreach (POLinesAndPartsView part in PartsInOrder)
+            {
+                if (part.QuantityToOrder == 0 || part.PurchasePrice < 0)
+                {
+                    isValid = false;
+                }
+            }
+
+            return isValid;
+        }
+        #endregion
         #endregion
     }
 }
