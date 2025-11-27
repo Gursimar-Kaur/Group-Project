@@ -12,13 +12,13 @@ namespace ReceivingSystem.BLL
 {
     public class ReceivingService
     {
-        private readonly eBike_2025CleanContext receivingContext;
+        private readonly eBike_2025CleanContext _receivingContext;
 
         //  constructor for the WorkingVersionsService class.
-        internal ReceivingService(eBike_2025CleanContext hogWildContext)
+        internal ReceivingService(eBike_2025CleanContext receivingContext)
         {
             //  Initialize the receivingContext field with the provided HogWildContext instance.
-            receivingContext = hogWildContext;
+            _receivingContext = receivingContext;
         }
 
         public Result<List<PurchaseOrderView>> GetPurchaseOrders()
@@ -30,7 +30,7 @@ namespace ReceivingSystem.BLL
             //		Rule:  Orders that have already been closed or not yet ordered should not be displayed.
             #endregion
 
-            var orders = receivingContext.PurchaseOrders
+            var orders = _receivingContext.PurchaseOrders
                         .Where(x => x.OrderDate != null && x.Closed == false)
                         .Select(po => new PurchaseOrderView
                         {
@@ -65,7 +65,7 @@ namespace ReceivingSystem.BLL
 
             #endregion
 
-            var order = receivingContext.PurchaseOrders
+            var order = _receivingContext.PurchaseOrders
                                     .Where(o => (o.PurchaseOrderID == orderID
                                                  && !o.RemoveFromViewFlag && !o.Closed))
                                     .Select(o => new PurchaseOrderView
@@ -100,7 +100,7 @@ namespace ReceivingSystem.BLL
                     return result.AddError(new BYSResults.Error("Invalid Information", "Any returned item must have a valid reason before submitting."));
                 }
 
-                PurchaseOrderDetail? orderDetail = receivingContext.PurchaseOrderDetails
+                PurchaseOrderDetail? orderDetail = _receivingContext.PurchaseOrderDetails
                                 .Where(i => i.PurchaseOrderID == orderView.PurchaseOrderID && i.PartID == purchaseOrderDetailView.PartID
                                                 && !i.RemoveFromViewFlag
                                 ).Select(i => i).FirstOrDefault();
@@ -149,7 +149,7 @@ namespace ReceivingSystem.BLL
                 ReceiveDate = DateTime.Now,
                 EmployeeID = orderView.EmployeeID
             };
-            var po = receivingContext.PurchaseOrders
+            var po = _receivingContext.PurchaseOrders
                                     .FirstOrDefault(i => i.PurchaseOrderID == orderView.PurchaseOrderID
                                     && !i.RemoveFromViewFlag);
             //if there is a note force close the order
@@ -163,7 +163,7 @@ namespace ReceivingSystem.BLL
                 //if all qty are received close the order or forceClosed
                 po.Closed = orderView.PurchaseOrderDetails.All(purchaseOrderDetailView =>
                 {
-                    PurchaseOrderDetail? orderDetail = receivingContext.PurchaseOrderDetails
+                    PurchaseOrderDetail? orderDetail = _receivingContext.PurchaseOrderDetails
                                         .Where(i => i.PurchaseOrderID == orderView.PurchaseOrderID && i.PartID == purchaseOrderDetailView.PartID
                                                         && !i.RemoveFromViewFlag
                                         ).FirstOrDefault();
@@ -197,11 +197,11 @@ namespace ReceivingSystem.BLL
             foreach (PurchaseOrderDetailView purchaseOrderDetailView in modifiedDetails)
             {
 
-                var poDetailID = receivingContext.PurchaseOrderDetails
+                var poDetailID = _receivingContext.PurchaseOrderDetails
                                         .FirstOrDefault(i => i.PurchaseOrderID == orderView.PurchaseOrderID
                                         && i.PartID == purchaseOrderDetailView.PartID
                                         && !i.RemoveFromViewFlag);
-                var part = receivingContext.Parts.FirstOrDefault(p => p.PartID == purchaseOrderDetailView.PartID);
+                var part = _receivingContext.Parts.FirstOrDefault(p => p.PartID == purchaseOrderDetailView.PartID);
                 var receiveOrderDetail = new ReceiveOrderDetail
                 {
                     PurchaseOrderDetailID = poDetailID.PurchaseOrderDetailID,
@@ -230,16 +230,16 @@ namespace ReceivingSystem.BLL
 
             }
             //save to the d
-            receivingContext.ReceiveOrders.Add(receiveOrder);
+            _receivingContext.ReceiveOrders.Add(receiveOrder);
             try
             {
-                receivingContext.SaveChanges();
+                _receivingContext.SaveChanges();
 
             }
             catch (Exception ex)
             {
                 //	clear change to maintain data integrity
-                receivingContext.ChangeTracker.Clear();
+                _receivingContext.ChangeTracker.Clear();
                 //	we  do not have to throw an exception, just need to log the erro message
                 return result.AddError(new BYSResults.Error("Error Saving Changes", ex.InnerException.Message));
             }
