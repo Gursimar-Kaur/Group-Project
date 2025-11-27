@@ -110,13 +110,15 @@
 	</MudItem>
 </MudGrid>
 
-<MudButton Variant="Variant.Filled"
-		   Color="Color.Primary"
-		   Class="mx-3"
-		   OnClick="() => AddSale()"
-		   Disabled="@saleComplete">
-	Place Order
-</MudButton>
+	<MudContainer Class="ma-5" Style="text-align: right;">
+		<MudButton Variant="Variant.Filled"
+				   Color="Color.Primary"
+				   Class="mr-3"
+				   Size="Size.Large"
+				   OnClick="() => AddSale()"
+				   Disabled="@saleComplete">
+			Place Order
+		</MudButton>
 
 <MudButton Variant="Variant.Filled"
 		   Color="Color.Error"
