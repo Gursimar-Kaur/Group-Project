@@ -1,9 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using MudBlazor;
 using ServicingSystem.BLL;
-using ServicingSystem.Entities;
 using ServicingSystem.ViewModels;
-using static MudBlazor.CategoryTypes;
 
 namespace ProjectWebApp.Components.Pages.Servicing
 {
@@ -14,7 +13,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
         public List<string> ErrorDetails => errorDetails;
         #endregion
 
-        #region Fields
+        #region Blazor Fields
         // feedback message to display to the user.
         private string feedbackMessage = string.Empty;
         private string errorMessage = string.Empty;
@@ -28,7 +27,8 @@ namespace ProjectWebApp.Components.Pages.Servicing
         protected NavigationManager NavigationManager { get; set; } = default!;
         [Inject]
         protected IDialogService DialogService { get; set; } = default!;
-
+        [Inject]
+        protected IJSRuntime JSRuntime { get; set; }
         [Parameter]
         public string VehicleIdentification { get; set; } = default!;
 
@@ -131,8 +131,6 @@ namespace ProjectWebApp.Components.Pages.Servicing
             hasPartsChanged = true; // Force form state change
             StateHasChanged(); // Ensure UI updates immediately
         }
-
-
         private async Task Reset()
         {
             if (hasPartsChanged || hasServiceChanged)
@@ -178,8 +176,9 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 if (result.IsSuccess)
                 {
                     Job = result.Value;
+                    // scroll to the top of the page when save is clicked to show feedback or errors        
+                    await JSRuntime.InvokeVoidAsync("window.scrollTo",new { top = 0, behavior = "smooth" });
                     feedbackMessage = "Data was successfully saved!";
-
                     //  reset change tracking
                     hasServiceChanged = false;
                     hasPartsChanged = false;
@@ -256,13 +255,12 @@ namespace ProjectWebApp.Components.Pages.Servicing
             if (part == null)
                 return;
 
-            Parts.FirstOrDefault(x=> x.PartID == part.PartID).QuantityOnHand =+ part.Quantity;
+            Parts.FirstOrDefault(x => x.PartID == part.PartID).QuantityOnHand = +part.Quantity;
             Job.JobParts.Remove(part);
             hasPartsChanged = true;
 
             StateHasChanged();
         }
-
         private void AddPartToJob(PartView part)
         {
             if (part.TempQty <= 0)
@@ -437,8 +435,6 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 _couponValid = false;
             }
         }
-
-
         public JobView AddEditJob(JobView jobView)
         {
             errorDetails.Clear();

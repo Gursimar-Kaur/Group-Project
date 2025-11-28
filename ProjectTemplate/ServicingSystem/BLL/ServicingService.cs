@@ -26,7 +26,7 @@ namespace ServicingSystem.BLL
             var result = new Result<List<CustomerView>>();
 
             #region Business Rules
-
+            // last name needs to be provided
             if (string.IsNullOrWhiteSpace(lastName))
             {
                 return result.AddError(new Error("Missing Information", "Please provide a valid customer last name"));
@@ -66,7 +66,7 @@ namespace ServicingSystem.BLL
             var result = new Result<List<CustomerVehicleView>>();
 
             #region Business Rules
-
+            // customer needs to be provided
             if (customerID == 0)
             {
                 return result.AddError(new Error("Missing Information",
@@ -96,44 +96,12 @@ namespace ServicingSystem.BLL
 
             return result.WithValue(vehicles);
         }
-        public Result<CustomerVehicleView> GetVehicle(int vehicleID)
-        {
-            var result = new Result<CustomerVehicleView>();
-
-            #region Business Rules
-
-            if (vehicleID == 0)
-            {
-                return result.AddError(new Error("Missing Information", "VehicleID needs to be provided"));
-            }
-
-            #endregion
-
-            var vehicle = _hogWildContext.CustomerVehicles
-                            .Where(cv => cv.CustomerVehicleID == vehicleID)
-                            .Select(cv => new CustomerVehicleView
-                            {
-                                CustomerID = cv.CustomerID,
-                                CustomerVehicleID = cv.CustomerVehicleID,
-                                Make = cv.Make,
-                                Model = cv.Model,
-                                VehicleIdentification = cv.VehicleIdentification,
-                                RemoveFromViewFlag = cv.RemoveFromViewFlag
-                            })
-                            .FirstOrDefault();
-
-            if (vehicle == null)
-            {
-                return result.AddError(new Error("No Vehicle", $"No vehicle was found with ID: {vehicleID}."));
-            }
-
-            return result.WithValue(vehicle);
-        }
         public Result<CouponView> GetCoupon(string couponIDValue)
         {
             var result = new Result<CouponView>();
 
             #region Business Rules
+            // Coupon needs to be provided
 
             if (string.IsNullOrEmpty(couponIDValue))
             {
@@ -192,10 +160,11 @@ namespace ServicingSystem.BLL
             var result = new Result<JobView>();
 
             #region Business Rules
+            // JobID must be provided
 
             if (JobID == 0)
             {
-                return result.AddError(new Error("Missing Information", "Vehicle must be provided"));
+                return result.AddError(new Error("Missing Information", "JobID must be provided"));
             }
 
             #endregion
@@ -247,10 +216,11 @@ namespace ServicingSystem.BLL
             var result = new Result<JobView>();
 
             #region Business Rules
+            // The VIN must be provided
 
             if (string.IsNullOrEmpty(VehicleIdentification))
             {
-                return result.AddError(new Error("Missing Information", "Vehicle must be provided"));
+                return result.AddError(new Error("Missing Information", "VIN must be provided"));
             }
 
             #endregion
@@ -304,6 +274,7 @@ namespace ServicingSystem.BLL
 
             #region Business Rules
 
+            // WILL DOUBLE CHECK BUSINESS RULES ON DELIVERABLE 2
             if (jobView == null)
             {
                 return result.AddError(new Error("Missing Information", "No job was supplied."));
@@ -473,31 +444,6 @@ namespace ServicingSystem.BLL
 
             return result.WithValue(categories);
         }
-        public Result<List<JobPartView>> GetJobParts()
-        {
-            var result = new Result<List<JobPartView>>();
-
-            var parts = _hogWildContext.JobParts
-                        .Where(p => !p.RemoveFromViewFlag)
-                        .Select(x => new JobPartView
-                        {
-                            JobPartID = x.JobPartID,
-                            JobID = x.JobID,
-                            PartID = x.PartID,
-                            Quantity = x.Quantity,
-                            SellingPrice = x.SellingPrice,
-                            RemoveFromViewFlag = x.RemoveFromViewFlag
-                        })
-                        .ToList();
-
-            if (parts.Count == 0)
-            {
-                return result.AddError(new Error("Database Error", "No Job Parts found in database"));
-            }
-
-            return result.WithValue(parts);
-        }
-
 
     }
 }

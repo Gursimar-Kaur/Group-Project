@@ -17,13 +17,11 @@ namespace ProjectWebApp.Components.Pages.Servicing
         public List<string> ErrorDetails => errorDetails;
         #endregion
 
-        #region Fields from Blazor Page Code-Behind
+        #region Blazor Fields
         // feedback message to display to the user.
         private string feedbackMessage = string.Empty;
         private string errorMessage = string.Empty;
         private List<string> errorDetails = new List<string>();
-        private bool hasFeedback => !string.IsNullOrWhiteSpace(feedbackMessage);
-        private bool hasError => !string.IsNullOrWhiteSpace(errorMessage) || errorDetails.Count() > 0;
 
         [Inject]
         protected ServicingService ServicingService { get; set; } = default!;
@@ -31,6 +29,11 @@ namespace ProjectWebApp.Components.Pages.Servicing
         protected NavigationManager NavigationManager { get; set; } = default!;
         [Inject]
         protected IDialogService DialogService { get; set; } = default!;
+        #endregion
+
+        #region Validation
+        private bool hasFeedback => !string.IsNullOrWhiteSpace(feedbackMessage);
+        private bool hasError => !string.IsNullOrWhiteSpace(errorMessage) || errorDetails.Count() > 0;
         #endregion
 
         #region Fields to hold resulting data
@@ -62,7 +65,6 @@ namespace ProjectWebApp.Components.Pages.Servicing
             }
 
         }
-
         public void GetCustomerVehicles(int customerID)
         {
             errorDetails.Clear();
@@ -83,7 +85,6 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 errorMessage = ex.Message;
             }
         }
-
         private void EditVehicle(string vehicleIdentification)
         {
             NavigationManager.NavigateTo($"servicing/job/{vehicleIdentification}");
