@@ -41,10 +41,12 @@
 		<MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center">
 			<MudTextField @bind-Value="lastName"
 						  Label="Last Name"
-						  Variant="Variant.Outlined" />
+						  Variant="Variant.Outlined" 
+						  Immediate=true/>
 			<MudTextField @bind-Value="phoneNumber"
 						  Label="Phone Number"
-						  Variant="Variant.Outlined"/>
+						  Variant="Variant.Outlined"
+						  Immediate=true />
 			<MudButton Variant="Variant.Filled"
 					   Color="Color.Primary"
 					   OnClick="Search"
