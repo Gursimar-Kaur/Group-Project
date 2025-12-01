@@ -58,8 +58,14 @@ namespace ProjectWebApp.Components.Pages.Receiving
                 errorMessage = ex.Message;
             }
         }
-        
 
+        private MudForm form;
+
+        protected override void OnAfterRender(bool firstRender)
+        {
+            if (firstRender)
+                form?.Validate();
+        }
         public async Task AddEditPO()
         { 
             //if nothing change throw a dialogue box
@@ -78,7 +84,6 @@ namespace ProjectWebApp.Components.Pages.Receiving
                 feedbackMessage = String.Empty;
                 try
                 {
-                    return;
                     var result = ReceivingService.AddEditOrder(po);
                     if (result.IsSuccess)
                     {
@@ -132,6 +137,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
 
         private async Task AddUnOrderedItem()
         {
+            errorMessage = string.Empty;
             // add the unordered purchase item to po but will only be saved when receive btn is clicked
             if (!string.IsNullOrWhiteSpace(UOItemDescription) && !string.IsNullOrWhiteSpace(VendorPartNum) && quantity != 0)
             {
@@ -150,10 +156,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
                 VendorPartNum = string.Empty;
                 quantity = 0;
                 hasDataChanged = true;
-            }
-            else
-            {
-                errorMessage = "One of the following is missing: Item Description, Vendor Part Number , Quantity.";
+                await form.Validate();
             }
         }
         private void RemoveItem(int itemID)
@@ -191,7 +194,6 @@ namespace ProjectWebApp.Components.Pages.Receiving
             
             try
             {
-                return;
                 var result = ReceivingService.AddEditOrder(po);
                 if (result.IsSuccess)
                 feedbackMessage = "Order has successfully been closed!";

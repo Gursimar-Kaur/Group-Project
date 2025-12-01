@@ -1,6 +1,9 @@
 ﻿@page "/Receiving/Receiving"
 @using MudBlazor
 
+
+@* <AuthorizeView Context="row">
+    <Authorized> *@
 <PageTitle>Purchase Orders List List</PageTitle>
 <MudText Typo="Typo.h3">Purchase Orders</MudText>
 @if (hasError)
@@ -38,7 +41,7 @@
             <PropertyColumn Property="x => x.Phone" Title="Contact Number" />
 
             <TemplateColumn>
-                <CellTemplate>
+                        <CellTemplate>
                     <MudButton Variant="Variant.Filled"
                                Color="Color.Primary"
                                OnClick="() => ViewOrder(context.Item.PurchaseOrderID)">
@@ -52,3 +55,9 @@
         </PagerContent>
     </MudDataGrid>
 }
+
+@*     </Authorized>
+    <NotAuthorized>
+        <p role="status">You are not authorized to view this content</p>
+    </NotAuthorized>
+</AuthorizeView> *@

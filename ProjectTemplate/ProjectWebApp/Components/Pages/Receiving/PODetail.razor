@@ -4,18 +4,7 @@
 
 <PageTitle>Purchase Order</PageTitle>
 
-@if (hasError)
-{
-	<MudAlert Elevation="2"
-			  Severity="Severity.Error"
-			  Dense="true">
-		<MudText Typo="Typo.h6">@errorMessage</MudText>
-		@foreach (var error in errorDetails)
-		{
-			<MudText Typo="Typo.body2">@error</MudText>
-		}
-	</MudAlert>
-}
+
 
 @if (hasFeedback)
 {
@@ -137,57 +126,81 @@
 </MudForm>
 
 @* Unordered Purchase Cart Items *@
-<MudContainer>
+<MudContainer MaxWidth="MaxWidth.Small">
+    <MudPaper Elevation="4" Class="pa-6 rounded-lg">
+        
+        <MudText Typo="Typo.h5" Class="mb-4">Unordered Purchase Cart Items</MudText>
 
-	<MudPaper Elevation="4" Class="pa-4">
-		<h3>Unordered Purchase Cart Items</h3>
+        <MudForm @ref="form" Immediate="true">
+            <MudStack Spacing="2">
+                
+                <MudTextField T="string"
+                              @bind-Value="UOItemDescription"
+                              Label="Item Description"
+                              Required="true"
+                              RequiredError="Description required"
+                              Immediate="true"
+                              Variant="Variant.Outlined"
+                              Class="mb-2" />
 
-		<MudTextField @bind-Value="UOItemDescription" Label="Enter Item Description here"
-					  Variant="Variant.Outlined" Validation="@((string value) => string.IsNullOrWhiteSpace(value)
-																								? "Description required" : null)">
-																									</MudTextField>
+                <MudTextField T="string"
+                              @bind-Value="VendorPartNum"
+                              Label="Vendor Part Number"
+                              Required="true"
+                              RequiredError="Vendor Part Number required"
+                              Immediate="true"
+                              Variant="Variant.Outlined"
+                              Class="mb-2" />
 
-		<MudTextField @bind-Value="VendorPartNum" Label="Enter Vendor Part Number here"
-					  Variant="Variant.Outlined" Validation="@((string value) => string.IsNullOrWhiteSpace(value)
-																									? "Vendor Part Number required" : null)">
-																											</MudTextField>
+                <MudTextField T="int"
+                              @bind-Value="quantity"
+                              Label="Quantity"
+                              Immediate="true"
+                              Variant="Variant.Outlined"
+                              Validation="@((int value) => value <= 0 ? "Quantity required" : null)"
+                              Class="mb-2" />
 
-		<MudTextField @bind-Value="quantity" Label="Enter quantity here"
-					  Variant="Variant.Outlined"
-					  Validation="@((int value) => value <= 0
-																				 	   ? "Quantity required" : null)">
-		</MudTextField>
-		<MudButton Color="Color.Primary" OnClick="AddUnOrderedItem"  Class="mt-2">
+                <MudStack Direction="Row" Spacing="2">
+                    <MudButton Color="Color.Primary"
+                               Variant="Variant.Filled"
+                               StartIcon="@Icons.Material.Filled.AddCircleOutline"
+                               OnClick="AddUnOrderedItem">
+                        Add Item
+                    </MudButton>
 
-			<MudIcon Icon="@Icons.Material.Filled.AddCircleOutline" />
-			Add Unordered Item
-		</MudButton>
-		<MudButton Color="Color.Primary" OnClick="ClearItems" Class="mt-2">
+                    <MudButton Color="Color.Primary"
+                               Variant="Variant.Outlined"
+                               StartIcon="@Icons.Material.Filled.Clear"
+                               OnClick="ClearItems">
+                        Clear
+                    </MudButton>
+                </MudStack>
 
-			<MudIcon Icon="@Icons.Material.Filled.Clear" />
-			Clear
-		</MudButton>
+            </MudStack>
+        </MudForm>
 
+        <MudDivider Class="my-4" />
 
+        <MudTable Items="po.UnorderedPurchaseItemCartView" Dense="true" Hover="true">
+            <HeaderContent>
+                <MudTh>Description</MudTh>
+                <MudTh>Vendor Part Number</MudTh>
+                <MudTh>Quantity</MudTh>
+                <MudTh></MudTh>
+            </HeaderContent>
 
-		<MudTable Items="po.UnorderedPurchaseItemCartView" Dense="true" Class="mt-4">
-			<HeaderContent>
-				<MudTh>Description</MudTh>
-				<MudTh>Vendor Part Number</MudTh>
-				<MudTh>Quantity</MudTh>
-			</HeaderContent>
+            <RowTemplate Context="item">
+                <MudTd>@item.Description</MudTd>
+                <MudTd>@item.VendorPartNumber</MudTd>
+                <MudTd>@item.Quantity</MudTd>
+                <MudTd Width="80px">
+                    <MudIconButton Color="Color.Error"
+                                   Icon="@Icons.Material.Filled.Delete"
+                                   OnClick="() => RemoveItem(item.UnorderedItemID)" />
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
 
-			<RowTemplate Context="item">
-				<MudTd>@item.Description</MudTd>
-				<MudTd>@item.VendorPartNumber</MudTd>
-				<MudTd>@item.Quantity</MudTd>
-				<MudTd>
-					<MudButton Color="Color.Error"
-							   OnClick="() => RemoveItem(item.UnorderedItemID)">
-						<MudIcon Icon="@Icons.Material.Filled.Delete" />
-					</MudButton>
-				</MudTd>
-			</RowTemplate>
-		</MudTable>
-	</MudPaper>
+    </MudPaper>
 </MudContainer>
+
