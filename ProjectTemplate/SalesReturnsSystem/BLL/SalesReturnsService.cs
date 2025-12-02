@@ -82,6 +82,36 @@ namespace SalesReturnsSystem.BLL
             return result.WithValue(categories);
         }
 
+        public Result<List<PartSelectView>> GetParts(List<int> existingPartIDs)
+        {
+            var result = new Result<List<PartSelectView>>();
+
+            #region Business Rules
+            #endregion
+
+            var parts = _eBike2025Context.Parts.Where(p => !p.RemoveFromViewFlag && !existingPartIDs.Contains(p.PartID))
+                                       .Select(p => new PartSelectView
+                                       {
+                                           PartID = p.PartID,
+                                           CategoryID = p.CategoryID,
+                                           Description = p.Description,
+                                           SellingPrice = p.SellingPrice,
+                                           QuantityOnHand = p.QuantityOnHand,
+                                           Refundable = p.Refundable
+                                       })
+                                       .OrderBy(p => p.Description)
+                                       .ToList();
+
+            // if no parts come up for some reason, throw error.
+            if (parts == null || parts.Count() == 0)
+            {
+                return result.AddError(new Error("No Parts", "No parts were found."));
+            }
+
+            return result.WithValue(parts);
+        }
+
+
         public Result<List<PartSelectView>> GetParts(int categoryID, List<int> existingPartIDs)
         {
             var result = new Result<List<PartSelectView>>();
@@ -97,41 +127,6 @@ namespace SalesReturnsSystem.BLL
             #endregion
 
             var parts = _eBike2025Context.Parts.Where(p => !p.RemoveFromViewFlag && !existingPartIDs.Contains(p.PartID) && p.CategoryID == categoryID)
-                                       .Select(p => new PartSelectView
-                                       {
-                                           PartID = p.PartID,
-                                           CategoryID = p.CategoryID,
-                                           Description = p.Description,
-                                           SellingPrice = p.SellingPrice,
-                                           QuantityOnHand = p.QuantityOnHand,
-                                           Refundable = p.Refundable
-                                       })
-                                       .ToList();
-
-            // if no parts come up for some reason, throw error.
-            if (parts == null || parts.Count() == 0)
-            {
-                return result.AddError(new Error("No Parts", "No parts were found."));
-            }
-
-            return result.WithValue(parts);
-        }
-
-        public Result<List<PartSelectView>> GetParts(List<int> partsList)
-        {
-            var result = new Result<List<PartSelectView>>();
-
-            #region Business Rules
-
-            // parts list cannot be empty
-            if (partsList.Count() == 0)
-            {
-                return result.AddError(new Error("Missing information", "Part list is empty"));
-            }
-
-            #endregion
-
-            var parts = _eBike2025Context.Parts.Where(p => !p.RemoveFromViewFlag && partsList.Contains(p.PartID))
                                        .Select(p => new PartSelectView
                                        {
                                            PartID = p.PartID,

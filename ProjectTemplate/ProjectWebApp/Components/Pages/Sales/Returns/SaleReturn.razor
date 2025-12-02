@@ -7,7 +7,7 @@
 <PageTitle>Sale Return | Bikes R Us</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.Large">
-	<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-3">Make A Sale Return</MudText>
+	<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-3" Color="Color.Primary">Make A Sale Return</MudText>
 
 	<MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center" Justify="Justify.Center" Class="ma-3">
 		<MudText Typo="Typo.h5">Sale Invoice Search</MudText>
@@ -58,8 +58,9 @@
 	{
 		<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
 
-		<MudContainer Style="text-align: center;" MaxWidth="MaxWidth.Small">
+		<MudContainer Style="text-align: center;" Class="mb-5" MaxWidth="MaxWidth.Small">
 			<h3 class="mb-3">Invoice Information for SaleID: @SaleView.SaleID</h3>
+			<MudSimpleTable>
 			<table class="invoice" style="margin: auto;">
 				<tr>
 					<th>Sale ID:</th>
@@ -82,6 +83,7 @@
 					<td>@(@SaleView.PaymentType == "C" ? "Credit" : @SaleView.PaymentType == "D" ? "Debit" : "Cash")</td>
 				</tr>
 			</table>
+			</MudSimpleTable>
 		</MudContainer>
 
 			<MudDataGrid Items="SaleDetailView"
@@ -136,9 +138,7 @@
 					<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
 				</div>
 
-				<MudDivider DividerType="DividerType.Middle" Class="my-10"></MudDivider>
-
-				<MudItem Style="text-align: right;">
+				<MudItem Style="text-align: right;" Class="my-6">
 					<MudButton Variant="Variant.Filled"
 							   Color="Color.Primary"
 							   Class="mr-3"
@@ -177,12 +177,11 @@
 	{
 		text-align: right;
 		padding: 0.25rem;
-		width: 40%;
+		width: 35%;
 	}
 
-	& td,
-	th {
-		border: 1px solid #9E9E9E;
+	& td {
+		border-left: 1px solid rgba(224, 224, 224, 1);
 		padding: 10px 15px;
 	}
 

@@ -36,7 +36,7 @@
 			   Color="Color.Error"
 			   Class="mx-3"
 			   OnClick="() => CancelSale()"
-			   Disabled="SaleComplete">
+			   Disabled="@(SaleComplete || shoppingCart.Count == 0)">
 		Cancel Sale
 	</MudButton>
 </MudItem>
