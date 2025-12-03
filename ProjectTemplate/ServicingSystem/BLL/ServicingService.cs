@@ -292,7 +292,6 @@ namespace ServicingSystem.BLL
 
             foreach (JobDetailView jobDetailView in jobView.JobDetails)
             {
-
                 JobDetail jobDetails = new JobDetail();
                 jobDetails.EmployeeID = jobDetailView.EmployeeID;
 

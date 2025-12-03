@@ -70,7 +70,8 @@
 														 Label="Hours"
 														 Variant="Variant.Outlined"
 														 Required="true"
-														 @bind-Value="JobDetail.JobHours" />
+														 @bind-Value="JobDetail.JobHours"
+														 Validation="@( (decimal value) =>  value <= 0 ? "Hours must be greater than 0." : null)" />
 										<br />
 										<MudNumericField T="decimal"
 														 Label="Shop Rate"

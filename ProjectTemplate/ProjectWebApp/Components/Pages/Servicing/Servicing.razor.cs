@@ -71,7 +71,18 @@ namespace ProjectWebApp.Components.Pages.Servicing
         private string closeButtonText => (hasServiceChanged || hasPartsChanged) ? "Cancel" : "Close";
         private bool CanSaveAll =>
                      (hasServiceChanged || hasPartsChanged) &&
-                     (Job.JobParts.Count > 0 || Job.JobDetails.Count > 0);
+                     CanSave();
+                     
+
+        private bool CanSave()
+        {
+            if ( Job.JobDetails.Count < 0 )
+            {
+                return false;
+            }
+
+            return true;
+        }
 
 
         #endregion
