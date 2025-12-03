@@ -14,8 +14,9 @@ namespace ProjectWebApp.Components.Pages.Receiving
         #region Validation
         private string feedbackMessage = string.Empty;
         private string errorMessage = string.Empty;
+
         private bool hasFeedback => !string.IsNullOrWhiteSpace(feedbackMessage);
-        private bool hasError => !string.IsNullOrWhiteSpace(errorMessage) || errorDetails.Count() > 0;
+        private bool hasError =>  !string.IsNullOrEmpty(errorMessage) || errorDetails.Count() > 0;
         #endregion
 
         #region Fields
@@ -50,8 +51,9 @@ namespace ProjectWebApp.Components.Pages.Receiving
                 if (result.IsSuccess)
                     po = result.Value;
                 else
-
+                {
                     errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+                }
             }
             catch (Exception ex)
             {
@@ -61,11 +63,6 @@ namespace ProjectWebApp.Components.Pages.Receiving
 
         private MudForm form;
 
-        protected override void OnAfterRender(bool firstRender)
-        {
-            if (firstRender)
-                form?.Validate();
-        }
         public async Task AddEditPO()
         { 
             //if nothing change throw a dialogue box
@@ -87,8 +84,12 @@ namespace ProjectWebApp.Components.Pages.Receiving
                     var result = ReceivingService.AddEditOrder(po);
                     if (result.IsSuccess)
                     {
-                        feedbackMessage = "Data successfully saved!";
-                       
+                        await DialogService.ShowMessageBox(
+                                "Order saved Successfully",
+                                "Order have been received successfully",
+                                yesText: "Ok");
+                        NavigationManager.NavigateTo($"/Receiving/Receiving");
+
                     }
                     else
                     {
@@ -137,6 +138,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
 
         private async Task AddUnOrderedItem()
         {
+            errorDetails.Clear();
             errorMessage = string.Empty;
             // add the unordered purchase item to po but will only be saved when receive btn is clicked
             if (!string.IsNullOrWhiteSpace(UOItemDescription) && !string.IsNullOrWhiteSpace(VendorPartNum) && quantity != 0)
@@ -156,7 +158,21 @@ namespace ProjectWebApp.Components.Pages.Receiving
                 VendorPartNum = string.Empty;
                 quantity = 0;
                 hasDataChanged = true;
-                await form.Validate();
+            }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(UOItemDescription))
+                {
+                    errorDetails.Add("Item Description is required ");
+                }
+                if (string.IsNullOrWhiteSpace(VendorPartNum))
+                {
+                    errorDetails.Add("Vendor Part Number is required ");
+                }
+                if (quantity == 0)
+                {
+                    errorDetails.Add("Quantity is required ");
+                }
             }
         }
         private void RemoveItem(int itemID)

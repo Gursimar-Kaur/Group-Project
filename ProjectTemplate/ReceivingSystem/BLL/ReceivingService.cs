@@ -157,6 +157,16 @@ namespace ReceivingSystem.BLL
             {
                 po.Closed = true;
                 po.Notes = orderView.Notes;
+                foreach (PurchaseOrderDetailView purchaseOrderDetailView in orderView.PurchaseOrderDetails)
+                {
+                    var part = _receivingContext.Parts.FirstOrDefault(p => p.PartID == purchaseOrderDetailView.PartID);
+                    PurchaseOrderDetail? orderDetail = _receivingContext.PurchaseOrderDetails
+                                        .Where(i => i.PurchaseOrderID == orderView.PurchaseOrderID && i.PartID == purchaseOrderDetailView.PartID
+                                                        && !i.RemoveFromViewFlag
+                                        ).FirstOrDefault();
+                    var outstanding = orderDetail.Quantity - orderDetail.ReceiveOrderDetails.Sum(r => r.QuantityReceived) - purchaseOrderDetailView.Received;
+                    part.QuantityOnOrder -= outstanding;
+                }
             }
             else
             {
@@ -215,7 +225,7 @@ namespace ReceivingSystem.BLL
                     var returnOrderDetail = new ReturnedOrderDetail
                     {
                         PurchaseOrderDetailID = poDetailID.PurchaseOrderDetailID,
-                        ItemDescription = part.Description, //itemdescription is part name & what about VendorPartNumber ?
+                        ItemDescription = part.Description, 
                         Quantity = purchaseOrderDetailView.Returned,
                         Reason = purchaseOrderDetailView.Reason,
                     };

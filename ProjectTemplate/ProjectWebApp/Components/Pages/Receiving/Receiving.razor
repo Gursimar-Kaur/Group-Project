@@ -1,63 +1,72 @@
 ﻿@page "/Receiving/Receiving"
 @using MudBlazor
 
+@using System.Security.Claims
 
-@* <AuthorizeView Context="row">
-    <Authorized> *@
-<PageTitle>Purchase Orders List List</PageTitle>
-<MudText Typo="Typo.h3">Purchase Orders</MudText>
-@if (hasError)
-{
-    <MudAlert Elevation="2"
-              Severity="Severity.Error"
-              Dense="true" Class="mb-3">
-        <MudText Typo="Typo.h6">@errorMessage</MudText>
-        @foreach (var error in errorDetails)
-        {
-            <MudText Typo="Typo.body2">@error</MudText>
-        }
-    </MudAlert>
-}
+<AuthorizeView Context="row" Roles="Store Staff, Shop Manager">
+	<Authorized>
+		<MudText Typo="Typo.body1">Username: @row.User.Claims.FirstOrDefault(c => c.Type == "FullName")?.Value</MudText>
+		<MudText Typo="Typo.body1">
+			Employee ID: @row.User.Claims.FirstOrDefault(c => c.Type == "EmployeeID")?.Value
+		</MudText>
+		<MudText Typo="Typo.body1">
+			Roles: @string.Join(", ", row.User.Claims
+						.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role)
+						.Select(c => c.Value))
+		</MudText>
+		<PageTitle>Purchase Orders List List</PageTitle>
+		<MudText Typo="Typo.h3">Purchase Orders</MudText>
+		@if (hasError)
+		{
+			<MudAlert Elevation="2"
+					  Severity="Severity.Error"
+					  Dense="true" Class="mb-3">
+				<MudText Typo="Typo.h6">@errorMessage</MudText>
+				@foreach (var error in errorDetails)
+				{
+					<MudText Typo="Typo.body2">@error</MudText>
+				}
+			</MudAlert>
+		}
 
-@if (hasFeedback)
-{
-    <MudAlert Elevation="2"
-              Severity="Severity.Info"
-              Dense="true">
-        <MudText Typo="Typo.body2">@feedbackMessage</MudText>
-    </MudAlert>
-}
-@if (Orders?.Count() > 0)
-{
-    <MudDataGrid Items="Orders"
-                 Striped="true"
-                 FixedFooter="true"
-                 FixedHeader="true"
-                 Height="65vh" Class="mt-4">
-        <Columns>
-            <PropertyColumn Property="x => x.PurchaseOrderID" Title="PO #"/>
-            <PropertyColumn Property="x => x.OrderDate" Title="Date" />
-            <PropertyColumn Property="x => x.VendorName" Title="Vendor" />
-            <PropertyColumn Property="x => x.Phone" Title="Contact Number" />
+		@if (hasFeedback)
+		{
+			<MudAlert Elevation="2"
+					  Severity="Severity.Info"
+					  Dense="true">
+				<MudText Typo="Typo.body2">@feedbackMessage</MudText>
+			</MudAlert>
+		}
+		@if (Orders?.Count() > 0)
+		{
+			<MudDataGrid Items="Orders"
+						 Striped="true"
+						 FixedFooter="true"
+						 FixedHeader="true"
+						 Height="65vh" Class="mt-4">
+				<Columns>
+					<PropertyColumn Property="x => x.PurchaseOrderID" Title="PO #" />
+					<PropertyColumn Property="x => x.OrderDate" Title="Date" />
+					<PropertyColumn Property="x => x.VendorName" Title="Vendor" />
+					<PropertyColumn Property="x => x.Phone" Title="Contact Number" />
 
-            <TemplateColumn>
-                        <CellTemplate>
-                    <MudButton Variant="Variant.Filled"
-                               Color="Color.Primary"
-                               OnClick="() => ViewOrder(context.Item.PurchaseOrderID)">
-                        View Order
-                    </MudButton>
-                </CellTemplate>
-            </TemplateColumn>
-        </Columns>
-        <PagerContent>
-            <MudDataGridPager />
-        </PagerContent>
-    </MudDataGrid>
-}
-
-@*     </Authorized>
-    <NotAuthorized>
-        <p role="status">You are not authorized to view this content</p>
-    </NotAuthorized>
-</AuthorizeView> *@
+					<TemplateColumn>
+						<CellTemplate>
+							<MudButton Variant="Variant.Filled"
+									   Color="Color.Primary"
+									   OnClick="() => ViewOrder(context.Item.PurchaseOrderID)">
+								View Order
+							</MudButton>
+						</CellTemplate>
+					</TemplateColumn>
+				</Columns>
+				<PagerContent>
+					<MudDataGridPager />
+				</PagerContent>
+			</MudDataGrid>
+		}
+	</Authorized>
+	<NotAuthorized>
+		<p role="status">You are not authorized to view this content</p>
+	</NotAuthorized>
+</AuthorizeView>
