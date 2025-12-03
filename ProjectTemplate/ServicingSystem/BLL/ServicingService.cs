@@ -1,12 +1,13 @@
-﻿using ServicingSystem.Entities;
-using ServicingSystem.ViewModels;
+﻿using BYSResults;
+using Microsoft.EntityFrameworkCore;
 using ServicingSystem.DAL;
+using ServicingSystem.Entities;
+using ServicingSystem.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using BYSResults;
 
 namespace ServicingSystem.BLL
 {
@@ -105,7 +106,7 @@ namespace ServicingSystem.BLL
 
             if (string.IsNullOrEmpty(couponIDValue))
             {
-                return result.AddError(new Error("Missing Information", "Coupon needs needs to be provided"));
+                return result.AddError(new Error("Missing Information", "Coupon needs to be provided"));
             }
 
             #endregion
@@ -211,7 +212,7 @@ namespace ServicingSystem.BLL
 
             return result.WithValue(jobs);
         }
-        public Result<JobView> GetJob(string VehicleIdentification)
+        public Result<JobView> GetJob(string employeeId, string VehicleIdentification)
         {
             var result = new Result<JobView>();
 
@@ -223,41 +224,27 @@ namespace ServicingSystem.BLL
                 return result.AddError(new Error("Missing Information", "VIN must be provided"));
             }
 
+            if (string.IsNullOrEmpty(employeeId))
+            {
+                return result.AddError(new Error("Invalid Auth", "Employee must be logged in"));
+            }
+
             #endregion
 
-            var job = _hogWildContext.Jobs
-                        .Where(j => j.VehicleIdentification == VehicleIdentification
-                        && !j.RemoveFromViewFlag)
-                        .Select(x => new JobView
-                        {
-                            JobID = x.JobID,
-                            CustomerVehicleID = x.CustomerVehicleID,
-                            JobDateIn = x.JobDateIn,
-                            JobDateStarted = x.JobDateStarted,
-                            JobDateDone = x.JobDateDone,
-                            JobDateOut = x.JobDateOut,
-                            EmployeeID = x.EmployeeID,
-                            ShopRate = x.ShopRate,
-                            VehicleIdentification = x.VehicleIdentification,
-                            CouponID = x.CouponID,
-                            RemoveFromViewFlag = x.RemoveFromViewFlag,
-                            JobDetails = x.JobDetails
-                                            .Where(x => !x.RemoveFromViewFlag)
-                                            .Select(x => new JobDetailView
-                                            {
-                                                JobDetailID = x.JobDetailID,
-                                                JobID = x.JobID,
-                                                Description = x.Description,
-                                                JobHours = x.JobHours,
-                                                Comments = x.Comments,
-                                                CouponID = x.CouponID,
-                                                StatusCode = x.StatusCode,
-                                                EmployeeID = x.EmployeeID,
-                                                RemoveFromViewFlag = x.RemoveFromViewFlag
-                                            })
-                                            .ToList()
-                        })
-                        .FirstOrDefault();
+            var job = new JobView
+            {
+                JobDateIn = DateTime.Now,
+                JobDateStarted = null,
+                JobDateDone = null,
+                JobDateOut = null,
+                CustomerVehicleID = _hogWildContext.CustomerVehicles.Where(x => x.VehicleIdentification == VehicleIdentification).Select(x => x.CustomerVehicleID).FirstOrDefault(),
+                EmployeeID = employeeId,
+                ShopRate = 65.50M,
+                VehicleIdentification = VehicleIdentification,
+                RemoveFromViewFlag = false,
+                CouponID = null,
+                JobDetails = new List<JobDetailView>()
+            };
 
 
             if (job == null)
@@ -297,33 +284,18 @@ namespace ServicingSystem.BLL
 
             #endregion
 
-            Job job = _hogWildContext.Jobs
-                            .Where(x => x.JobID == jobView.JobID)
-                            .Select(x => x)
-                            .FirstOrDefault();
 
-            if (job == null)
-            {
-                job = new Job();
-                job.JobDateIn = DateTime.Now;
-                job.CustomerVehicleID = jobView.CustomerVehicleID;
-                job.EmployeeID = jobView.EmployeeID;
-            }
+            Job job = new Job();
+            job.JobDateIn = DateTime.Now;
+            job.CustomerVehicleID = jobView.CustomerVehicleID;
+            job.EmployeeID = jobView.EmployeeID;
 
             foreach (JobDetailView jobDetailView in jobView.JobDetails)
             {
 
-                JobDetail jobDetails = _hogWildContext.JobDetails
-                                        .Where(x => x.JobDetailID == jobDetailView.JobDetailID
-                                        && !x.RemoveFromViewFlag)
-                                        .Select(x => x)
-                                        .FirstOrDefault();
+                JobDetail jobDetails = new JobDetail();
+                jobDetails.EmployeeID = jobDetailView.EmployeeID;
 
-                if (jobDetails == null)
-                {
-                    jobDetails = new JobDetail();
-                    jobDetails.EmployeeID = jobDetailView.EmployeeID;
-                }
 
                 jobDetails.Description = jobDetailView.Description;
                 jobDetails.JobHours = jobDetailView.JobHours;
@@ -332,43 +304,22 @@ namespace ServicingSystem.BLL
                 jobDetails.StatusCode = jobDetailView.StatusCode;
                 jobDetails.RemoveFromViewFlag = jobDetailView.RemoveFromViewFlag;
 
-                if (jobDetails.JobDetailID == 0)
-                {
-                    job.JobDetails.Add(jobDetails);
-                }
-                else
-                {
-                    _hogWildContext.JobDetails.Update(jobDetails);
-                }
+
+                job.JobDetails.Add(jobDetails);
 
             }
 
             foreach (JobPartView jobPartView in jobView.JobParts)
             {
-                JobPart jobPart = _hogWildContext.JobParts
-                                .Where(p => p.JobPartID == jobPartView.JobPartID
-                                && !p.RemoveFromViewFlag)
-                                .Select(x => x)
-                                .FirstOrDefault();
-
-                if (jobPart == null)
-                {
-                    jobPart = new JobPart();
-                    jobPart.PartID = jobPartView.PartID;
-                }
+                JobPart jobPart = new JobPart();
+                jobPart.PartID = jobPartView.PartID;
 
                 jobPart.Quantity = jobPartView.Quantity;
                 jobPart.SellingPrice = jobPartView.SellingPrice;
                 jobPart.RemoveFromViewFlag = jobPartView.RemoveFromViewFlag;
 
-                if (jobPart.JobPartID == 0)
-                {
-                    job.JobParts.Add(jobPart);
-                }
-                else
-                {
-                    _hogWildContext.JobParts.Update(jobPart);
-                }
+                job.JobParts.Add(jobPart);
+
             }
 
             job.JobDateIn = jobView.JobDateIn;
@@ -380,16 +331,18 @@ namespace ServicingSystem.BLL
             job.CouponID = jobView.CouponID;
             job.RemoveFromViewFlag = jobView.RemoveFromViewFlag;
 
-            if (job.JobID == 0)
-            {
-                _hogWildContext.Jobs.Add(job);
-            }
-            else
-            {
-                _hogWildContext.Jobs.Update(job);
-            }
+            _hogWildContext.Jobs.Add(job);
 
-            // SAVE CHANGES HERE
+
+            try
+            {
+                _hogWildContext.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                _hogWildContext.ChangeTracker.Clear();
+                return result.AddError(new Error("Error Saving Changes", ex.InnerException.Message));
+            }
 
             return GetJobByID(job.JobID);
         }

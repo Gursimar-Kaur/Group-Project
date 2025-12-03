@@ -1,6 +1,8 @@
 ﻿@page "/servicing"
 @using MudBlazor
 @using ServicingSystem.ViewModels
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
 
 <PageTitle>Servicing</PageTitle>
 <MudText Typo="Typo.h3" Align="Align.Center">Customer Lookup</MudText>
@@ -27,63 +29,71 @@
 	</MudAlert>
 }
 
-<MudItem xs="12" md="8" Style="margin: 1rem auto;">
-	<MudTextField @bind-Value="lastName"
-				  Label="Name"
-				  Variant="Variant.Outlined" />
+<AuthorizeView Roles="Mechanic, Parts Manager">
+	<NotAuthorized>
+		<!-- Content for users not in the Admin/Manager role -->
+		<p>You do not have access to this content.  Please contact an admin for assistance.</p>
+	</NotAuthorized>
+	<Authorized>
+		<MudItem xs="12" md="8" Style="margin: 1rem auto;">
+			<MudTextField @bind-Value="lastName"
+						  Label="Name"
+						  Variant="Variant.Outlined" />
 
-	<MudStack Row="true" Spacing="4" Justify="Justify.Center">
+			<MudStack Row="true" Spacing="4" Justify="Justify.Center">
 
-		<MudButton Variant="Variant.Filled"
-				   Color="Color.Primary"
-				   OnClick="Search">
-			Search
-		</MudButton>
+				<MudButton Variant="Variant.Filled"
+						   Color="Color.Primary"
+						   OnClick="Search">
+					Search
+				</MudButton>
 
-		<MudButton Variant="Variant.Filled"
-				   Color="Color.Secondary"
-				   OnClick="Clear">
-			Clear
-		</MudButton>
-	</MudStack>
-</MudItem>
+				<MudButton Variant="Variant.Filled"
+						   Color="Color.Secondary"
+						   OnClick="Clear">
+					Clear
+				</MudButton>
+			</MudStack>
+		</MudItem>
 
-@if (Customers != null && Customers.Count > 0)
-{
-	<MudDataGrid Items="@Customers"
-				 Striped="true"
-				 FixedFooter="true"
-				 FixedHeader="true">
 
-		<Columns>
+		@if (Customers != null && Customers.Count > 0)
+		{
+			<MudDataGrid Items="@Customers"
+						 Striped="true"
+						 FixedFooter="true"
+						 FixedHeader="true">
 
-			<PropertyColumn Property="x => x.FirstName + ' ' + x.LastName" Title="Name" />
-			<PropertyColumn Property="x => x.ContactPhone" Title="Phone" />
-			<PropertyColumn Property="x => x.Address" Title="Address" />
-			<TemplateColumn CellClass="d-flex justify-end">
-				<CellTemplate>
-					<MudStack Row>
-						<MudButton OnClick="() => GetCustomerVehicles(context.Item.CustomerID)"
-								   Variant="Variant.Filled"
-								   Color="Color.Primary">
-							Select
-						</MudButton>
-					</MudStack>
-				</CellTemplate>
-			</TemplateColumn>
+				<Columns>
 
-		</Columns>
-	</MudDataGrid>
-}
-else
-{
-	<NoRecordsContent>
-		<MudText Typo="Typo.h6" Align="Align.Center">
-			No Customers.
-		</MudText>
-	</NoRecordsContent>
-}
+					<PropertyColumn Property="x => x.FirstName + ' ' + x.LastName" Title="Name" />
+					<PropertyColumn Property="x => x.ContactPhone" Title="Phone" />
+					<PropertyColumn Property="x => x.Address" Title="Address" />
+					<TemplateColumn CellClass="d-flex justify-end">
+						<CellTemplate Context="vehicle">
+							<MudStack Row>
+								<MudButton OnClick="() => GetCustomerVehicles(vehicle.Item.CustomerID)"
+										   Variant="Variant.Filled"
+										   Color="Color.Primary">
+									Select
+								</MudButton>
+							</MudStack>
+						</CellTemplate>
+					</TemplateColumn>
 
+				</Columns>
+			</MudDataGrid>
+		}
+		else
+		{
+			<NoRecordsContent>
+				<MudText Typo="Typo.h6" Align="Align.Center">
+					No Customers.
+				</MudText>
+			</NoRecordsContent>
+		}
+	</Authorized>
+</AuthorizeView>
 
 @if (CustomerVehicles != null && CustomerVehicles.Count > 0)
 {

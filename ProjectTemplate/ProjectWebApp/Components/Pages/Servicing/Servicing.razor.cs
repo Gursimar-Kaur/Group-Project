@@ -3,6 +3,8 @@ using Microsoft.JSInterop;
 using MudBlazor;
 using ServicingSystem.BLL;
 using ServicingSystem.ViewModels;
+using System.Diagnostics.Eventing.Reader;
+using System.Security.Claims;
 
 namespace ProjectWebApp.Components.Pages.Servicing
 {
@@ -20,6 +22,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
         private List<string> errorDetails = new List<string>();
         private bool hasFeedback => !string.IsNullOrWhiteSpace(feedbackMessage);
         private bool hasError => !string.IsNullOrWhiteSpace(errorMessage) || errorDetails.Count() > 0;
+
 
         [Inject]
         protected ServicingService ServicingService { get; set; } = default!;
@@ -68,13 +71,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
         private string closeButtonText => (hasServiceChanged || hasPartsChanged) ? "Cancel" : "Close";
         private bool CanSaveAll =>
                      (hasServiceChanged || hasPartsChanged) &&
-                     CanSave();
-        private bool CanSave()
-        {
-            return true;
-
-            // ADD IMPLEMENTATION
-        }
+                     (Job.JobParts.Count > 0 || Job.JobDetails.Count > 0);
 
 
         #endregion
@@ -87,7 +84,6 @@ namespace ProjectWebApp.Components.Pages.Servicing
         public List<StandardJobView> StandardJobs = default!;
         public List<PartView> Parts = default!;
         public List<JobPartView> JobParts = default!;
-        public PartView Part { get; set; } = new();
         public CouponView Coupon { get; set; } = new();
         public List<CategoryView> PartCategories { get; set; } = new();
         public StandardJobView StandardJob { get; set; } = new();
@@ -101,6 +97,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
         public decimal ShopRate = 65.50M;
         public string lastName = string.Empty;
         private bool _couponValid = false;
+        private bool isPageDisabled = false;
 
         #endregion
 
@@ -176,12 +173,15 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 if (result.IsSuccess)
                 {
                     Job = result.Value;
+                    Job.JobParts = new List<JobPartView>();
+                    Job.JobDetails = new List<JobDetailView>();
                     // scroll to the top of the page when save is clicked to show feedback or errors        
                     await JSRuntime.InvokeVoidAsync("window.scrollTo",new { top = 0, behavior = "smooth" });
                     feedbackMessage = "Data was successfully saved!";
                     //  reset change tracking
                     hasServiceChanged = false;
                     hasPartsChanged = false;
+                    isPageDisabled = true;
                     partsForm.ResetTouched();
                     serviceForm.ResetTouched();  //  reset the touched
                 }
@@ -215,9 +215,14 @@ namespace ProjectWebApp.Components.Pages.Servicing
             NavigationManager.NavigateTo("servicing");
         }
 
+        private void Toggle()
+        {
+            feedbackMessage = string.Empty;
+            isPageDisabled = !isPageDisabled;
+        }
         #endregion
 
-        #region 
+        #region Methods
         private void UpdateJobDetailFromStandardJob(int? jobId)
         {
             if (jobId == null)
@@ -368,7 +373,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 errorMessage = ex.Message;
             }
         }
-        public void GetJob(string VIN)
+        public void GetJob(ClaimsPrincipal user, string VIN)
         {
             errorDetails.Clear();
             errorMessage = string.Empty;
@@ -376,7 +381,9 @@ namespace ProjectWebApp.Components.Pages.Servicing
 
             try
             {
-                var result = ServicingService.GetJob(VIN);
+                var employeeId = user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+                var result = ServicingService.GetJob(employeeId, VIN);
 
                 if (result.IsSuccess)
                 {
@@ -463,6 +470,9 @@ namespace ProjectWebApp.Components.Pages.Servicing
         {
             await base.OnInitializedAsync();
 
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
             //	clear previous error details and messages
             errorDetails.Clear();
             errorMessage = string.Empty;
@@ -470,7 +480,7 @@ namespace ProjectWebApp.Components.Pages.Servicing
 
             try
             {
-                GetJob(VehicleIdentification);
+                GetJob(user, VehicleIdentification);
                 GetStandardJobs();
                 GetPartCategories();
                 GetParts();
@@ -480,6 +490,11 @@ namespace ProjectWebApp.Components.Pages.Servicing
                 //	capture any exception message for display
                 errorMessage = ex.Message;
             }
+        }
+
+        public void GoHome()
+        {
+            NavigationManager.NavigateTo("/");
         }
         #endregion
 
