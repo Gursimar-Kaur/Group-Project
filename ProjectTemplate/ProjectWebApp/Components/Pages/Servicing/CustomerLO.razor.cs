@@ -1,11 +1,14 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyModel;
 using MudBlazor;
+using ProjectWebApp.Components.Account.Pages.Manage;
 using SalesReturnsSystem.BLL;
 using SalesReturnsSystem.ViewModels;
 using ServicingSystem.BLL;
 using ServicingSystem.DAL;
 using ServicingSystem.ViewModels;
+using System.Data;
+using System.Security.Claims;
 
 
 namespace ProjectWebApp.Components.Pages.Servicing
@@ -22,6 +25,11 @@ namespace ProjectWebApp.Components.Pages.Servicing
         private string feedbackMessage = string.Empty;
         private string errorMessage = string.Empty;
         private List<string> errorDetails = new List<string>();
+
+        private string? userId;
+        private string? userName;
+        private string? email;
+        private List<string> roles = new();
 
         [Inject]
         protected ServicingService ServicingService { get; set; } = default!;
@@ -131,6 +139,17 @@ namespace ProjectWebApp.Components.Pages.Servicing
             Customers.Clear();
             CustomerVehicles.Clear();
             StateHasChanged(); // ensure UI updates immediately
+        }
+
+        protected override async Task OnInitializedAsync()
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity is not null && user.Identity.IsAuthenticated)
+            {
+                roles = user.FindAll(ClaimTypes.Role).Select(r => r.Value).ToList();
+            }
         }
     }
 }

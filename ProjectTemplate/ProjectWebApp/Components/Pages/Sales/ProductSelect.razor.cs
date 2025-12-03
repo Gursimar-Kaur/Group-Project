@@ -130,14 +130,28 @@ namespace ProjectWebApp.Components.Pages.Sales
             try
             {
                 existingCartItems = shoppingCart.Select(x => x.PartID).ToList();
-                var result = SalesReturnsService.GetParts(categoryID, existingCartItems);
-                if (result.IsSuccess)
+                if (categoryID == 5)
                 {
-                    partsList = result.Value;
+                    var result = SalesReturnsService.GetParts(existingCartItems);
+                    if (result.IsSuccess)
+                    {
+                        partsList = result.Value;
+                    }
+                    else
+                    {
+                        errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+                    }
                 }
-                else
-                {
-                    errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+                else { 
+                    var result = SalesReturnsService.GetParts(categoryID, existingCartItems);
+                    if (result.IsSuccess)
+                    {
+                        partsList = result.Value;
+                    }
+                    else
+                    {
+                        errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+                    }
                 }
             }
             catch (Exception ex)

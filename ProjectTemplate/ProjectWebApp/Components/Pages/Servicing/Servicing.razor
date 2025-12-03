@@ -1,6 +1,7 @@
 ﻿@page "/servicing/job/{VehicleIdentification}"
 @using MudBlazor
 @using ServicingSystem.ViewModels
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
 <PageTitle>Servicing</PageTitle>
 
@@ -27,253 +28,275 @@
 	</MudAlert>
 }
 
+<AuthorizeView Roles="Mechanic, Parts Manager">
+	<NotAuthorized>
+		<!-- Content for users not in the Admin/Manager role -->
+		<p>You do not have access to this content.  Please contact an admin for assistance.</p>
+	</NotAuthorized>
+	<Authorized>
+		@if (Job != null && StandardJobs != null && isPageDisabled == false)
+		{
 
-@if (Job != null && StandardJobs != null)
-{
+			<MudGrid>
+				<MudItem xs="12">
+					<MudPaper Elevation="4" Class="pa-4">
+						<MudCardContent>
+							<MudGrid>
+								<MudItem xs="12" md="6">
+									<MudText Typo="Typo.h3" Align="Align.Center">Servicing</MudText>
+									<MudForm @ref="serviceForm" @bind-IsValid="isServiceFormValid" @bind-IsTouched="hasServiceChanged">
+										<MudSelect Required="false"
+												   Variant="Variant.Outlined"
+												   @bind-Value="SelectedStandardJobId"
+												   Label="Standard Services:">
 
-	<MudGrid>
-		<MudItem xs="12">
-			<MudPaper Elevation="4" Class="pa-4">
-				<MudCardContent>
-					<MudGrid>
-						<MudItem xs="12" md="6">
-							<MudText Typo="Typo.h3" Align="Align.Center">Servicing</MudText>
-							<MudForm @ref="serviceForm" @bind-IsValid="isServiceFormValid" @bind-IsTouched="hasServiceChanged">
-								<MudSelect Required="false"
-										   Variant="Variant.Outlined"
-										   @bind-Value="SelectedStandardJobId"
-										   Label="Standard Services:">
+											<MudSelectItem Value="@((int?)null)">
+												Please select a job...
+											</MudSelectItem>
 
-									<MudSelectItem Value="@((int?)null)">
-										Please select a job...
-									</MudSelectItem>
+											@foreach (var item in StandardJobs)
+											{
+												<MudSelectItem Value="@item.StandardJobID">@item.Description</MudSelectItem>
+											}
 
-									@foreach (var item in StandardJobs)
-									{
-										<MudSelectItem Value="@item.StandardJobID">@item.Description</MudSelectItem>
-									}
+										</MudSelect>
+										<br />
+										<MudTextField Label="Service Name"
+													  Variant="Variant.Outlined"
+													  Required="true"
+													  @bind-Value="JobDetail.Description" />
+										<br />
+										<MudNumericField T="decimal"
+														 Label="Hours"
+														 Variant="Variant.Outlined"
+														 Required="true"
+														 @bind-Value="JobDetail.JobHours"
+														 Validation="@( (decimal value) =>  value <= 0 ? "Hours must be greater than 0." : null)" />
+										<br />
+										<MudNumericField T="decimal"
+														 Label="Shop Rate"
+														 Variant="Variant.Outlined"
+														 @bind-Value="ShopRate"
+														 Disabled="true" />
+										<br />
+										<MudTextField Label="Comment"
+													  Variant="Variant.Outlined"
+													  Lines="3"
+													  TextFieldStyle="TextFieldStyle.Filled"
+													  @bind-Value="JobDetail.Comments" />
+										<br />
+										<MudButton Variant="Variant.Filled"
+												   Color="Color.Warning"
+												   OnClick="AddService"
+												   Class="ml-4"
+												   Disabled="@(!isServiceFormValid || !hasServiceChanged)">
+											Add Service
+										</MudButton>
+										<MudButton Variant="Variant.Filled"
+												   Color="Color.Secondary"
+												   OnClick="Reset"
+												   Class="ml-4">
+											Reset
+										</MudButton>
+										<MudDataGrid EditMode="DataGridEditMode.Form" ReadOnly="false" T="JobDetailView" Items="@Job.JobDetails" Striped="true" Class="mt-8">
+											<Columns>
+												<PropertyColumn Property="x => x.Description" Title="Service" Editable="false" />
+												<PropertyColumn Property="x => x.JobHours" Title="Hours" Editable="false" />
+												<PropertyColumn Property='x => $"{ShopRate:C}"' Title="Rate" Editable="false" />
+												<PropertyColumn Property='x => $" {(x.JobHours * ShopRate):C}"' Title="Ext Price" Editable="false" />
+												<TemplateColumn T="JobDetailView" Title="Remove" Align="DataGridColumnAlign.Center">
+													<CellTemplate Context="detail">
+														<MudIconButton Icon="@Icons.Material.Filled.Delete"
+																	   Color="Color.Error"
+																	   Size="Size.Small"
+																	   OnClick="@(() => RemoveJobDetail(detail.Item))" />
+													</CellTemplate>
+												</TemplateColumn>
+											</Columns>
 
-								</MudSelect>
-								<br />
-								<MudTextField Label="Service Name"
-											  Variant="Variant.Outlined"
-											  Required="true"
-											  @bind-Value="JobDetail.Description" />
-								<br />
-								<MudNumericField T="decimal"
-												 Label="Hours"
-												 Variant="Variant.Outlined"
-												 Required="true"
-												 @bind-Value="JobDetail.JobHours" />
-								<br />
-								<MudNumericField T="decimal"
-												 Label="Shop Rate"
-												 Variant="Variant.Outlined"
-												 @bind-Value="ShopRate"
-												 Disabled="true" />
-								<br />
-								<MudTextField Label="Comment"
-											  Variant="Variant.Outlined"
-											  Lines="3"
-											  TextFieldStyle="TextFieldStyle.Filled"
-											  @bind-Value="JobDetail.Comments" />
-								<br />
-								<MudButton Variant="Variant.Filled"
-										   Color="Color.Warning"
-										   OnClick="AddService"
-										   Class="ml-4"
-										   Disabled="@(!isServiceFormValid || !hasServiceChanged)">
-									Add Service
-								</MudButton>
-								<MudButton Variant="Variant.Filled"
-										   Color="Color.Secondary"
-										   OnClick="Reset"
-										   Class="ml-4">
-									Reset
-								</MudButton>
-								<MudDataGrid EditMode="DataGridEditMode.Form" ReadOnly="false" T="JobDetailView" Items="@Job.JobDetails" Striped="true" Class="mt-8">
-									<Columns>
-										<PropertyColumn Property="x => x.Description" Title="Service" Editable="false" />
-										<PropertyColumn Property="x => x.JobHours" Title="Hours" Editable="false" />
-										<PropertyColumn Property='x => $"{ShopRate:C}"' Title="Rate" Editable="false" />
-										<PropertyColumn Property='x => $" {(x.JobHours * ShopRate):C}"' Title="Ext Price" Editable="false" />
-										<TemplateColumn T="JobDetailView" Title="Remove" Align="DataGridColumnAlign.Center">
-											<CellTemplate Context="detail">
-												<MudIconButton Icon="@Icons.Material.Filled.Delete"
-															   Color="Color.Error"
-															   Size="Size.Small"
-															   OnClick="@(() => RemoveJobDetail(detail.Item))" />
-											</CellTemplate>
-										</TemplateColumn>
-									</Columns>
+										</MudDataGrid>
+										<br />
+										<MudText><b>Service Subtotal:</b> @((Job.JobDetails.Sum(j => (j.JobHours * 65.5M))).ToString("C")) </MudText>
+										<br />
+									</MudForm>
 
-								</MudDataGrid>
-								<br />
-								<MudText><b>Service Subtotal:</b> @((Job.JobDetails.Sum(j => (j.JobHours * 65.5M))).ToString("C")) </MudText>
-								<br />
-							</MudForm>
+								</MudItem>
 
-						</MudItem>
+								<!-- Parts -->
+								<MudItem xs="12" md="6">
+									<MudText Typo="Typo.h3" Align="Align.Center">Parts</MudText>
+									<MudForm @ref="partsForm"
+											 @bind-IsValid="isPartsFormValid"
+											 @bind-IsTouched="hasPartsChanged">
+										<MudSelect Required="false"
+												   Variant="Variant.Outlined"
+												   @bind-Value="SelectedPartCategoryId"
+												   Label="Categories:">
 
-						<!-- Parts -->
-						<MudItem xs="12" md="6">
-							<MudText Typo="Typo.h3" Align="Align.Center">Parts</MudText>
-							<MudForm @ref="partsForm"
-									 @bind-IsValid="isPartsFormValid"
-									 @bind-IsTouched="hasPartsChanged">
-								<MudSelect Required="false"
-										   Variant="Variant.Outlined"
-										   @bind-Value="SelectedPartCategoryId"
-										   Label="Categories:">
+											<MudSelectItem Value="@((int?)null)">
+												Please choose a part category...
+											</MudSelectItem>
 
-									<MudSelectItem Value="@((int?)null)">
-										Please choose a part category...
-									</MudSelectItem>
+											@foreach (var item in PartCategories)
+											{
+												<MudSelectItem Value="@((int?)item.CategoryID)">
+													@item.Description
+												</MudSelectItem>
+											}
+										</MudSelect>
+										<MudDataGrid ReadOnly="false"
+													 T="PartView"
+													 Items="@Parts.Where(x => x.CategoryID == selectedPartCategoryId)"
+													 Striped="true">
+											<Columns>
+												<PropertyColumn Property="x => x.Description" Title="Part" Editable="false" />
+												<PropertyColumn Property='x => x.SellingPrice.ToString("C")' Title="Price" Editable="false" />
+												<PropertyColumn Property="x => x.QuantityOnHand" Title="QOH" Editable="false" />
 
-									@foreach (var item in PartCategories)
-									{
-										<MudSelectItem Value="@((int?)item.CategoryID)">
-											@item.Description
-										</MudSelectItem>
-									}
-								</MudSelect>
-								<MudDataGrid ReadOnly="false"
-											 T="PartView"
-											 Items="@Parts.Where(x => x.CategoryID == selectedPartCategoryId)"
-											 Striped="true">
-									<Columns>
-										<PropertyColumn Property="x => x.Description" Title="Part" Editable="false" />
-										<PropertyColumn Property='x => x.SellingPrice.ToString("C")' Title="Price" Editable="false" />
-										<PropertyColumn Property="x => x.QuantityOnHand" Title="QOH" Editable="false" />
+												<TemplateColumn Title="Qty to Add" Align="DataGridColumnAlign.Center">
+													<CellTemplate Context="part">
+														<MudNumericField T="int"
+																		 Value="part.Item.TempQty"
+																		 For="@(() => part.Item.TempQty)"
+																		 ValueChanged="@((int newValue) => OnQtyChanged(part.Item, newValue))"
+																		 Immediate="true"
+																		 Validation="@((int value) => value < 0 ? "Quantity cannot be less than 0" : value > part.Item.QuantityOnHand ? $"Quantity cannot be larger than {part.Item.QuantityOnHand}" : null)" />
+													</CellTemplate>
+												</TemplateColumn>
 
-										<TemplateColumn Title="Qty to Add" Align="DataGridColumnAlign.Center">
-											<CellTemplate Context="part">
-												<MudNumericField T="int"
-																 Value="part.Item.TempQty"
-																 For="@(() => part.Item.TempQty)"
-																 ValueChanged="@((int newValue) => OnQtyChanged(part.Item, newValue))"
-																 Immediate="true"
-																 Validation="@((int value) => value < 0 ? "Quantity cannot be less than 0" : value > part.Item.QuantityOnHand ? $"Quantity cannot be larger than {part.Item.QuantityOnHand}" : null)" />
-											</CellTemplate>
-										</TemplateColumn>
+												<TemplateColumn Title="">
+													<CellTemplate Context="part">
+														<MudButton Variant="Variant.Text"
+																   Color="Color.Primary"
+																   OnClick="@(() => AddPartToJob(part.Item))"
+																   Disabled="@(!hasPartsChanged || part.Item.TempQty <= 0 || part.Item.TempQty > part.Item.QuantityOnHand        				                   								                   								                   								                   				                   								                   								                   )">
+															+Add
+														</MudButton>
+													</CellTemplate>
+												</TemplateColumn>
 
-										<TemplateColumn Title="">
-											<CellTemplate Context="part">
+											</Columns>
+
+										</MudDataGrid>
+										<br />
+										<MudDivider class="my-4" />
+
+										<!-- Part Cart -->
+										<MudText Typo="Typo.h5" Align="Align.Center">Part Cart</MudText>
+										<br />
+
+										<MudDataGrid ReadOnly="false" T="JobPartView" Items="@Job.JobParts" Striped="true" Class="mt-8">
+											<Columns>
+												<PropertyColumn Property="x => Parts.Where(y => y.PartID == x.PartID).Select(y => y.Description).FirstOrDefault()"
+																Title="Part"
+																Editable="false" />
+												<PropertyColumn Property='x => x.SellingPrice.ToString("C")' Title="Price" Editable="false" />
+												<PropertyColumn Property='x => x.Quantity' Title="Quantity" Editable="false" />
+												<PropertyColumn Property='x => $" {(x.Quantity * x.SellingPrice):C}"' Title="Total" Editable="false" />
+												<TemplateColumn T="JobPartView" Title="Remove" Align="DataGridColumnAlign.Center">
+													<CellTemplate Context="Part">
+														<MudIconButton Icon="@Icons.Material.Filled.Delete"
+																	   Color="Color.Error"
+																	   Size="Size.Small"
+																	   OnClick="@(() => RemovePart(Part.Item))" />
+													</CellTemplate>
+												</TemplateColumn>
+											</Columns>
+										</MudDataGrid>
+										<br />
+										<MudText><b>Parts Subtotal:</b> @((Job.JobParts.Sum(j => (j.Quantity * j.SellingPrice))).ToString("C")) </MudText>
+										<br />
+									</MudForm>
+								</MudItem>
+								<MudDivider Class="my-4" />
+
+								<!-- Totals -->
+								<MudItem xs="12" md="12">
+									<MudText Typo="Typo.h5" Align="Align.Center">Totals</MudText>
+									<br />
+
+									<MudPaper Elevation="1" Class="pa-4">
+
+										<MudStack Spacing="2">
+
+											<MudStack Justify="Justify.SpaceBetween">
+												<MudText Typo="Typo.subtitle1"><b>Subtotal:</b></MudText>
+												<MudText>@Subtotal.ToString("C")</MudText>
+											</MudStack>
+											<MudDivider Class="my-1" />
+											<MudStack Justify="Justify.SpaceBetween">
+												<MudText Typo="Typo.subtitle1"><b>Discount:</b></MudText>
+												<MudText>@Discount.ToString("C")</MudText>
+											</MudStack>
+											<MudDivider Class="my-1" />
+											<MudStack Justify="Justify.SpaceBetween">
+												<MudText Typo="Typo.subtitle1"><b>GST (5%):</b></MudText>
+												<MudText>@Gst.ToString("C")</MudText>
+											</MudStack>
+											<MudDivider Class="my-1" />
+											<MudStack Justify="Justify.SpaceBetween">
+												<MudText Typo="Typo.subtitle1"><b>Total:</b></MudText>
+												<MudText><b>@Total.ToString("C")</b></MudText>
+											</MudStack>
+										</MudStack>
+
+										<!--COUPONS-->
+										@if (AuthenticationStateProvider.GetAuthenticationStateAsync().Result.User.Identity.IsAuthenticated
+																			&& AuthenticationStateProvider.GetAuthenticationStateAsync().Result.User.IsInRole("Parts Manager"))
+										{
+											<MudItem xs="4">
+												<MudTextField Label="Coupon"
+															  Variant="Variant.Text"
+															  Margin="Margin.Dense"
+															  FullWidth="false"
+															  @bind-Value="Coupon.CouponIDValue" />
+
+												<MudIcon Color="@(_couponValid? Color.Success: Color.Error)" Icon="@(_couponValid? Icons.Material.Filled.Check : Icons.Material.Filled.Close)" />
 												<MudButton Variant="Variant.Text"
 														   Color="Color.Primary"
-														   OnClick="@(() => AddPartToJob(part.Item))"
-														   Disabled="@(!hasPartsChanged || part.Item.TempQty <= 0 || part.Item.TempQty > part.Item.QuantityOnHand        				                   								                   								                   								                   				                   								                   								                   )">
-													+Add
+														   OnClick="@(() => ValidateCoupon(Coupon.CouponIDValue))">
+													Verify
 												</MudButton>
-											</CellTemplate>
-										</TemplateColumn>
-
-									</Columns>
-
-								</MudDataGrid>
-								<br />
-								<MudDivider class="my-4" />
-
-								<!-- Part Cart -->
-								<MudText Typo="Typo.h5" Align="Align.Center">Part Cart</MudText>
-								<br />
-
-								<MudDataGrid ReadOnly="false" T="JobPartView" Items="@Job.JobParts" Striped="true" Class="mt-8">
-									<Columns>
-										<PropertyColumn Property="x => Parts.Where(y => y.PartID == x.PartID).Select(y => y.Description).FirstOrDefault()"
-														Title="Part"
-														Editable="false" />
-										<PropertyColumn Property='x => x.SellingPrice.ToString("C")' Title="Price" Editable="false" />
-										<PropertyColumn Property='x => x.Quantity' Title="Quantity" Editable="false" />
-										<PropertyColumn Property='x => $" {(x.Quantity * x.SellingPrice):C}"' Title="Total" Editable="false" />
-										<TemplateColumn T="JobPartView" Title="Remove" Align="DataGridColumnAlign.Center">
-											<CellTemplate Context="Part">
-												<MudIconButton Icon="@Icons.Material.Filled.Delete"
-															   Color="Color.Error"
-															   Size="Size.Small"
-															   OnClick="@(() => RemovePart(Part.Item))" />
-											</CellTemplate>
-										</TemplateColumn>
-									</Columns>
-								</MudDataGrid>
-								<br />
-								<MudText><b>Parts Subtotal:</b> @((Job.JobParts.Sum(j => (j.Quantity * j.SellingPrice))).ToString("C")) </MudText>
-								<br />
-							</MudForm>
-						</MudItem>
-						<MudDivider Class="my-4" />
-
-						<!-- Totals -->
-						<MudItem xs="12" md="12">
-							<MudText Typo="Typo.h5" Align="Align.Center">Totals</MudText>
-							<br />
-
-							<MudPaper Elevation="1" Class="pa-4">
-
-								<MudStack Spacing="2">
-
-									<MudStack Justify="Justify.SpaceBetween">
-										<MudText Typo="Typo.subtitle1"><b>Subtotal:</b></MudText>
-										<MudText>@Subtotal.ToString("C")</MudText>
-									</MudStack>
-									<MudDivider Class="my-1" />
-									<MudStack Justify="Justify.SpaceBetween">
-										<MudText Typo="Typo.subtitle1"><b>Discount:</b></MudText>
-										<MudText>@Discount.ToString("C")</MudText>
-									</MudStack>
-									<MudDivider Class="my-1" />
-									<MudStack Justify="Justify.SpaceBetween">
-										<MudText Typo="Typo.subtitle1"><b>GST (5%):</b></MudText>
-										<MudText>@Gst.ToString("C")</MudText>
-									</MudStack>
-									<MudDivider Class="my-1" />
-									<MudStack Justify="Justify.SpaceBetween">
-										<MudText Typo="Typo.subtitle1"><b>Total:</b></MudText>
-										<MudText><b>@Total.ToString("C")</b></MudText>
-									</MudStack>
-
-								</MudStack>
-								<MudItem xs="4">
-									<MudTextField Label="Coupon"
-												  Variant="Variant.Text"
-												  Margin="Margin.Dense"
-												  FullWidth="false"
-												  @bind-Value="Coupon.CouponIDValue" />
-
-									<MudIcon Color="@(_couponValid? Color.Success: Color.Error)" Icon="@(_couponValid? Icons.Material.Filled.Check : Icons.Material.Filled.Close)" />
-									<MudButton Variant="Variant.Text"
-											   Color="Color.Primary"
-											   OnClick="@(() => ValidateCoupon(Coupon.CouponIDValue))">
-										Verify
-									</MudButton>
+											</MudItem>
+										}
+									</MudPaper>
 								</MudItem>
-							</MudPaper>
-						</MudItem>
-					</MudGrid>
-				</MudCardContent>
-			</MudPaper>
-		</MudItem>
-		<MudItem xs="12">
-			<MudButton Variant="Variant.Filled"
-					   Color="Color.Primary"
-					   OnClick="Save"
-					   Disabled="@(!CanSaveAll)">
-				Register Service Order
-			</MudButton>
-			<MudButton Variant="Variant.Filled"
-					   Color="Color.Error"
-					   OnClick="Cancel"
-					   Class="ml-4">
-				@closeButtonText
-			</MudButton>
-		</MudItem>
-	</MudGrid>
-}
-else
-{
-	<NoRecordsContent>
-		<MudText Typo="Typo.h6" Align="Align.Center">
-			No Jobs were found.
-		</MudText>
-	</NoRecordsContent>
-}
+							</MudGrid>
+						</MudCardContent>
+					</MudPaper>
+				</MudItem>
+				<MudItem xs="12">
+					<MudButton Variant="Variant.Filled"
+							   Color="Color.Primary"
+							   OnClick="Save"
+							   Disabled="@(!CanSaveAll)">
+						Register Service Order
+					</MudButton>
+					<MudButton Variant="Variant.Filled"
+							   Color="Color.Error"
+							   OnClick="Cancel"
+							   Class="ml-4">
+						@closeButtonText
+					</MudButton>
+				</MudItem>
+			</MudGrid>
+		}
+		else
+		{
+			<MudText Typo="Typo.h6" Class="mt-4" Align="Align.Center">
+				Would you like to create a new job for the same customer?
+			</MudText>
+		<MudStack Row="true" Style="justify-content: center; margin-top: 1rem;">
+				<MudButton Variant="Variant.Filled"
+							   Color="Color.Tertiary"
+							   OnClick="Toggle"
+							   Class="ml-4">Yes</MudButton>
+				<MudButton Variant="Variant.Filled"
+						   Color="Color.Primary"
+						   OnClick="GoHome"
+						   Class="ml-4">Go to Home Page</MudButton>
+		</MudStack>
+			
+		}
+	</Authorized>
+</AuthorizeView>

@@ -10,7 +10,7 @@
 
 <MudContainer MaxWidth="MaxWidth.ExtraLarge">
 
-	<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-3">Product Select for Customer ID: @CustomerID</MudText>
+	<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-3" Color="Color.Primary">Product Select for Customer ID: @CustomerID</MudText>
 
 	@if (Categories?.Count() > 0)
 	{
@@ -26,6 +26,7 @@
 				<MudSelectItem T="int" Value="0">
 					Please select a category...
 				</MudSelectItem>
+				<MudSelectItem T="int" Value="5">All (@Categories.Sum(x => x.PartCount))</MudSelectItem>
 				@foreach (var item in Categories)
 				{
 					<MudSelectItem T="int"
