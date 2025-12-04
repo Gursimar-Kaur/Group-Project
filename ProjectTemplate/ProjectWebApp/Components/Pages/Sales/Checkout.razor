@@ -2,12 +2,23 @@
 @using MudBlazor
 @using SalesReturnsSystem.BLL
 @using SalesReturnsSystem.ViewModels
+@inject AuthenticationStateProvider authenticationStateProvider
 
 <PageTitle>Checkout | Bikes R Us</PageTitle>
 
-<NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Checkout" SaleComplete="@saleComplete"></NavBar>
+<NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Checkout" SaleComplete="@saleComplete" username="@username"></NavBar>
 
 <MudContainer MaxWidth="MaxWidth.Large">
+
+	<AuthorizeView Roles="Sales Manager, Store Staff">
+		<NotAuthorized>
+			<MudText Typo="Typo.h6" Style="text-align: center;">
+				<!-- Content for unauthorized users -->
+				You do not have access to this content. Please contact an admin for assistance.
+			</MudText>
+		</NotAuthorized>
+		<Authorized>
+
 	<MudText Typo="Typo.h3" Class="mb-3" Style="text-align: center;" Color="Color.Primary">Checkout for Customer ID: @CustomerID</MudText>
 
 	@if (hasError)
@@ -95,7 +106,7 @@
 				<MudItem Class="mt-2">
 					@if (couponFound)
 					{
-						<MudButton Variant="Variant.Filled"
+						<MudButton Variant="Variant.Outlined"
 								   Color="Color.Success"
 								   Class="mx-3"
 								   OnClick="() => ValidateCoupon(couponCode)"
@@ -106,15 +117,15 @@
 					}
 					else
 					{
-						<MudButton Variant="Variant.Filled"
+						<MudButton Variant="Variant.Outlined"
 								   Color="Color.Primary"
-								   Class="mx-3"
+								   Class="mr-3"
 								   OnClick="() => ValidateCoupon(couponCode)"
 								   Disabled="@saleComplete">
 							Validate Coupon
 						</MudButton>
 					}
-					<MudButton Variant="Variant.Filled"
+					<MudButton Variant="Variant.Outlined"
 							   Color="Color.Secondary"
 							   OnClick="() => ClearCoupon()"
 							   Disabled="@saleComplete">
@@ -126,7 +137,6 @@
 		<MudContainer Class="ma-5" Style="text-align: right;">
 			<MudButton Variant="Variant.Filled"
 					   Color="Color.Primary"
-					   Class="mr-3"
 					   Size="Size.Large"
 					   OnClick="() => AddSale()"
 					   Disabled="@(@saleComplete || selectedPayment == string.Empty || shoppingCart.Count == 0)">
@@ -136,10 +146,13 @@
 			<MudButton Variant="Variant.Filled"
 					   Color="Color.Error"
 					   Size="Size.Large"
+					   Class="mx-3"
 					   OnClick="() => CancelSale()"
 					   Disabled="@saleComplete">
 				Cancel
 			</MudButton>
 		</MudContainer>
 	</MudContainer>
+	</Authorized>
+	</AuthorizeView>
 </MudContainer>

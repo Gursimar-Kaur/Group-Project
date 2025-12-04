@@ -2,6 +2,7 @@
 using MudBlazor;
 using SalesReturnsSystem.BLL;
 using SalesReturnsSystem.ViewModels;
+using System.Security.Claims;
 
 namespace ProjectWebApp.Components.Pages.Sales
 {
@@ -57,6 +58,12 @@ namespace ProjectWebApp.Components.Pages.Sales
 
         private DateTime currentDate = DateTime.Today;
 
+        // auth fields
+        private string? userID;
+        private string? username;
+        private string? email;
+        private List<string> roles = new();
+
         #endregion
 
         #region Properties
@@ -81,6 +88,17 @@ namespace ProjectWebApp.Components.Pages.Sales
         protected override async Task OnInitializedAsync()
         {
             await base.OnInitializedAsync();
+
+            var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity is not null && user.Identity.IsAuthenticated)
+            {
+                userID = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                username = user.Identity.Name;
+                email = user.FindFirst(ClaimTypes.Email)?.Value;
+                roles = user.FindAll(ClaimTypes.Role).Select(r => r.Value).ToList();
+            }
 
             if (CartState.Cart != null)
             {
@@ -108,8 +126,7 @@ namespace ProjectWebApp.Components.Pages.Sales
             SaleView newSale = new();
             // set up sale object with necessary information
             newSale.CustomerID = CustomerID;
-            // TODO in deliverable 2: change this to actually access the employee info
-            newSale.EmployeeID = "1cb0fd7e-510a-4cb4-a23b-c20339846c68";
+            newSale.EmployeeID = userID;
             if (couponFound)
             {
                 newSale.CouponID = coupon.CouponID;
@@ -132,17 +149,10 @@ namespace ProjectWebApp.Components.Pages.Sales
                 {
                     newSale = result.Value;
                     feedbackMessage = $"Sale with ID {newSale.SaleID} was successfully saved!";
-                    shoppingCart.Clear();
-                    CartState.Cart = shoppingCart;
                     saleComplete = true;
                 }
                 else
                 {
-                    // TODO: remove for deliverable 2
-                    if (result.Errors.Any(e => e.Code == "Changes Saved Theoretically"))
-                    {
-                        saleComplete = true;
-                    }
                     errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
                 }
             }

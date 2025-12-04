@@ -2,13 +2,22 @@
 @using MudBlazor
 @using SalesReturnsSystem.BLL
 @using SalesReturnsSystem.ViewModels
+@inject AuthenticationStateProvider authenticationStateProvider
 
 <PageTitle>Cart | Bikes R Us</PageTitle>
 
-<NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Cart"></NavBar>
+<NavBar CustomerID="CustomerID" shoppingCart="shoppingCart" pageName="Cart" username="@username"></NavBar>
 
 
 <MudContainer MaxWidth="MaxWidth.Large">
+	<AuthorizeView Roles="Sales Manager, Store Staff">
+		<NotAuthorized>
+			<MudText Typo="Typo.h6" Style="text-align: center;">
+				<!-- Content for unauthorized users -->
+				You do not have access to this content. Please contact an admin for assistance.
+			</MudText>
+		</NotAuthorized>
+		<Authorized>
 	<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-5" Color="Color.Primary">Shopping Cart for Customer ID: @CustomerID</MudText>
 
 	@if (hasError)
@@ -38,7 +47,7 @@
 	}
 
 	<MudForm @ref="cartEditForm">
-		<MudGrid>
+				<MudGrid Class="mb-2">
 			<MudItem xs="12" lg="8" Style="margin: auto;">
 
 				<MudPaper Elevation="4" Class="pa-4">
@@ -88,7 +97,7 @@
 		</MudGrid>
 	</MudForm>
 	<!-- Navigation Buttons -->
-	<MudItem Style="text-align: center;" Class="mt-5">
+	<MudItem Style="text-align: center;" Class="my-6">
 		<MudButton Variant="Variant.Filled"
 				   Color="Color.Secondary"
 				   Class="mx-3"
@@ -97,8 +106,11 @@
 		</MudButton>
 		<MudButton Variant="Variant.Filled"
 				   Color="Color.Success"
+						   Class="mx-3"
 				   OnClick="() => GoToCartCheckOut(CustomerID)">
 			Continue to Checkout
 		</MudButton>
 	</MudItem>
+	</Authorized>
+	</AuthorizeView>
 </MudContainer>

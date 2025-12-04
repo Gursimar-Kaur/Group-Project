@@ -3,12 +3,18 @@
 @using SalesReturnsSystem.ViewModels
 
 @* This is an app bar component so I can use it across my pages without repetitive code! *@
+@if (username != null)
+{
+	<MudItem class="mb-0" Style="color: dimgrey;">
+		<MudText>User: @username</MudText>
+	</MudItem>
+}
 <MudItem xs="12" Class="d-flex justify-center mb-5">
 	<MudButton Variant="Variant.Text"
 			   Color="Color.Dark"
 			   Class="mx-3"
 			   OnClick="() => GoToCustomerSearch(CustomerID)"
-			   Disabled="@(pageName == "Customer Search" || shoppingCart.Count > 0)">
+			   Disabled="@(pageName == "Customer Search" || shoppingCart.Count > 0 && !SaleComplete)">
 		Customer Search
 	</MudButton>
 	<MudButton Variant="Variant.Text"
@@ -40,7 +46,7 @@
 		Cancel Sale
 	</MudButton>
 </MudItem>
-<MudDivider DividerType="DividerType.Middle" Class="mb-3"></MudDivider>
+<MudDivider DividerType="DividerType.Middle" Class="mb-5"></MudDivider>
 
 @code {
 	[Parameter]
@@ -51,6 +57,8 @@
 	public List<PartSelectView> shoppingCart { get; set; } = new();
 	[Parameter]
 	public bool SaleComplete { get; set; }
+	[Parameter]
+	public string? username { get; set; }
 
 	[Inject]
 	protected CartState CartState { get; set; } = default!;

@@ -2,6 +2,7 @@
 using MudBlazor;
 using SalesReturnsSystem.BLL;
 using SalesReturnsSystem.ViewModels;
+using System.Security.Claims;
 
 namespace ProjectWebApp.Components.Pages.Sales.Returns
 {
@@ -38,6 +39,12 @@ namespace ProjectWebApp.Components.Pages.Sales.Returns
         private decimal discount => SaleView.CouponID > 0 ? subtotal * ((decimal)SaleView.CouponDiscount / 100) : 0;
         private decimal total => discount > 0 ? subtotal + tax - discount : subtotal + tax;
 
+        // auth fields
+        private string? userID;
+        private string? username;
+        private string? email;
+        private List<string> roles = new();
+
         #endregion
 
         #region Properties
@@ -47,8 +54,6 @@ namespace ProjectWebApp.Components.Pages.Sales.Returns
         protected NavigationManager NavigationManager { get; set; } = default!;
         [Inject]
         protected IDialogService DialogService { get; set; } = default!;
-        [Inject]
-        protected CartState CartState { get; set; }
 
         protected SaleView SaleView { get; set; } = new();
         protected List<SaleDetailView> SaleDetailView { get; set; } = new();
@@ -63,11 +68,18 @@ namespace ProjectWebApp.Components.Pages.Sales.Returns
         /// </summary>
         protected override async Task OnInitializedAsync()
         {
-            if (CartState.Cart != null)
-            {
-                CartState.Cart.Clear();
-            }
             await InvokeAsync(StateHasChanged);
+
+            var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity is not null && user.Identity.IsAuthenticated)
+            {
+                userID = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                username = user.Identity.Name;
+                email = user.FindFirst(ClaimTypes.Email)?.Value;
+                roles = user.FindAll(ClaimTypes.Role).Select(r => r.Value).ToList();
+            }
         }
 
         /// <summary>
@@ -155,8 +167,7 @@ namespace ProjectWebApp.Components.Pages.Sales.Returns
             SaleRefundView newSaleRefund = new();
             // set up sale object with necessary information
             newSaleRefund.SaleID = SaleView.SaleID;
-            // TODO: change this in deliverable 2
-            newSaleRefund.EmployeeID = "1cb0fd7e-510a-4cb4-a23b-c20339846c68";
+            newSaleRefund.EmployeeID = userID;
 
             foreach (var line in SaleDetailView)
             {
@@ -182,11 +193,6 @@ namespace ProjectWebApp.Components.Pages.Sales.Returns
                 }
                 else
                 {
-                    // TODO: remove for deliverable 2
-                    if (result.Errors.Any(e => e.Code == "Changes Saved Theoretically"))
-                    {
-                        isReturnComplete = true;
-                    }
                     errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
                 }
             }
@@ -246,6 +252,7 @@ namespace ProjectWebApp.Components.Pages.Sales.Returns
             SaleView = new();
             saleID = 0;
             noRecords = false;
+            isReturnComplete = false;
             StateHasChanged(); // ensure UI updates immediately
         }
 

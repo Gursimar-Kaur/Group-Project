@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using SalesReturnsSystem.ViewModels;
+using System.Security.Claims;
 
 namespace ProjectWebApp.Components.Pages.Sales
 {
@@ -48,6 +49,12 @@ namespace ProjectWebApp.Components.Pages.Sales
         private decimal tax => shoppingCart.Sum(x => x.ExtPrice * (decimal)0.05);
         private decimal total => subtotal + tax;
 
+        // auth fields
+        private string? userID;
+        private string? username;
+        private string? email;
+        private List<string> roles = new();
+
         #endregion
 
         #region Methods
@@ -57,6 +64,17 @@ namespace ProjectWebApp.Components.Pages.Sales
         protected override async Task OnInitializedAsync()
         {
             await base.OnInitializedAsync();
+
+            var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity is not null && user.Identity.IsAuthenticated)
+            {
+                userID = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                username = user.Identity.Name;
+                email = user.FindFirst(ClaimTypes.Email)?.Value;
+                roles = user.FindAll(ClaimTypes.Role).Select(r => r.Value).ToList();
+            }
 
             if (CartState.Cart != null)
             {
@@ -125,15 +143,6 @@ namespace ProjectWebApp.Components.Pages.Sales
         {
             CartState.Cart = shoppingCart;
             NavigationManager.NavigateTo($"/Sales/Checkout/{customerID}");
-        }
-
-        /// <summary>
-        /// Deletes cart state (cancels sale) and returns to customer select.
-        /// </summary>
-        private void CancelSale()
-        {
-            CartState.Cart.Clear();
-            NavigationManager.NavigateTo($"/Sales/CustomerSearch");
         }
         #endregion
     }

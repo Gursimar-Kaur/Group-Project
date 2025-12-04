@@ -3,168 +3,193 @@
 @using Microsoft.AspNetCore.Components;
 @using SalesReturnsSystem.BLL
 @using SalesReturnsSystem.ViewModels
+@inject AuthenticationStateProvider authenticationStateProvider
 
 <PageTitle>Sale Return | Bikes R Us</PageTitle>
 
-<MudContainer MaxWidth="MaxWidth.Large">
-	<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-3" Color="Color.Primary">Make A Sale Return</MudText>
+	<AuthorizeView Roles="Sales Manager, Store Staff">
+		<NotAuthorized>
+			<MudText Typo="Typo.h6" Style="text-align: center; margin-top: 5rem;">
+				<!-- Content for unauthorized users -->
+				You do not have access to this content. Please contact an admin for assistance.
+			</MudText>
+		</NotAuthorized>
+		<Authorized>
 
-	<MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center" Justify="Justify.Center" Class="ma-3">
-		<MudText Typo="Typo.h5">Sale Invoice Search</MudText>
-		<MudTextField @bind-Value="saleID"
-					  Label="Sale ID"
-					  Variant="Variant.Outlined"
-					  Class="flex-grow-0" 
-					  Required=true
-					  RequiredError="Please enter a saleID to search"/>
-		<MudButton Variant="Variant.Filled"
-				   Color="Color.Primary"
-				   OnClick="Search">
-			Search
-		</MudButton>
-
-		<MudButton Variant="Variant.Filled"
-				   Color="Color.Secondary"
-				   OnClick="Clear">
-			Clear
-		</MudButton>
-	</MudStack>
-
-	@if (hasError)
-	{
-		<MudAlert Elevation="2"
-				  Severity="Severity.Error"
-				  Dense="true"
-				  Class="m-auto">
-			<MudText Typo="Typo.h6">@errorMessage</MudText>
-			@foreach (var error in errorDetails)
+			@if (username != null)
 			{
-				<MudText Typo="Typo.body2">@error</MudText>
-			}
-		</MudAlert>
-	}
-
-	@if (hasFeedback)
-	{
-		<MudAlert Elevation="2"
-				  Severity="Severity.Info"
-				  Dense="true">
-			<MudText Typo="Typo.h6">@feedbackMessage</MudText>
-		</MudAlert>
-	}
-
-
-	@if (SaleView.SaleID != 0)
-	{
-		<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
-
-		<MudContainer Style="text-align: center;" Class="mb-5" MaxWidth="MaxWidth.Small">
-			<h3 class="mb-3">Invoice Information for SaleID: @SaleView.SaleID</h3>
-			<MudSimpleTable>
-			<table class="invoice" style="margin: auto;">
-				<tr>
-					<th>Sale ID:</th>
-					<td>@SaleView.SaleID</td>
-				</tr>
-				<tr>
-					<th>Customer Name:</th>
-					<td>@SaleView.CustomerName</td>
-				</tr>
-				<tr>
-					<th>Sale Date:</th>
-					<td>@SaleView.SaleDate.ToShortDateString()</td>
-				</tr>
-				<tr>
-					<th>Coupon Discount:</th>
-					<td>@(@SaleView.CouponDiscount != null ? $"{SaleView.CouponDiscount}%" : "None")</td>
-				</tr>
-				<tr>
-					<th>Payment Method:</th>
-					<td>@(@SaleView.PaymentType == "C" ? "Credit" : @SaleView.PaymentType == "D" ? "Debit" : "Cash")</td>
-				</tr>
-			</table>
-			</MudSimpleTable>
-		</MudContainer>
-
-			<MudDataGrid Items="SaleDetailView"
-						 Striped="true"
-						 FixedFooter="true"
-						 FixedHeader="true"
-						 ReadOnly="false"
-						 Class="my-4"
-						 @bind-IsValid="isValid"
-						 @bind-IsTouched="hasDataChanged"
-						 EditMode="DataGridEditMode.Form">
-				<Columns>
-					<PropertyColumn Property="x => x.PartName" Title="Part Name" Editable="false" />
-					<PropertyColumn Property="x => x.Quantity" Title="Orig Qty" Editable="false" />
-					<PropertyColumn Property="x => x.Returned" Title="Returned" Editable="false" />
-					<PropertyColumn Property="x => Decimal.Round(x.SellingPrice * x.Quantity, 2)" Title="Price" Editable="false" />
-					<PropertyColumn Property="x => x.Refundable" Title="Refundable" Editable="false" />
-					<PropertyColumn Property="x => x.ReturnQuantity" Title="Qty to Return">
-						<CellTemplate>
-							<MudNumericField T="int"
-											 Value="context.Item.ReturnQuantity"
-											 ValueChanged="@((int newValue) => OnQtyRefundChanged(context.Item, newValue))"
-											 Immediate="true"
-											 Class="w-20"
-											 Min="0"
-											 Max="@(context.Item.Quantity - context.Item.Returned)"
-											 Disabled="@(@context.Item.Refundable == "N" || @isReturnComplete)"
-											 Validation="@((int value) => value < 0 || value > context.Item.Quantity - context.Item.Returned ? "Return quantity must be above 0 and you can't return more than remaining quantity" : null)" />
-						</CellTemplate>
-					</PropertyColumn>
-					<PropertyColumn Property="x => x.Reason" Title="Reason">
-						<CellTemplate>
-							<MudTextField T="string"
-										  Value="context.Item.Reason"
-										  ValueChanged="@((string newValue) => OnReasonChanged(context.Item, newValue))"
-										  Immediate="true"
-										  Class="w-20"
-										  Disabled="@(@context.Item.Refundable == "N" || @isReturnComplete)"
-										  Required="@(@context.Item.ReturnQuantity > 0)"
-										  RequiredError="Reason is required"
-										  ErrorText="Reason is required"/>
-						</CellTemplate>
-					</PropertyColumn>
-				</Columns>
-			</MudDataGrid>
-
-			<MudItem>
-				<div class="d-flex mt-4 ml-3 justify-center" style="gap: 1rem;">
-					<MudText><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
-					<MudText><strong>Discount:</strong> @discount.ToString("C")</MudText>
-					<MudText><strong>Tax:</strong> @tax.ToString("C")</MudText>
-					<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
-				</div>
-
-				<MudItem Style="text-align: right;" Class="my-6">
-					<MudButton Variant="Variant.Filled"
-							   Color="Color.Primary"
-							   Class="mr-3"
-							   Size="Size.Large"
-							   OnClick="() => AddSaleRefund()"
-						   Disabled="@(@isReturnComplete || SaleDetailView.Where(x => x.ReturnQuantity > 0).All(x => x.Reason == null ||x.Reason == string.Empty))">
-						Process Return
-					</MudButton>
-					<MudButton Variant="Variant.Filled"
-							   Color="Color.Error"
-							   Size="Size.Large"
-							   OnClick="() => CancelSaleRefund()"
-							   Disabled="@isReturnComplete">
-						Cancel
-					</MudButton>
+				<MudItem class="mb-0" Style="color: dimgrey;">
+					<MudText>User: @username</MudText>
 				</MudItem>
-			</MudItem>
-	}
-	else
-	{
-		<MudText Typo="Typo.h6" Class="mt-3" Style="text-align: center; color:dimgrey;">
-			@((noRecords ? "No sale found."
-					: "Please search for a sale."))
-	</MudText>
-		}
+			}
+		<MudDivider DividerType="DividerType.Middle" Class="ma-5"></MudDivider>
+			<MudContainer MaxWidth="MaxWidth.Large">
+
+			<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-5" Color="Color.Primary">Make A Sale Return</MudText>
+
+			<MudStack Row="true" Spacing="4" AlignItems="AlignItems.Center" Justify="Justify.Center" Class="ma-5">
+				<MudText Typo="Typo.h5">Sale Invoice Search</MudText>
+				<MudTextField @bind-Value="saleID"
+							  Label="Sale ID"
+							  Variant="Variant.Outlined"
+							  Class="flex-grow-0"
+							  Required=true
+							  RequiredError="Please enter a saleID to search" />
+				<MudButton Variant="Variant.Filled"
+						   Color="Color.Primary"
+						   OnClick="Search">
+					Search
+				</MudButton>
+
+				<MudButton Variant="Variant.Filled"
+						   Color="Color.Secondary"
+						   OnClick="Clear">
+					Clear
+				</MudButton>
+			</MudStack>
+
+			@if (hasError)
+			{
+				<MudAlert Elevation="2"
+						  Severity="Severity.Error"
+						  Dense="true"
+						  Class="m-auto">
+					<MudText Typo="Typo.h6">@errorMessage</MudText>
+					@foreach (var error in errorDetails)
+					{
+						<MudText Typo="Typo.body2">@error</MudText>
+					}
+				</MudAlert>
+			}
+
+			@if (hasFeedback)
+			{
+				<MudAlert Elevation="2"
+						  Severity="Severity.Info"
+						  Dense="true">
+					<MudText Typo="Typo.h6">@feedbackMessage</MudText>
+				</MudAlert>
+			}
+
+
+			@if (SaleView.SaleID != 0)
+			{
+				<MudDivider DividerType="DividerType.Middle" Class="my-6"></MudDivider>
+
+				<MudContainer Style="text-align: center;" Class="mb-5" MaxWidth="MaxWidth.Small">
+					<h3 class="mb-3">Invoice Information for SaleID: @SaleView.SaleID</h3>
+					<MudSimpleTable>
+						<table class="invoice" style="margin: auto;">
+							<tr>
+								<th>Sale ID:</th>
+								<td>@SaleView.SaleID</td>
+							</tr>
+							<tr>
+								<th>Customer Name:</th>
+								<td>@SaleView.CustomerName</td>
+							</tr>
+							<tr>
+								<th>Sale Date:</th>
+								<td>@SaleView.SaleDate.ToShortDateString()</td>
+							</tr>
+							<tr>
+								<th>Coupon Discount:</th>
+								<td>@(@SaleView.CouponDiscount != null ? $"{SaleView.CouponDiscount}%" : "None")</td>
+							</tr>
+							<tr>
+								<th>Payment Method:</th>
+								<td>@(@SaleView.PaymentType == "C" ? "Credit" : @SaleView.PaymentType == "D" ? "Debit" : "Cash")</td>
+							</tr>
+						</table>
+					</MudSimpleTable>
+				</MudContainer>
+
+				<MudDataGrid Items="SaleDetailView"
+							 Striped="true"
+							 FixedFooter="true"
+							 FixedHeader="true"
+							 ReadOnly="false"
+							 Class="my-4"
+							 @bind-IsValid="isValid"
+							 @bind-IsTouched="hasDataChanged"
+							 EditMode="DataGridEditMode.Form">
+					<Columns>
+						<PropertyColumn Property="x => x.PartName" Title="Part Name" Editable="false" />
+						<PropertyColumn Property="x => x.Quantity" Title="Orig Qty" Editable="false" />
+						<PropertyColumn Property="x => x.Returned" Title="Returned" Editable="false" />
+						<PropertyColumn Property="x => Decimal.Round(x.SellingPrice * x.Quantity, 2)" Title="Price" Editable="false" />
+						<PropertyColumn Property="x => x.Refundable" Title="Refundable" Editable="false" />
+						<PropertyColumn Property="x => x.ReturnQuantity" Title="Qty to Return">
+							<CellTemplate Context="returnContext">
+								<MudNumericField T="int"
+												 Value="returnContext.Item.ReturnQuantity"
+												 ValueChanged="@((int newValue) => OnQtyRefundChanged(returnContext.Item, newValue))"
+												 Immediate="true"
+												 Class="w-20"
+												 Min="0"
+												 Max="@(returnContext.Item.Quantity - returnContext.Item.Returned)"
+												 Disabled="@(@returnContext.Item.Refundable == "N" || @isReturnComplete)"
+												 Validation="@((int value) => value < 0 || value > returnContext.Item.Quantity - returnContext.Item.Returned ? "Return quantity must be above 0 and you can't return more than remaining quantity" : null)" />
+							</CellTemplate>
+						</PropertyColumn>
+						<PropertyColumn Property="x => x.Reason" Title="Reason">
+							<CellTemplate Context="returnContext">
+								<MudTextField T="string"
+											  Value="returnContext.Item.Reason"
+											  ValueChanged="@((string newValue) => OnReasonChanged(returnContext.Item, newValue))"
+											  Immediate="true"
+											  Class="w-20"
+											  Disabled="@(@returnContext.Item.Refundable == "N" || @isReturnComplete)"
+											  Required="@(@returnContext.Item.ReturnQuantity > 0)"
+											  RequiredError="Reason is required"
+											  ErrorText="Reason is required" />
+							</CellTemplate>
+						</PropertyColumn>
+					</Columns>
+				</MudDataGrid>
+
+				<MudItem>
+					<div class="d-flex mt-4 ml-3 justify-center" style="gap: 1rem;">
+						<MudText><strong>Subtotal:</strong> @subtotal.ToString("C")</MudText>
+						<MudText><strong>Discount:</strong> @discount.ToString("C")</MudText>
+						<MudText><strong>Tax:</strong> @tax.ToString("C")</MudText>
+						<MudText><strong>Total:</strong> @total.ToString("C")</MudText>
+					</div>
+					</MudItem>
+
+				@* Only managers can process returns; hides button for users without manager role *@
+				@if (authenticationStateProvider.GetAuthenticationStateAsync().Result.User.Identity.IsAuthenticated
+							&& authenticationStateProvider.GetAuthenticationStateAsync().Result.User.IsInRole("Sales Manager"))
+				{
+					<MudItem Style="text-align: right;" Class="my-6">
+						<MudButton Variant="Variant.Filled"
+						Color="Color.Primary"
+						Class="mr-3"
+						Size="Size.Large"
+						OnClick="() => AddSaleRefund()"
+						Disabled="@(@isReturnComplete || SaleDetailView.Where(x => x.ReturnQuantity > 0).All(x => x.Reason == null ||x.Reason == string.Empty))">
+							Process Return
+						</MudButton>
+						<MudButton Variant="Variant.Filled"
+						Color="Color.Error"
+						Size="Size.Large"
+						OnClick="() => CancelSaleRefund()"
+						Disabled="@isReturnComplete">
+							Cancel
+						</MudButton>
+					</MudItem>
+				}
+			}
+			else
+			{
+				<MudText Typo="Typo.h6" Class="mt-3" Style="text-align: center; color:dimgrey;">
+					@((noRecords ? "No sale found."
+									: "Please search for a sale."))
+			</MudText>
+						}
 </MudContainer>
+		</Authorized>
+	</AuthorizeView>
 
 <style>
 	table.invoice {

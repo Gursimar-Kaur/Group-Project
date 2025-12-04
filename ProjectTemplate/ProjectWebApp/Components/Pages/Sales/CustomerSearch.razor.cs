@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Components;
 using MudBlazor;
+using ProjectWebApp.Components.Account.Pages.Manage;
 using SalesReturnsSystem.BLL;
 using SalesReturnsSystem.ViewModels;
+using System.Security.Claims;
 
 namespace ProjectWebApp.Components.Pages.Sales
 {
@@ -29,6 +31,13 @@ namespace ProjectWebApp.Components.Pages.Sales
 
         private string phoneNumber = string.Empty,
                lastName = string.Empty;
+
+        // auth fields
+        private string? userID;
+        private string? username;
+        private string? email;
+        private List<string> roles = new();
+
         #endregion
 
         #region Properties
@@ -54,12 +63,23 @@ namespace ProjectWebApp.Components.Pages.Sales
         {
             await base.OnInitializedAsync();
 
+            var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity is not null && user.Identity.IsAuthenticated)
+                {
+                    userID = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                    username = user.Identity.Name;
+                    email = user.FindFirst(ClaimTypes.Email)?.Value;
+                    roles = user.FindAll(ClaimTypes.Role).Select(r => r.Value).ToList();
+                }
+
             try
             {
-                // If a cart in the state, copy it to local list
                 if (CartState.Cart != null)
                 {
-                    shoppingCart = CartState.Cart.ToList();
+                    shoppingCart.Clear();
+                    CartState.Cart = shoppingCart;
                 }
             }
             catch (Exception ex)
@@ -125,19 +145,6 @@ namespace ProjectWebApp.Components.Pages.Sales
         /// </summary>
         private async Task SelectCustomer(int selectedCustomerID)
         {
-            if (shoppingCart.Count > 0)
-            {
-                bool? answer = await DialogService.ShowMessageBox("Confirm Select Customer",
-                    "If you select a new customer, the current cart will be reset and unsaved changes will be lost. Do you wish to continue?",
-                    yesText: "Yes", cancelText: "No");
-
-                if (answer == null)
-                {
-                    return;
-                }
-                shoppingCart.Clear();
-                CartState.Cart = shoppingCart;
-            }
             customerID = selectedCustomerID;
             NavigationManager.NavigateTo($"/Sales/ProductSelect/{customerID}");
         }

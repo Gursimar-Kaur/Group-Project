@@ -2,6 +2,7 @@
 using MudBlazor;
 using SalesReturnsSystem.BLL;
 using SalesReturnsSystem.ViewModels;
+using System.Security.Claims;
 
 namespace ProjectWebApp.Components.Pages.Sales
 {
@@ -28,6 +29,12 @@ namespace ProjectWebApp.Components.Pages.Sales
 
         private string phoneNumber = string.Empty,
                         name = string.Empty;
+
+        // auth fields
+        private string? userID;
+        private string? username;
+        private string? email;
+        private List<string> roles = new();
 
         private List<PartSelectView> partsList { get; set; } = new();
         private List<PartSelectView> shoppingCart { get; set; } = new();
@@ -60,6 +67,17 @@ namespace ProjectWebApp.Components.Pages.Sales
         protected override async Task OnInitializedAsync()
         {
             await base.OnInitializedAsync();
+
+            var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity is not null && user.Identity.IsAuthenticated)
+            {
+                userID = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                username = user.Identity.Name;
+                email = user.FindFirst(ClaimTypes.Email)?.Value;
+                roles = user.FindAll(ClaimTypes.Role).Select(r => r.Value).ToList();
+            }
 
             var result = SalesReturnsService.GetCategories();
             if (result.IsSuccess)

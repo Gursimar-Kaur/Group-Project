@@ -309,11 +309,10 @@ namespace SalesReturnsSystem.BLL
             }
 
             _eBike2025Context.Sales.Add(sale);
-            // Disable Save Changes until Deliverable 2
+
             try
             {
-                return result.AddError(new Error("Changes Saved Theoretically", "This would be a successful save if SaveChanges() wasn't commented out!"));
-                //_eBike2025Context.SaveChanges();
+                _eBike2025Context.SaveChanges();
             }
             catch (Exception ex)
             {
@@ -504,11 +503,9 @@ namespace SalesReturnsSystem.BLL
 
             _eBike2025Context.Add(saleRefund);
 
-            // Disable Save Changes until Deliverable 2
             try
             {
-                return result.AddError(new Error("Changes Saved Theoretically", "This would be a successful save if SaveChanges() wasn't commented out!"));
-                //_eBike2025Context.SaveChanges();
+                _eBike2025Context.SaveChanges();
             }
             catch (Exception ex)
             {
