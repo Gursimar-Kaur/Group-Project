@@ -202,7 +202,7 @@ namespace ProjectWebApp.Components.Pages.Receiving
             }
         }
 
-        public void ForceClose()
+        public async void ForceClose()
         {
             errorDetails.Clear();
             errorMessage = string.Empty;
@@ -212,7 +212,13 @@ namespace ProjectWebApp.Components.Pages.Receiving
             {
                 var result = ReceivingService.AddEditOrder(po);
                 if (result.IsSuccess)
-                feedbackMessage = "Order has successfully been closed!";
+                {
+                    await DialogService.ShowMessageBox(
+                                    "Order closed Successfully",
+                                    "Order have been closed successfully",
+                                    yesText: "Ok");
+                    NavigationManager.NavigateTo($"/Receiving/Receiving");
+                }
                 else
                 {
                     errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());

@@ -5,15 +5,25 @@
 
 <AuthorizeView Context="row" Roles="Store Staff, Shop Manager">
 	<Authorized>
-		<MudText Typo="Typo.body1">Username: @row.User.Claims.FirstOrDefault(c => c.Type == "FullName")?.Value</MudText>
-		<MudText Typo="Typo.body1">
-			Employee ID: @row.User.Claims.FirstOrDefault(c => c.Type == "EmployeeID")?.Value
-		</MudText>
-		<MudText Typo="Typo.body1">
-			Roles: @string.Join(", ", row.User.Claims
-						.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role)
-						.Select(c => c.Value))
-		</MudText>
+		<MudCard Class="ma-8" Style="background-color:#E3F2FD;">
+			<MudCardContent Class="p-4">
+				<MudText Typo="Typo.body1">
+					<b>Username:</b> @row.User.Claims.FirstOrDefault(c => c.Type == "FullName")?.Value
+				</MudText>
+
+				<MudText Typo="Typo.body1">
+					<b>Employee ID:</b> @row.User.Claims.FirstOrDefault(c => c.Type == "EmployeeID")?.Value
+				</MudText>
+
+				<MudText Typo="Typo.body1">
+					<b>Roles:</b> @string.Join(", ",
+										row.User.Claims
+										.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role)
+										.Select(c => c.Value))
+				</MudText>
+			</MudCardContent>
+		</MudCard>
+
 		<PageTitle>Purchase Orders List List</PageTitle>
 		<MudText Typo="Typo.h3">Purchase Orders</MudText>
 		@if (hasError)
