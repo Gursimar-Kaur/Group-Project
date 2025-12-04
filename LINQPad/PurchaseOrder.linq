@@ -535,6 +535,71 @@ public class Library
 		//	return the result
 		return result.WithValue(part);
 	}
+	
+	// GetPO
+	public Result<PurchaseOrderView> GetPO(int poID)
+	{
+		//	Create a Result container that will hold either a
+		//	PurchaseOrderView object on success or any accumulated errors on failure
+		var result = new Result<PurchaseOrderView>();
+
+		#region Business Rules
+		//	These are processing rules that need to be satisfied for valid data
+		//		rule:  poID must be provided
+		if (poID == 0)
+		{
+			result.AddError(new Error("Missing Information", "Please provide a purchase order ID"));
+		}
+
+		// need to exit because we are missing key data
+		if (result.IsFailure)
+		{
+			return result;
+		}
+		#endregion
+		
+		//	Handles both saved/unplaced and placed purchase orders 
+		//	For a saved/unplaced purchase order, order date will be null
+		var purchaseOrder = _purchasingContext.PurchaseOrders
+								.Where(po => po.PurchaseOrderID == poID
+											&& !po.RemoveFromViewFlag)
+								.Select(po => new PurchaseOrderView
+								{
+									PurchaseOrderID = po.PurchaseOrderID,
+									PurchaseOrderNumber = po.PurchaseOrderNumber,
+									OrderDate = po.OrderDate,
+									TaxAmount = po.TaxAmount,
+									SubTotal = po.SubTotal,
+									Closed = po.Closed,
+									Notes = po.Notes,
+									EmployeeID = po.EmployeeID,
+									VendorID = po.VendorID,
+									VendorName = po.Vendor.VendorName,
+									PartsInOrder = po.PurchaseOrderDetails
+														.Select(pod => new POLinesAndPartsView
+														{
+															PurchaseOrderDetailID = pod.PurchaseOrderDetailID,
+															PartID = pod.PartID,
+															Description = pod.Part.Description,
+															QuantityOnHand = pod.Part.QuantityOnHand,
+															ReorderLevel = pod.Part.ReorderLevel,
+															QuantityOnOrder = pod.Part.QuantityOnOrder,
+															QuantityToOrder = pod.Quantity,
+															PurchasePrice = pod.PurchasePrice,
+															RemoveFromViewFlag = pod.RemoveFromViewFlag
+														}).ToList(),
+									RemoveFromViewFlag = po.RemoveFromViewFlag,
+								}).FirstOrDefault();
+
+		//	only happen if the purchase order was mark as remove
+		if (purchaseOrder == null)
+		{
+			//	need to exit because we did not find any purchase orders
+			return result.AddError(new Error("No Purchase Order", "No Purchase Orders were found"));
+		}
+		return result.WithValue(purchaseOrder);
+
+	}
 
 	// AddEditPurchaseOrder
 	public Result<PurchaseOrderView> AddEditPO(PurchaseOrderView poView, bool placeOrder)  
@@ -715,7 +780,7 @@ public class Library
 		try
 		{
 			//	NOTE: YOU CAN ONLY HAVE ONE SAVE CHANGES IN A METHOD
-			_purchasingContext.SaveChanges();
+			//_purchasingContext.SaveChanges();
 		}
 		catch (Exception ex)
 		{
@@ -724,7 +789,7 @@ public class Library
 			//	we  do not have to throw an exception, just need to log the erro message
 			return result.AddError(new Error("Error Saving Changes", ex.InnerException.Message));
 		}
-		return GetInvoice(invoice.InvoiceID, invoice.CustomerID, invoice.EmployeeID);
+		return GetPO(purchaseOrder.PurchaseOrderID);
 	}
 
 
