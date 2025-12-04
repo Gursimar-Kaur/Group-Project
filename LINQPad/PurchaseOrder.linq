@@ -105,7 +105,7 @@ void Main()
 //	codeBehind.Part.Dump("Pass - Existing part");
 //	#endregion
 	#endregion
-	
+	 
 	
 }
 
@@ -545,60 +545,50 @@ public class Library
 
 		#region Business Rule
 		//	These are processing rules that need to be satisfied
-		//		for valid data
-		//	Rule:	poView cannot be null
+		//	for valid data
+
+		//	rule:	poView cannot be null
 		if (poView == null)
 		{
 			//	need to exit because we have no invoice object
 			return result.AddError(new Error("Missing Purchase Order", "No purchase order was supplied"));
 		}
 
-		//	rule:	CustomerID must be supply
-		if (invoiceView.CustomerID == 0 && invoiceView.InvoiceID == 0)
+		//	rule:	vendorID must be valid
+		if (poView.VendorID == 0)
 		{
-			return result.AddError(new Error("Missing Information", "Please provide a valid customer ID"));
+			return result.AddError(new Error("Missing Information", "Please provide a valid vendor ID"));
 		}
 
-		//	rule:	EmployeeID must be supply
-		if (invoiceView.EmployeeID == 0)
+		//	rule:	for each part in order, there must be a part ID
+		//	rule:	for each part in order, price cannot be less than zero
+		//	rule:	for each part in order, quantity cannot be less than 1
+		List<POLinesAndPartsView> partsInOrder = GetPartsInOrder(poView.VendorID).Value;
+		
+		foreach (var part in partsInOrder)
 		{
-			return result.AddError(new Error("Missing Information", "Please provide a valid employee ID"));
-		}
-
-		//	rule:	there must be invoice lines provides
-		//			Make sure that your InvoiceLines have been initialize (xxx = new List<InvoiceLine>();
-		if (invoiceView.InvoiceLines.Count() == 0)
-		{
-			return result.AddError(new Error("Missing Information", "Invoice details are required"));
-		}
-
-		//	rule:	foreac each invoice line, there must be a part ID
-		//	rule:	foreac each invoice line, price cannot be less than zero
-		//	rule:	foreac each invoice line, quantity cannot be less than 1
-		foreach (var invoiceLIne in invoiceView.InvoiceLines)
-		{
-			if (invoiceLIne.PartID == 0)
+			if (part.PartID == 0)
 			{
 				//	need to exit because we have no part information to process
 				return result.AddError(new Error("Missing Information", "Missing part ID"));
 			}
-			if (invoiceLIne.Price < 0)
+			if (part.PurchasePrice < 0)
 			{
 				string partName = _purchasingContext.Parts
-									.Where(p => p.PartID == invoiceLIne.PartID)
+									.Where(p => p.PartID == part.PartID)
 									.Select(p => p.Description).FirstOrDefault();
 				result.AddError(new Error("Invalid Price", $"Part {partName} has a price less than zero"));
 			}
-			if (invoiceLIne.Quantity < 1)
+			if (part.QuantityToOrder < 1)
 			{
 				string partName = _purchasingContext.Parts
-									.Where(p => p.PartID == invoiceLIne.PartID)
+									.Where(p => p.PartID == part.PartID)
 									.Select(p => p.Description).FirstOrDefault();
 				result.AddError(new Error("Invalid Quanity", $"Part {partName} has a quantity less than one"));
 			}
 
 			// rule:    parts cannot be duplicated on more than one line.
-			List<string> duplicatedParts = invoiceView.InvoiceLines
+			List<string> duplicatedParts = GetPartsInOrder(poView.VendorID).Value
 											.GroupBy(x => new { x.PartID })
 											.Where(gb => gb.Count() > 1)
 											.OrderBy(gb => gb.Key.PartID)
@@ -611,8 +601,8 @@ public class Library
 			{
 				foreach (var partName in duplicatedParts)
 				{
-					result.AddError(new Error("Duplicate Invoice Line Items",
-							$"Part {partName} can only be added to the invoice lines once."));
+					result.AddError(new Error("Duplicate parts in order",
+							$"Part {partName} can only be added to the order once."));
 				}
 			}
 		}
