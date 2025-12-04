@@ -107,85 +107,89 @@ void Main()
 
 	#region GetPO
 	// Fail
-	// purchase order cannot be null
+	// rule: poID must be provided
 	codeBehind.GetPO(0);
-	codeBehind.ErrorDetails.Dump("PO cannot is null");
-	
-	// 
+	codeBehind.ErrorDetails.Dump("Fail - PO must be valid");
+
+	// purchase order cannot be null
+	codeBehind.GetPO(10);
+	codeBehind.ErrorDetails.Dump("Pass - PO saved/unplaced");
+
+	// purchase order cannot be null
+	codeBehind.GetPO(2);
+	codeBehind.ErrorDetails.Dump("Pass - PO placed");
 	#endregion
 	
 	#region Add New Invoice
-	// Fail
-	// invoice cannot be null
-	//codeBehind.GetPO(0);
-	//codeBehind.ErrorDetails.Dump("Invoice cannot is null");
+	// 	Fail
+	// 	po cannot be null
+	codeBehind.AddEditPO(null, false);
+	codeBehind.ErrorDetails.Dump("Invoice cannot is null");
 
-//	 setup Add Invoice
-//	InvoiceView invoiceView = new InvoiceView();
+	//	setup Add po
+		PurchaseOrderView poView = new PurchaseOrderView();
+		poView.EmployeeID = "a5b7e34b-83dd-4a57-98aa-a02dc958debb";
+		
+	//	rule:	poView cannot be null
+	//	rule:	vendorID must be valid
+	//	rule: 	there must be at least 1 part in purchase order object
+	codeBehind.AddEditPO(poView, false);
+	codeBehind.ErrorDetails.Dump("Fail - All rules except rules involving parts in order");
+
+	//	  update missing fields
+	poView.VendorID = 2;
+	poView.PartsInOrder = new List<POLinesAndPartsView>();
+
+	//	 rule: missing part
+	POLinesAndPartsView partsInOrder = new();
+	poView.PartsInOrder.Add(partsInOrder);
+	codeBehind.AddEditPO(poView, false);
+	codeBehind.ErrorDetails.Dump("Fail - Missing part");
+
+	//	 rule: price is less than zero
+	//	 rule: quantity is less than one
+	poView.PartsInOrder[0].PartID = 1;
+	poView.PartsInOrder[0].PurchasePrice = -1;
+	poView.PartsInOrder[0].QuantityToOrder = 0;
+
+	codeBehind.AddEditPO(poView, false);
+	codeBehind.ErrorDetails.Dump("Fail - Part price and quantity");
+
+	//	 reset invoice line to correct value
+	poView.PartsInOrder[0].PurchasePrice = 15;
+	poView.PartsInOrder[0].QuantityToOrder = 10;
+
+	//	 rule: duplicated parts	
+	partsInOrder = new();
+	partsInOrder.PartID = 1;
+	partsInOrder.PurchasePrice = 10;
+	partsInOrder.QuantityToOrder = 4;
+	//poView.PartsInOrder.Add(partsInOrder);
+	//codeBehind.AddEditPO(poView, false);
+	//codeBehind.ErrorDetails.Dump("Fail - Duplicated parts");
 //
-//	 rule: customer id must be supply
-//	 rule: employee id must be supply    
-//	 rule: there must be invoice lines provided
-//	codeBehind.AddEditInvoice(invoiceView);
-//	codeBehind.ErrorDetails.Dump("Fail - All rules except rules involving invoice lines");
-//
-//	  update missing fields
-//	invoiceView.CustomerID = 1;
-//	invoiceView.EmployeeID = 1;
-//
-//	 rule: missing part
-//	InvoiceLineView invoiceLineView = new();
-//	invoiceView.InvoiceLines.Add(invoiceLineView);
-//	codeBehind.AddEditInvoice(invoiceView);
-//	codeBehind.ErrorDetails.Dump("Fail - Missing part");
-//
-//	 rule: price is less than zero
-//	 rule: quantity is less than one
-//	invoiceView.InvoiceLines[0].PartID = 1;
-//	invoiceView.InvoiceLines[0].Price = -1;
-//	invoiceView.InvoiceLines[0].Quantity = 0;
-//
-//	codeBehind.AddEditInvoice(invoiceView);
-//	codeBehind.ErrorDetails.Dump("Fail - Part price and quantity");
-//
-//	 reset invoice line to correct value
-//	invoiceView.InvoiceLines[0].Price = 15;
-//	invoiceView.InvoiceLines[0].Quantity = 10;
-//
-//	 rule: duplicated parts	
-//	invoiceLineView = new();
-//	invoiceLineView.PartID = 1;
-//	invoiceLineView.Price = 10;
-//	invoiceLineView.Quantity = 4;
-//	invoiceView.InvoiceLines.Add(invoiceLineView);
-//	codeBehind.AddEditInvoice(invoiceView);
-//	codeBehind.ErrorDetails.Dump("Fail - Duplicated parts");
-//
-//	 Pass:  valid new invoice
-//	 update duplicate part to unique part id
+	//	 Pass:  valid new invoice
+	//	 update duplicate part to unique part id
 //	invoiceView.InvoiceLines[1].PartID = 2;
-//	codeBehind.AddEditInvoice(invoiceView);
+//	codeBehind.AddEditPO(poView, false);
 //	codeBehind.Invoice.Dump("Pass - New invoice");
 //
 //	 Pass:  edit invoice
 //	 get last invoice ID
-//	int invoiceID = Invoices.OrderByDescending(i => i.InvoiceID)
-//					.Select(i => i.InvoiceID).FirstOrDefault();
+	int poID = 19;
 //	  get the last invoice
-//	codeBehind.GetInvoice(invoiceID, 0, 1);
-//	invoiceView = codeBehind.Invoice;
-//	invoiceView.CustomerID = 4; // update customer 
-//	invoiceView.EmployeeID = 3; // update employee
-//								 update first invoice line quantity
-//	invoiceView.InvoiceLines[0].Quantity = 22;
-//	add a new invoice line
-//	invoiceLineView = new();
-//	invoiceLineView.PartID = 3;
-//	invoiceLineView.Price = 88;
-//	invoiceLineView.Quantity = 121;
-//	invoiceView.InvoiceLines.Add(invoiceLineView);
-//	codeBehind.AddEditInvoice(invoiceView);
-//	codeBehind.Invoice.Dump("Pass - Updated invoice");
+	codeBehind.GetPO(poID);
+	poView = codeBehind.PurchaseOrder;
+
+	poView.PartsInOrder[0].QuantityToOrder = 32;
+	//	add a new part to partsInOrder
+	partsInOrder = new();
+	partsInOrder.PartID = 1;
+	partsInOrder.PurchasePrice = 10;
+	partsInOrder.QuantityToOrder = 4;
+	poView.PartsInOrder.Add(partsInOrder);
+	codeBehind.AddEditPO(poView, true);
+	codeBehind.PurchaseOrder.Dump("Pass - Updated invoice");
 
 	#endregion
 	#endregion
@@ -726,7 +730,7 @@ public class Library
 								}).FirstOrDefault();
 
 		//	only happen if the purchase order was mark as remove
-		if (purchaseOrder == null)
+		if (purchaseOrder == null || purchaseOrder.PurchaseOrderID == 0)
 		{
 			//	need to exit because we did not find any purchase orders
 			return result.AddError(new Error("No Purchase Order", "No Purchase Orders were found"));
@@ -829,9 +833,13 @@ public class Library
 		{
 			purchaseOrder = new PurchaseOrder();
 			// Purchase order number set for first time
-			purchaseOrder.PurchaseOrderNumber = new();
+			purchaseOrder.PurchaseOrderNumber = (_purchasingContext.PurchaseOrders
+										.Max(po => po.PurchaseOrderNumber) + 1);
 		}
-		
+		else 
+		{
+			purchaseOrder.PurchaseOrderID = poView.PurchaseOrderID;
+		}
 		//	update purchase order properties (fields) from the view model
 		purchaseOrder.VendorID = poView.VendorID;
 		purchaseOrder.Vendor = _purchasingContext.Vendors
@@ -913,8 +921,7 @@ public class Library
 
 		try
 		{
-			//	NOTE: YOU CAN ONLY HAVE ONE SAVE CHANGES IN A METHOD
-			//_purchasingContext.SaveChanges();
+			_purchasingContext.SaveChanges();
 		}
 		catch (Exception ex)
 		{
