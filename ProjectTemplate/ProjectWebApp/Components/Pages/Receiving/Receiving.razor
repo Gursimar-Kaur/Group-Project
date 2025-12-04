@@ -1,8 +1,9 @@
 ﻿@page "/Receiving/Receiving"
 @using MudBlazor
-
+@using Microsoft.AspNetCore.Authorization
 @using System.Security.Claims
 
+@attribute [Authorize]
 <AuthorizeView Context="row" Roles="Store Staff, Shop Manager">
 	<Authorized>
 		<MudCard Class="ma-8" Style="background-color:#E3F2FD;">
