@@ -1,15 +1,28 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using BYSResults;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using MudBlazor;
 using ProjectWebApp.Components.Pages.Receiving;
 using PurchasingSystem.BLL;
 using PurchasingSystem.ViewModels;
 using ServicingSystem.Entities;
+using System.Data;
+using System.Security.Claims;
 
 namespace ProjectWebApp.Components.Pages.Purchasing
 {
     public partial class PurchaseParts
     {
         #region Fields
+        // EmployeeID (for authentication and po add/edit)
+        private string employeeID = "";
+
+        // Employee role
+        private List<string> roles = new();
+
+        // Enables/disables place button
+        private bool roleCanPlace = false;
+
         private decimal SubTotal => PartsInOrder.Sum(p => p.QuantityToOrder * p.PurchasePrice);
         private decimal GST => SubTotal * (decimal)0.05;
         private decimal Total => SubTotal + GST;
@@ -53,6 +66,8 @@ namespace ProjectWebApp.Components.Pages.Purchasing
 
         [Parameter]
         public int vendorID { get; set; } = 0;
+        [Parameter]
+        public int poID { get; set; } = 0;
 
         #endregion
 
@@ -61,6 +76,15 @@ namespace ProjectWebApp.Components.Pages.Purchasing
         protected override async Task OnInitializedAsync()
         {
             await base.OnInitializedAsync();
+
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity != null && user.Identity.IsAuthenticated)
+            {
+                employeeID = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                roleCanPlace = user.IsInRole("Shop Manager");
+            }
 
             if (vendorID != 0)
             {
@@ -207,51 +231,10 @@ namespace ProjectWebApp.Components.Pages.Purchasing
 
             await InvokeAsync(StateHasChanged);
         }
-        private async Task ResetQTO(int partID)
-        {
-            //// clear previous error details and messages
-            //errorDetails.Clear();
-            //errorMessage = string.Empty;
-            //feedbackMessage = String.Empty;
-
-            //// wrap the service call in a try/catch to handle unexpected exceptions
-            //try
-            //{
-            //    var result = PurchasingService.GetPart(partID);
-            //    if (result.IsSuccess)
-            //    {
-            //        var part = result.Value;
-            //        if (part != null)
-            //        {
-            //            part.QuantityToOrder = (part.ReorderLevel - (part.QuantityOnHand + part.QuantityOnOrder));
-            //            result = part;
-            //            RemovePartFromCart(partID);
-            //            AddPartToCart(partID);
-            //        }
-            //    }
-            //    else
-            //    {
-            //        errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
-            //    }
-            //}
-            //catch (Exception ex)
-            //{
-            //    // capture any exception message for display
-            //    errorMessage = ex.Message;
-            //}
-
-            await InvokeAsync(StateHasChanged);
-        }
         #endregion
 
 
         #region Main Action Buttons
-        // Placeholder method - Something
-        private async Task Something()
-        {
-            await InvokeAsync(StateHasChanged);
-        }
-
         //  Save (Needs to be implemented)
         private async Task SaveUpdate()
         {
@@ -271,20 +254,59 @@ namespace ProjectWebApp.Components.Pages.Purchasing
             //  null means the user dismissed the dialog (e.g. clicking "No" or closing the dialog)
             if (result == null)
             {
-                return;
-            }
+                // clear previous error details and messages
+                errorDetails.Clear();
+                errorMessage = string.Empty;
+                feedbackMessage = String.Empty;
 
-            if (result == true)
-            {
-                //  Clear vendor details and both tables
-                Detail = new();
-                PartsInOrder.Clear();
-                AvailableParts.Clear();
+                // wrap the service call in a try/catch to handle unexpected exceptions
+                try
+                {
+                    //var result = PurchasingService.GetPO(poID);
+                    //if (result.IsSuccess)
+                    //{
+                    //    var part = result.Value;
+                    //    if (part != null)
+                    //    {
+                    //        AvailableParts.Add(part);
+                    //        AvailableParts = AvailableParts.OrderBy(x => x.Description).ToList();
 
-                await InvokeAsync(StateHasChanged);
-                NavigationManager.NavigateTo($"/Purchasing/Search");
+                    //        var invoiceLine = PartsInOrder.FirstOrDefault(x => x.PartID == partID);
+                    //        if (invoiceLine != null)
+                    //        {
+                    //            PartsInOrder.Remove(invoiceLine);
+                    //        }
+                    //    }
+                    //}
+                    //else
+                    //{
+                    //    errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+                    //}
+                }
+                catch (Exception ex)
+                {
+                    // capture any exception message for display
+                    errorMessage = ex.Message;
+                }
+
+                if (result == true)
+                {
+                    //  Clear vendor details and both tables
+                    Detail = new();
+                    PartsInOrder.Clear();
+                    AvailableParts.Clear();
+
+                    await InvokeAsync(StateHasChanged);
+                    NavigationManager.NavigateTo($"/Purchasing/Search");
+                }
             }
         }
+
+        private void Save()
+        {
+            
+        }
+
 
         //  Delete (Needs to be implemented)
         private async Task Delete()
@@ -339,6 +361,8 @@ namespace ProjectWebApp.Components.Pages.Purchasing
                 NavigationManager.NavigateTo($"/Purchasing/Search");
             }
         }
+
+
         #endregion
 
 
@@ -363,6 +387,7 @@ namespace ProjectWebApp.Components.Pages.Purchasing
 
             return isValid;
         }
+
         #endregion
         #endregion
     }

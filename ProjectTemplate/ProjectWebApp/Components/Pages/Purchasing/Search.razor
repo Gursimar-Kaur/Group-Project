@@ -1,5 +1,10 @@
 ﻿@page "/Purchasing/Search"
 ﻿@using MudBlazor;
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+
 
 <PageTitle>Search</PageTitle>
 
@@ -28,46 +33,52 @@
 
 <!-- Displays Vendor Table -->
 <MudContainer MaxWidth="MaxWidth.ExtraLarge">
+    <AuthorizeView Roles="Shop Manager, Store Staff">
+        <Authorized>
+            <MudText Typo="Typo.h3" Color="Color.Primary">Vendors</MudText>
+            <MudText Typo="Typo.subtitle1">Please select a vendor to create/edit a Purchase Order.</MudText>
 
-        <MudText Typo="Typo.h3" Color="Color.Primary">Vendors</MudText>
-        <MudText Typo="Typo.subtitle1">Please select a vendor to create/edit a Purchase Order.</MudText>
-
-        <MudTable Items="Vendors" Dense="true" Class="mt-4" Striped="true">
-            <HeaderContent>
-                <!--
-                    Defines the column headers for the table.
-                -->
-                <MudTh>Action</MudTh>
-                <MudTh>Company</MudTh>
-                <MudTh>Street Address</MudTh>
-                <MudTh>City</MudTh>
-                <MudTh>Province</MudTh>
-                <MudTh>Postal Code</MudTh>
-                <MudTh>Phone</MudTh>
-            </HeaderContent>
+            <MudTable Items="Vendors" Dense="true" Class="mt-4" Striped="true">
+                <HeaderContent>
+                    <!--
+                        Defines the column headers for the table.
+                    -->
+                    <MudTh>Action</MudTh>
+                    <MudTh>Company</MudTh>
+                    <MudTh>Street Address</MudTh>
+                    <MudTh>City</MudTh>
+                    <MudTh>Province</MudTh>
+                    <MudTh>Postal Code</MudTh>
+                    <MudTh>Phone</MudTh>
+                </HeaderContent>
 
 
-            <RowTemplate Context="item">
-                <!--
-                    Action column: Select button.
-                    Calls GoToPurchase with the selected vendor's ID.
-                -->
-                <MudTd>
-                    <MudButton  Variant="Variant.Filled"
-                                Color="Color.Primary"
-                                OnClick="() => GoToPurchase(item.VendorID)">
-                        Select
-                    </MudButton>
-                </MudTd>
+                <RowTemplate Context="item">
+                    <!--
+                        Action column: Select button.
+                        Calls GoToPurchase with the selected vendor's ID.
+                    -->
+                    <MudTd>
+                        <MudButton  Variant="Variant.Filled"
+                                    Color="Color.Primary"
+                                    OnClick="() => GoToPurchase(item.VendorID)">
+                            Select
+                        </MudButton>
+                    </MudTd>
 
-                <!-- Display customer details -->
-                <MudTd>@item.VendorName</MudTd>
-                <MudTd>@item.Address</MudTd>
-                <MudTd>@item.City</MudTd>
-                <MudTd>@item.ProvinceID</MudTd>
-                <MudTd>@item.PostalCode</MudTd>
-                <MudTd>@item.Phone</MudTd>
+                    <!-- Display customer details -->
+                    <MudTd>@item.VendorName</MudTd>
+                    <MudTd>@item.Address</MudTd>
+                    <MudTd>@item.City</MudTd>
+                    <MudTd>@item.ProvinceID</MudTd>
+                    <MudTd>@item.PostalCode</MudTd>
+                    <MudTd>@item.Phone</MudTd>
 
-            </RowTemplate>
-        </MudTable>
+                </RowTemplate>
+            </MudTable>
+        </Authorized>
+        <NotAuthorized>
+            <MudText Typo="Typo.h5">You do not have access to this content. Please contact an admin for assistance.</MudText>
+        </NotAuthorized>
+    </AuthorizeView>
 </MudContainer>

@@ -18,6 +18,7 @@ namespace PurchasingSystem.ViewModels
         public string EmployeeID { get; set; }
         public int VendorID { get; set; }
         public string VendorName { get; set; }
+        public List<POLinesAndPartsView> PartsInOrder { get; set; } = new List<POLinesAndPartsView>();
         public bool RemoveFromViewFlag { get; set; }
     }
 }
