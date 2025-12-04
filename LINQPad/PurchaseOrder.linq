@@ -36,77 +36,161 @@ void Main()
 
 	CodeBehind codeBehind = new CodeBehind(this); // “this” is LINQPad’s auto Context
 	#region Tests
-//	#region GetVendors
-//	//	Fail
-//	//	Rule: No vendors found
-//	codeBehind.GetVendors();
-//	codeBehind.ErrorDetails.Dump("No vendors were found.");
-//	
-//	//	Pass
-//	codeBehind.GetVendors();
-//	codeBehind.Vendors.Dump("Pass");
-//	#endregion
-//	
-//	#region GetVendorDetails
-//	//	Fail
-//	//	Rule: Vendor Id must be valid
-//	codeBehind.GetVendorDetails(0);
-//	codeBehind.ErrorDetails.Dump("Invalid vendor id");
-//	
-//	//	Pass: existing active order
-//	codeBehind.GetVendorDetails(2);
-//	codeBehind.Detail.Dump("Pass - Existing order");
-//
-//	//	Pass: new order (leave PO# blank)
-//	codeBehind.GetVendorDetails(1);
-//	codeBehind.Detail.Dump("Pass - New order");
-//	#endregion
-//	
-//	#region GetPartsInOrder
-//	//	Fail
-//	//	Rule: VendoID must be valid
-//	codeBehind.GetPartsInOrder(0);
-//	codeBehind.ErrorDetails.Dump("Invalid  vendor id");
-//
-//	//	Pass: active order exists
-//	codeBehind.GetPartsInOrder(2);
-//	codeBehind.PartsInOrder.Dump("Pass - Existing order");
-//
-//	//	Pass: new order, suggested list created
-//	codeBehind.GetPartsInOrder(1);
-//	codeBehind.PartsInOrder.Dump("Pass - New Order, suggested list created");
-//	#endregion
-//
-//	#region GetAvailableParts
-//	//	Fail
-//	//	Rule: VendoID must be valid
-//	codeBehind.GetAvailableParts(0, new List<POLinesAndPartsView>());
-//	codeBehind.ErrorDetails.Dump("Invalid  vendor id");
-//
-//	//	Pass: active order exists
-//	codeBehind.GetPartsInOrder(2);
-//	codeBehind.GetAvailableParts(2, codeBehind.PartsInOrder);
-//	codeBehind.AvailableParts.Dump("Pass2 - Existing order");
-//
-//	//	Pass: new order, suggested list created
-//	codeBehind.GetPartsInOrder(1);
-//	codeBehind.GetAvailableParts(1, codeBehind.PartsInOrder);
-//	codeBehind.AvailableParts.Dump("Pass2 - New Order, suggested list created");
-//	#endregion
-//	
-//	#region GetPart
-//	//	Fail
-//	//	Rule: part Id must be valid
-//	codeBehind.GetPart(0);
-//	codeBehind.ErrorDetails.Dump("Invalid part id");
-//
-//	//	Pass: part exists
-//	codeBehind.GetPart(1);
-//	codeBehind.Part.Dump("Pass - Existing part");
-//	#endregion
+	#region GetVendors
+	//	//	Fail
+	//	//	Rule: No vendors found
+	//	codeBehind.GetVendors();
+	//	codeBehind.ErrorDetails.Dump("No vendors were found.");
+	//	
+	//	//	Pass
+	//	codeBehind.GetVendors();
+	//	codeBehind.Vendors.Dump("Pass");
+	//	#endregion
+	//	
+	//	#region GetVendorDetails
+	//	//	Fail
+	//	//	Rule: Vendor Id must be valid
+	//	codeBehind.GetVendorDetails(0);
+	//	codeBehind.ErrorDetails.Dump("Invalid vendor id");
+	//	
+	//	//	Pass: existing active order
+	//	codeBehind.GetVendorDetails(2);
+	//	codeBehind.Detail.Dump("Pass - Existing order");
+	//
+	//	//	Pass: new order (leave PO# blank)
+	//	codeBehind.GetVendorDetails(1);
+	//	codeBehind.Detail.Dump("Pass - New order");
+	//	#endregion
+	//	
+	//	#region GetPartsInOrder
+	//	//	Fail
+	//	//	Rule: VendoID must be valid
+	//	codeBehind.GetPartsInOrder(0);
+	//	codeBehind.ErrorDetails.Dump("Invalid  vendor id");
+	//
+	//	//	Pass: active order exists
+	//	codeBehind.GetPartsInOrder(2);
+	//	codeBehind.PartsInOrder.Dump("Pass - Existing order");
+	//
+	//	//	Pass: new order, suggested list created
+	//	codeBehind.GetPartsInOrder(1);
+	//	codeBehind.PartsInOrder.Dump("Pass - New Order, suggested list created");
+	//	#endregion
+	//
+	//	#region GetAvailableParts
+	//	//	Fail
+	//	//	Rule: VendoID must be valid
+	//	codeBehind.GetAvailableParts(0, new List<POLinesAndPartsView>());
+	//	codeBehind.ErrorDetails.Dump("Invalid  vendor id");
+	//
+	//	//	Pass: active order exists
+	//	codeBehind.GetPartsInOrder(2);
+	//	codeBehind.GetAvailableParts(2, codeBehind.PartsInOrder);
+	//	codeBehind.AvailableParts.Dump("Pass2 - Existing order");
+	//
+	//	//	Pass: new order, suggested list created
+	//	codeBehind.GetPartsInOrder(1);
+	//	codeBehind.GetAvailableParts(1, codeBehind.PartsInOrder);
+	//	codeBehind.AvailableParts.Dump("Pass2 - New Order, suggested list created");
+	//	#endregion
+	//	
+	//	#region GetPart
+	//	//	Fail
+	//	//	Rule: part Id must be valid
+	//	codeBehind.GetPart(0);
+	//	codeBehind.ErrorDetails.Dump("Invalid part id");
+	//
+	//	//	Pass: part exists
+	//	codeBehind.GetPart(1);
+	//	codeBehind.Part.Dump("Pass - Existing part");
 	#endregion
-	 
+
+	#region GetPO
+	// Fail
+	// purchase order cannot be null
+	codeBehind.GetPO(0);
+	codeBehind.ErrorDetails.Dump("PO cannot is null");
 	
+	// 
+	#endregion
+	
+	#region Add New Invoice
+	// Fail
+	// invoice cannot be null
+	//codeBehind.GetPO(0);
+	//codeBehind.ErrorDetails.Dump("Invoice cannot is null");
+
+//	 setup Add Invoice
+//	InvoiceView invoiceView = new InvoiceView();
+//
+//	 rule: customer id must be supply
+//	 rule: employee id must be supply    
+//	 rule: there must be invoice lines provided
+//	codeBehind.AddEditInvoice(invoiceView);
+//	codeBehind.ErrorDetails.Dump("Fail - All rules except rules involving invoice lines");
+//
+//	  update missing fields
+//	invoiceView.CustomerID = 1;
+//	invoiceView.EmployeeID = 1;
+//
+//	 rule: missing part
+//	InvoiceLineView invoiceLineView = new();
+//	invoiceView.InvoiceLines.Add(invoiceLineView);
+//	codeBehind.AddEditInvoice(invoiceView);
+//	codeBehind.ErrorDetails.Dump("Fail - Missing part");
+//
+//	 rule: price is less than zero
+//	 rule: quantity is less than one
+//	invoiceView.InvoiceLines[0].PartID = 1;
+//	invoiceView.InvoiceLines[0].Price = -1;
+//	invoiceView.InvoiceLines[0].Quantity = 0;
+//
+//	codeBehind.AddEditInvoice(invoiceView);
+//	codeBehind.ErrorDetails.Dump("Fail - Part price and quantity");
+//
+//	 reset invoice line to correct value
+//	invoiceView.InvoiceLines[0].Price = 15;
+//	invoiceView.InvoiceLines[0].Quantity = 10;
+//
+//	 rule: duplicated parts	
+//	invoiceLineView = new();
+//	invoiceLineView.PartID = 1;
+//	invoiceLineView.Price = 10;
+//	invoiceLineView.Quantity = 4;
+//	invoiceView.InvoiceLines.Add(invoiceLineView);
+//	codeBehind.AddEditInvoice(invoiceView);
+//	codeBehind.ErrorDetails.Dump("Fail - Duplicated parts");
+//
+//	 Pass:  valid new invoice
+//	 update duplicate part to unique part id
+//	invoiceView.InvoiceLines[1].PartID = 2;
+//	codeBehind.AddEditInvoice(invoiceView);
+//	codeBehind.Invoice.Dump("Pass - New invoice");
+//
+//	 Pass:  edit invoice
+//	 get last invoice ID
+//	int invoiceID = Invoices.OrderByDescending(i => i.InvoiceID)
+//					.Select(i => i.InvoiceID).FirstOrDefault();
+//	  get the last invoice
+//	codeBehind.GetInvoice(invoiceID, 0, 1);
+//	invoiceView = codeBehind.Invoice;
+//	invoiceView.CustomerID = 4; // update customer 
+//	invoiceView.EmployeeID = 3; // update employee
+//								 update first invoice line quantity
+//	invoiceView.InvoiceLines[0].Quantity = 22;
+//	add a new invoice line
+//	invoiceLineView = new();
+//	invoiceLineView.PartID = 3;
+//	invoiceLineView.Price = 88;
+//	invoiceLineView.Quantity = 121;
+//	invoiceView.InvoiceLines.Add(invoiceLineView);
+//	codeBehind.AddEditInvoice(invoiceView);
+//	codeBehind.Invoice.Dump("Pass - Updated invoice");
+
+	#endregion
+	#endregion
+
+
 }
 
 
@@ -142,6 +226,8 @@ public class CodeBehind(TypedDataContext context)
 	public List<POLinesAndPartsView> AvailableParts = default!;
 
 	public POLinesAndPartsView Part = default!;
+	
+	public PurchaseOrderView PurchaseOrder = default!;
 
 
 	public void GetVendors()
@@ -252,6 +338,54 @@ public class CodeBehind(TypedDataContext context)
 			if (result.IsSuccess)
 			{
 				Part = result.Value;
+			}
+			else
+			{
+				errorDetails = GetErrorMessages(result.Errors.ToList());
+			}
+		}
+		catch (Exception ex)
+		{
+			errorMessage = ex.Message;
+		}
+	}
+
+	public void GetPO(int poID)
+	{
+		errorDetails.Clear();
+		errorMessage = string.Empty;
+		feedbackMessage = string.Empty;
+
+		try
+		{
+			var result = YourService.GetPO(poID);
+			if (result.IsSuccess)
+			{
+				PurchaseOrder = result.Value;
+			}
+			else
+			{
+				errorDetails = GetErrorMessages(result.Errors.ToList());
+			}
+		}
+		catch (Exception ex)
+		{
+			errorMessage = ex.Message;
+		}
+	}
+
+	public void AddEditPO(PurchaseOrderView poView, bool placeOrder)
+	{
+		errorDetails.Clear();
+		errorMessage = string.Empty;
+		feedbackMessage = String.Empty;
+
+		try
+		{
+			var result = YourService.AddEditPO(poView, placeOrder);
+			if (result.IsSuccess)
+			{
+				PurchaseOrder = result.Value;
 			}
 			else
 			{
