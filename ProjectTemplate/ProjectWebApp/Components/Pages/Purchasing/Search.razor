@@ -1,9 +1,10 @@
 ﻿@page "/Purchasing/Search"
 ﻿@using MudBlazor;
 @using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
-@attribute [Authorize]
+
 
 <PageTitle>Search</PageTitle>
 

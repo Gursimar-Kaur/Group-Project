@@ -129,14 +129,17 @@
                     </MudButton>
                 </MudItem>
 
-                <MudItem>
+                @if (roleCanPlace)
+                {
+                    <MudItem>
                         <MudButton Variant="Variant.Filled"
-                        Color="Color.Primary"
-                               Disabled="isOrderValid == false || roleCanPlace == false"
-                               OnClick="() => Place()">
-                        PLACE
+                                   Color="Color.Primary"
+                                   Disabled="isOrderValid == false"
+                                   OnClick="() => Place()">
+                            PLACE
                         </MudButton>
-                </MudItem>
+                    </MudItem>
+                }
 
                 <MudItem>
                     <MudButton Variant="Variant.Filled"
