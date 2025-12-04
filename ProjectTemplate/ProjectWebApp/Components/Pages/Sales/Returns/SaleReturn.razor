@@ -3,7 +3,9 @@
 @using Microsoft.AspNetCore.Components;
 @using SalesReturnsSystem.BLL
 @using SalesReturnsSystem.ViewModels
+@using Microsoft.AspNetCore.Authorization
 @inject AuthenticationStateProvider authenticationStateProvider
+@attribute [Authorize]
 
 <PageTitle>Sale Return | Bikes R Us</PageTitle>
 
@@ -24,6 +26,14 @@
 			}
 		<MudDivider DividerType="DividerType.Middle" Class="ma-5"></MudDivider>
 			<MudContainer MaxWidth="MaxWidth.Large">
+
+			@if (authenticationStateProvider.GetAuthenticationStateAsync().Result.User.Identity.IsAuthenticated
+						&& authenticationStateProvider.GetAuthenticationStateAsync().Result.User.IsInRole("Store Staff"))
+			{
+				<MudAlert Severity="Severity.Info" Class="mb-3" Style="width: 50%; margin: auto;">
+					<MudText>NOTE: Read-only for sales staff. Only store managers can process returns.</MudText>
+				</MudAlert>
+			}
 
 			<MudText Typo="Typo.h3" Style="text-align: center;" Class="mb-5" Color="Color.Primary">Make A Sale Return</MudText>
 

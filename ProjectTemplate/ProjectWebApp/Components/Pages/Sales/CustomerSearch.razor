@@ -3,7 +3,9 @@
 @using Microsoft.AspNetCore.Components;
 @using SalesReturnsSystem.BLL
 @using SalesReturnsSystem.ViewModels
+@using Microsoft.AspNetCore.Authorization
 @inject AuthenticationStateProvider authenticationStateProvider
+@attribute [Authorize]
 
 <PageTitle>Customer Search | Bikes R Us</PageTitle>
 
