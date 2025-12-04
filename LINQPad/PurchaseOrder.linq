@@ -537,20 +537,20 @@ public class Library
 	}
 
 	// AddEditPurchaseOrder
-	public Result<PurchaseOrderView> AddEditInvoice(PurchaseOrderView poView)
-	{
+	public Result<PurchaseOrderView> AddEditPO(PurchaseOrderView poView, bool placeOrder)  
+	{ // If placeOrder is true, then set OrderDate, else leave OrderDate as null
 		//	Create a result container that will hold either a 
 		//		PurchaseOrderView object on success or any accumulated errors on failure
 		var result = new Result<PurchaseOrderView>();
 
 		#region Business Rule
-		//	These are processing rules that need to be satisfied
-		//	for valid data
-
+		//	These are processing rules that need to be satisfied for valid data
+		
+		//	poView rules
 		//	rule:	poView cannot be null
 		if (poView == null)
 		{
-			//	need to exit because we have no invoice object
+			//	need to exit because we have no purchase order object
 			return result.AddError(new Error("Missing Purchase Order", "No purchase order was supplied"));
 		}
 
@@ -559,36 +559,40 @@ public class Library
 		{
 			return result.AddError(new Error("Missing Information", "Please provide a valid vendor ID"));
 		}
-
-		//	rule:	for each part in order, there must be a part ID
-		//	rule:	for each part in order, price cannot be less than zero
-		//	rule:	for each part in order, quantity cannot be less than 1
-		List<POLinesAndPartsView> partsInOrder = GetPartsInOrder(poView.VendorID).Value;
 		
-		foreach (var part in partsInOrder)
+		//	rule: there must be at least 1 part in purchase order object
+		if (poView.PartsInOrder.Count() < 1)
 		{
+			//	need to exit because we have no part object
+			return result.AddError(new Error("Missing Parts In Order", "No parts were supplied"));
+		}
+
+		// poView.PartsInOrder rules
+		foreach (var part in poView.PartsInOrder)
+		{
+			//	rule:	for each part in order, there must be a part ID
 			if (part.PartID == 0)
 			{
 				//	need to exit because we have no part information to process
 				return result.AddError(new Error("Missing Information", "Missing part ID"));
 			}
+			
+			//	rule:	for each part in order, price cannot be less than zero
 			if (part.PurchasePrice < 0)
 			{
-				string partName = _purchasingContext.Parts
-									.Where(p => p.PartID == part.PartID)
-									.Select(p => p.Description).FirstOrDefault();
+				string partName = part.Description;
 				result.AddError(new Error("Invalid Price", $"Part {partName} has a price less than zero"));
 			}
+			
+			//	rule:	for each part in order, quantity cannot be less than 1
 			if (part.QuantityToOrder < 1)
 			{
-				string partName = _purchasingContext.Parts
-									.Where(p => p.PartID == part.PartID)
-									.Select(p => p.Description).FirstOrDefault();
+				string partName = part.Description;
 				result.AddError(new Error("Invalid Quanity", $"Part {partName} has a quantity less than one"));
 			}
 
 			// rule:    parts cannot be duplicated on more than one line.
-			List<string> duplicatedParts = GetPartsInOrder(poView.VendorID).Value
+			List<string> duplicatedParts = poView.PartsInOrder
 											.GroupBy(x => new { x.PartID })
 											.Where(gb => gb.Count() > 1)
 											.OrderBy(gb => gb.Key.PartID)
@@ -614,81 +618,98 @@ public class Library
 		}
 		#endregion
 
-		//	retrieve the invoice from the database or create a new record/entity if it does not exist
-		Invoice invoice = _purchasingContext.Invoices
-							.Where(i => i.InvoiceID == invoiceView.InvoiceID
-											&& !i.RemoveFromViewFlag
-							).Select(i => i).FirstOrDefault();
+		//	retrieve the purchase order from the database or create a new record/entity if it does not exist
+		PurchaseOrder purchaseOrder = _purchasingContext.PurchaseOrders
+										.Where(po => po.PurchaseOrderID == poView.PurchaseOrderID
+														&& !po.RemoveFromViewFlag
+										)
+										.Select(po => po).FirstOrDefault();
 
-		//	if the invoice doesn't exist, initizlize it
-		if (invoice == null)
+		//	if the purchase order doesn't exist, initizlize it
+		if (purchaseOrder == null)
 		{
-			invoice = new Invoice();
-			//	set the current date for the new invoice
-			invoice.InvoiceDate = DateOnly.FromDateTime(DateTime.Now);
-			invoice.CustomerID = invoiceView.CustomerID;
+			purchaseOrder = new PurchaseOrder();
+			// Purchase order number set for first time
+			purchaseOrder.PurchaseOrderNumber = new();
 		}
-		//	update invoice properties (fields) from the view model
-		invoice.EmployeeID = invoiceView.EmployeeID;
-		invoice.RemoveFromViewFlag = invoiceView.RemoveFromViewFlag;
-		//	reset the subtotal & tax as this will be updated from the invoice lines
-		invoice.SubTotal = 0;
-		invoice.Tax = 0;
+		
+		//	update purchase order properties (fields) from the view model
+		purchaseOrder.VendorID = poView.VendorID;
+		purchaseOrder.Vendor = _purchasingContext.Vendors
+							.Where(v => v.VendorID == poView.VendorID
+											&& !v.RemoveFromViewFlag
+							).Select(v => v).FirstOrDefault();
+		purchaseOrder.EmployeeID = poView.EmployeeID;
+		purchaseOrder.Notes = poView.Notes;
+		purchaseOrder.Closed = poView.Closed;
+		purchaseOrder.RemoveFromViewFlag = poView.RemoveFromViewFlag;
+		// 	order date set only if placeOrder is true
+		if (placeOrder)
+		{
+			purchaseOrder.OrderDate = DateTime.Now;
+		}
+		else
+		{
+			purchaseOrder.OrderDate = null;
+		}
 
-		//	process each line item in the the provided view model
-		foreach (InvoiceLineView invoiceLineView in invoiceView.InvoiceLines)
+		//	reset the subtotal & GST as this will be updated from the parts in order
+		purchaseOrder.SubTotal = 0;
+		purchaseOrder.TaxAmount = 0;
+
+		//	process each part in order in the the provided view model
+		foreach (POLinesAndPartsView partView in poView.PartsInOrder)
 		{
 			// record/entiry
-			InvoiceLine invoiceLine = _purchasingContext.InvoiceLines
-										.Where(il => il.InvoiceLineID == invoiceLineView.InvoiceLineID)
-										.Select(il => il).FirstOrDefault();
-			//	if the line item does not exist, initialize it
-			if (invoiceLine == null)
+			PurchaseOrderDetail purchaseOrderDetail = _purchasingContext.PurchaseOrderDetails
+										.Where(pod => pod.PurchaseOrderDetailID == partView.PurchaseOrderDetailID
+												&& !pod.RemoveFromViewFlag)
+										.Select(pod => pod).FirstOrDefault();
+										
+			// if the purchase order detail does not exist, initialize it
+			if (purchaseOrderDetail == null)
 			{
-				invoiceLine = new InvoiceLine();  //  record/entity
-				invoiceLine.PartID = invoiceLineView.PartID;
+				purchaseOrderDetail = new PurchaseOrderDetail();  //  record/entity
 			}
 
-			//	update the invoice line properties/field from the view model
-			invoiceLine.Quantity = invoiceLineView.Quantity;
-			invoiceLine.Price = invoiceLineView.Price;
-			invoiceLine.RemoveFromViewFlag = invoiceLineView.RemoveFromViewFlag;
+			// 	update the purchase order ID from existing or newly created PO above
+			purchaseOrderDetail.PurchaseOrderID = purchaseOrder.PurchaseOrderID;
+			//	update the purchaseOrderDetail properties/field from the view model
+			purchaseOrderDetail.PartID = partView.PartID;
+			purchaseOrderDetail.Quantity = partView.QuantityToOrder;
+			purchaseOrderDetail.PurchasePrice = partView.PurchasePrice; // can be edited before order is placed
+			purchaseOrderDetail.RemoveFromViewFlag = partView.RemoveFromViewFlag;
 
-			//	handle new or existing line items
-			if (invoiceLine.InvoiceLineID == 0)
+			//	handle new or existing purchase order detail item
+			if (purchaseOrderDetail.PurchaseOrderDetailID == 0)
 			{
-				//	add new line item to the invoice entity
-				invoice.InvoiceLines.Add(invoiceLine);
+				//	add new purchase order detail item to the purchase order entity
+				purchaseOrder.PurchaseOrderDetails.Add(purchaseOrderDetail);
 			}
 			else
 			{
 				//	update the database record with the existing line item
-				_purchasingContext.InvoiceLines.Update(invoiceLine);
+				_purchasingContext.PurchaseOrderDetails.Update(purchaseOrderDetail);
 			}
 
-			//	need to update sub total and tax if the invoice line item 
-			//		is not set to be removed from view
-			if (!invoiceLine.RemoveFromViewFlag)
+			//	need to update sub total and tax if the purchase order detail item 
+			//	is not set to be removed from view
+			if (!purchaseOrderDetail.RemoveFromViewFlag)
 			{
-				invoice.SubTotal = invoiceLineView.Price * invoiceLineView.Quantity;
-				bool isTaxable = _purchasingContext.Parts
-									.Where(p => p.PartID == invoiceLineView.PartID)
-									.Select(p => p.Taxable).FirstOrDefault();
-				// invoice.Tax = isTaxable ? invoice.Tax  + invoiceLine.Quantity * invoiceLine.Price * 0.05m 
-				//								: invoice.Tax;
-				invoice.Tax += isTaxable ? invoiceLine.Quantity * invoiceLine.Price * 0.05m : 0;
+				purchaseOrder.SubTotal = purchaseOrderDetail.PurchasePrice * purchaseOrderDetail.Quantity;
+				purchaseOrder.TaxAmount = purchaseOrder.SubTotal * 0.05m;
 			}
 		}
-		//	if it is a new invoice, add it to the collection
-		if (invoice.InvoiceID == 0)
+		//	if it is a new purchase order, add it to the collection
+		if (purchaseOrder.PurchaseOrderID == 0)
 		{
-			//  add the invoice to the invoice table
-			_purchasingContext.Invoices.Add(invoice);
+			//  add the purchase order to the purchase order table
+			_purchasingContext.PurchaseOrders.Add(purchaseOrder);
 		}
 		else
 		{
-			//	update the invoice in the invoice table
-			_purchasingContext.Invoices.Update(invoice);
+			//	update the purchase order in the purchase order table
+			_purchasingContext.PurchaseOrders.Update(purchaseOrder);
 		}
 
 		try
@@ -752,6 +773,7 @@ public class PurchaseOrderView
 	public string EmployeeID { get; set; }
 	public int VendorID { get; set; }
 	public string VendorName { get; set; }
+	public List<POLinesAndPartsView> PartsInOrder { get; set; } = new List<POLinesAndPartsView>();
 	public bool RemoveFromViewFlag { get; set; }
 }
 
