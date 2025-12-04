@@ -1,15 +1,28 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using BYSResults;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using MudBlazor;
 using ProjectWebApp.Components.Pages.Receiving;
 using PurchasingSystem.BLL;
 using PurchasingSystem.ViewModels;
 using ServicingSystem.Entities;
+using System.Data;
+using System.Security.Claims;
 
 namespace ProjectWebApp.Components.Pages.Purchasing
 {
     public partial class PurchaseParts
     {
         #region Fields
+        // EmployeeID (for authentication and po add/edit)
+        private string employeeID = "";
+
+        // Employee role
+        private List<string> roles = new();
+
+        // Enables/disables place button
+        private bool roleCanPlace = false;
+
         private decimal SubTotal => PartsInOrder.Sum(p => p.QuantityToOrder * p.PurchasePrice);
         private decimal GST => SubTotal * (decimal)0.05;
         private decimal Total => SubTotal + GST;
@@ -61,6 +74,15 @@ namespace ProjectWebApp.Components.Pages.Purchasing
         protected override async Task OnInitializedAsync()
         {
             await base.OnInitializedAsync();
+
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity != null && user.Identity.IsAuthenticated)
+            {
+                employeeID = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                roleCanPlace = user.IsInRole("Shop Manager");
+            }
 
             if (vendorID != 0)
             {

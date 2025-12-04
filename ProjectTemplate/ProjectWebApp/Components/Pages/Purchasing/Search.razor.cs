@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Identity;
 using PurchasingSystem.BLL;
 using PurchasingSystem.ViewModels;
+using System.Security.Claims;
 
 namespace ProjectWebApp.Components.Pages.Purchasing
 {
@@ -9,6 +12,9 @@ namespace ProjectWebApp.Components.Pages.Purchasing
         #region Fields
         //  VendorID
         private int vendorID = 0;
+
+        // EmployeeID (for authentication and po add/edit)
+        private string? employeeID;
 
         //  Tells us if the search has been performed
         private bool noRecords;
@@ -37,13 +43,20 @@ namespace ProjectWebApp.Components.Pages.Purchasing
         protected PurchasingService PurchasingService { get; set; } = default!;
 
         protected List<VendorDetailsView> Vendors { get; set; } = new();
-
         #endregion
 
         #region Methods
         protected override async Task OnInitializedAsync()
         {
             await base.OnInitializedAsync();
+
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity != null && user.Identity.IsAuthenticated)
+            {
+                employeeID = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            }
 
             GetVendors();
 
