@@ -5,6 +5,8 @@ using MudBlazor;
 using ProjectWebApp.Components.Pages.Receiving;
 using PurchasingSystem.BLL;
 using PurchasingSystem.ViewModels;
+using SalesReturnsSystem.BLL;
+using SalesReturnsSystem.ViewModels;
 using ServicingSystem.Entities;
 using System.Data;
 using System.Security.Claims;
@@ -15,13 +17,12 @@ namespace ProjectWebApp.Components.Pages.Purchasing
     {
         #region Fields
         // EmployeeID (for authentication and po add/edit)
-        private string employeeID = "";
-
-        // Employee role
-        private List<string> roles = new();
+        private string? employeeID = "";
 
         // Enables/disables place button
         private bool roleCanPlace = false;
+
+        private bool orderPlaced = false;
 
         private decimal SubTotal => PartsInOrder.Sum(p => p.QuantityToOrder * p.PurchasePrice);
         private decimal GST => SubTotal * (decimal)0.05;
@@ -68,6 +69,9 @@ namespace ProjectWebApp.Components.Pages.Purchasing
         public int vendorID { get; set; } = 0;
         [Parameter]
         public int poID { get; set; } = 0;
+        [Parameter]
+        public DateTime OrderDate { get; set; }
+
 
         #endregion
 
@@ -235,14 +239,44 @@ namespace ProjectWebApp.Components.Pages.Purchasing
 
 
         #region Main Action Buttons
-        //  Save (Needs to be implemented)
+        //  Save
         private async Task SaveUpdate()
         {
-            // Do the saving HERE
+            // clear previous error details and messages
+            errorDetails.Clear();
+            errorMessage = string.Empty;
+            feedbackMessage = String.Empty;
+
+            // wrap the service call in a try/catch to handle unexpected exceptions
+            try
+            {
+                PurchaseOrderView poView = new();
+                poView.PurchaseOrderID = poID;
+                poView.PurchaseOrderNumber = poID;
+                poView.TaxAmount = GST;
+                poView.SubTotal = SubTotal;
+                poView.EmployeeID = employeeID;
+                poView.VendorID = vendorID;
+                poView.PartsInOrder = PartsInOrder;
+
+                var result = PurchasingService.AddEditPO(poView, false);
+                
+                if (result != null)
+                {
+                    errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
+                }
+            }
+            catch (Exception ex)
+            {
+                // capture any exception message for display
+                errorMessage = ex.Message;
+            }
+
+            orderPlaced = true;
             await InvokeAsync(StateHasChanged);
         }
 
-        //  Place (Needs to be implemented)
+        //  Place
         private async Task Place()
         {
             bool? result = await DialogService.ShowMessageBox(
@@ -259,52 +293,44 @@ namespace ProjectWebApp.Components.Pages.Purchasing
                 errorMessage = string.Empty;
                 feedbackMessage = String.Empty;
 
-                // wrap the service call in a try/catch to handle unexpected exceptions
+                PurchaseOrderView poView = new();
+
+                poView.TaxAmount = GST;
+                poView.SubTotal = SubTotal;
+                poView.EmployeeID = employeeID;
+                poView.VendorID = vendorID;
+                poView.PartsInOrder = PartsInOrder;
+
+                foreach (var part in PartsInOrder)
+                {
+                    POLinesAndPartsView partView = new();
+                    partView.PartID = part.PartID;
+                    partView.PurchaseOrderDetailID = part.PurchaseOrderDetailID;
+                    partView.QuantityToOrder = part.QuantityToOrder;
+                    poView.PartsInOrder.Add(partView);
+                }
+
                 try
                 {
-                    //var result = PurchasingService.GetPO(poID);
-                    //if (result.IsSuccess)
-                    //{
-                    //    var part = result.Value;
-                    //    if (part != null)
-                    //    {
-                    //        AvailableParts.Add(part);
-                    //        AvailableParts = AvailableParts.OrderBy(x => x.Description).ToList();
-
-                    //        var invoiceLine = PartsInOrder.FirstOrDefault(x => x.PartID == partID);
-                    //        if (invoiceLine != null)
-                    //        {
-                    //            PartsInOrder.Remove(invoiceLine);
-                    //        }
-                    //    }
-                    //}
-                    //else
-                    //{
-                    //    errorDetails = BlazorHelperClass.GetErrorMessages(result.Errors.ToList());
-                    //}
+                    var poResult = PurchasingService.AddEditPO(poView, true);
+                    if (poResult.IsSuccess)
+                    {
+                        poView = poResult.Value;
+                        orderPlaced = true;
+                    }
+                    else
+                    {
+                        errorDetails = BlazorHelperClass.GetErrorMessages(poResult.Errors.ToList());
+                    }
                 }
                 catch (Exception ex)
                 {
-                    // capture any exception message for display
                     errorMessage = ex.Message;
                 }
 
-                if (result == true)
-                {
-                    //  Clear vendor details and both tables
-                    Detail = new();
-                    PartsInOrder.Clear();
-                    AvailableParts.Clear();
+                await InvokeAsync(StateHasChanged);
 
-                    await InvokeAsync(StateHasChanged);
-                    NavigationManager.NavigateTo($"/Purchasing/Search");
-                }
             }
-        }
-
-        private void Save()
-        {
-            
         }
 
 

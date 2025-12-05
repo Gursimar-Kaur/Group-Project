@@ -186,12 +186,15 @@
                                     Calls RemovePartFromCart passing the PartID.
                                     Uses a red (Error) color to indicate a destructive action.
                                 -->
-                            <MudButton Variant="Variant.Filled"
-                                        Color="Color.Error"
-                                        Class="w-20"
-                                        OnClick="() => RemovePartFromCart(item.PartID)">
-                                    <MudIcon Icon="@Icons.Material.Filled.Clear"></MudIcon>
-                                </MudButton>
+                                @if(!orderPlaced)
+                                {
+                                    <MudButton Variant="Variant.Filled"
+                                               Color="Color.Error"
+                                               Class="w-20"
+                                               OnClick="() => RemovePartFromCart(item.PartID)">
+                                        <MudIcon Icon="@Icons.Material.Filled.Clear"></MudIcon>
+                                    </MudButton>
+                                }
                             </MudTd>
                             <!-- Display each shopping cart item -->
                             <MudTd>@item.PartID</MudTd>
@@ -204,6 +207,7 @@
                                 <MudNumericField T="int"
                                                     @bind-Value="item.QuantityToOrder"
                                                     Min="0"
+                                                    Disabled="orderPlaced == true"
                                                     HideSpinButtons="false"
                                                     Class="w-20" />
                             </MudTd>
@@ -213,6 +217,7 @@
                                                  @bind-Value="item.PurchasePrice"
                                                  Format="C"
                                                  Min="0"
+                                                 Disabled="orderPlaced == true"
                                                  HideSpinButtons="false"
                                                  Class="w-20" />
                             </MudTd>
@@ -246,12 +251,15 @@
                                     Button to add an item to the shopping cart.
                                     Calls AddPartToCart and passes the PartID for that item.
                                 -->
-                                <MudButton Variant="Variant.Filled"
-                                            Color="Color.Success"
-                                            Class="w-20"
-                                            OnClick="() => AddPartToCart(item.PartID)">
-                                    <MudIcon Icon="@Icons.Material.Filled.Add"></MudIcon>
-                                </MudButton>
+                                @if (!orderPlaced)
+                                {
+                                    <MudButton Variant="Variant.Filled"
+                                        Color="Color.Success"
+                                                Class="w-20"
+                                                OnClick="() => AddPartToCart(item.PartID)">
+                                        <MudIcon Icon="@Icons.Material.Filled.Add"></MudIcon>
+                                    </MudButton>
+                                }
                             </MudTd>
                             <MudTd>@item.PartID</MudTd>
                             <MudTd>@item.Description</MudTd>
